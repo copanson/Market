@@ -99,7 +99,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"A
 <script>
 (function(){
   /* ===== 설정 ===== */
-  var EVENT='교회 장터', BANK='카카오뱅크', ACC='3333392245956', HOLDER='홍연지';
+    var EVENT='교회 장터', BANK='카카오뱅크', ACC='3333392245956', HOLDER='홍연지';
   var BOOTHS=[
     {id:'booth-1',title:'1번 호빵',emoji:'🥟',price:2000,max:6},
     {id:'booth-2',title:'2번 떡볶이',emoji:'🍢',price:3000,max:6},
@@ -108,11 +108,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"A
   // 시중은행 앱: scheme(확인된 것만), pkg(안드로이드), ios(앱스토어 주소)
   var ST='itms-apps://search.itunes.apple.com/WebObjects/MZStore.woa/wa/search?q=';
   var OTHERS=[
+    {n:'카카오뱅크',c:'#FEE500',t:'#3C1E1E',l:'B',img:'kakaobankapp',pkg:'com.kakaobank.channel',scheme:'kakaobank',ios:'https://apps.apple.com/kr/app/id1258016944'},
     {n:'KB국민은행',c:'#FFBC00',t:'#2b2b2b',l:'K',img:'kb',pkg:'com.kbstar.kbbank',ios:'https://apps.apple.com/kr/app/id373742138'},
+    {n:'우리은행',c:'#0067AC',t:'#fff',l:'우',img:'woori',pkg:'com.wooribank.smart.npib',scheme:'wooribank',ios:'https://apps.apple.com/kr/app/id1470181651'},
     {n:'신한은행',c:'#0046FF',t:'#fff',l:'신',img:'shinhan',pkg:'com.shinhan.sbanking',ios:ST+encodeURIComponent('신한 SOL뱅크')},
-    {n:'우리은행',c:'#0067AC',t:'#fff',l:'우',img:'woori',pkg:'com.wooribank.smart.npib',scheme:'newsmartpib',ios:'https://apps.apple.com/kr/app/id1470181651'},
-    {n:'하나은행',c:'#009490',t:'#fff',l:'하',img:'hana',pkg:'com.kebhana.hanapush',ios:'https://apps.apple.com/kr/app/id1362508015'},
-    {n:'NH농협',c:'#1B9E48',t:'#fff',l:'N',img:'nh',pkg:'nh.smart.nhallonebank',ios:ST+encodeURIComponent('NH올원뱅크')},
+    {n:'하나은행',c:'#009490',t:'#fff',l:'하',img:'hana',pkg:'com.hanabank.oqf',ios:ST+encodeURIComponent('하나원큐')},
+    {n:'NH농협',c:'#1B9E48',t:'#fff',l:'N',img:'nh',pkg:'nh.smart.banking',ios:'https://apps.apple.com/kr/app/id1444712671'},
     {n:'IBK기업',c:'#0F6FB9',t:'#fff',l:'I',img:'ibk',pkg:'com.ibk.android.ionebank',ios:'https://apps.apple.com/kr/app/id1460543865'},
     {n:'케이뱅크',c:'#1E1E1E',t:'#fff',l:'케',img:'kbank',pkg:'com.kbankwith.smartbank',ios:ST+encodeURIComponent('케이뱅크')},
     {n:'SC제일은행',c:'#0473EA',t:'#fff',l:'S',img:'sc',pkg:'com.scbank.ma30',ios:ST+encodeURIComponent('SC제일은행')}
@@ -167,20 +168,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"A
   }
   // spec: {name, scheme, rest, pkg, ios(스토어 주소)}
   function launch(spec){
-    var play='https://play.google.com/store/apps/details?id='+spec.pkg;
-    if(isAndroid){
-      // 앱이 있으면 실행, 없으면 플레이스토어로 자동 이동
-      if(spec.scheme)location.href='intent://'+spec.rest+'#Intent;scheme='+spec.scheme+';package='+spec.pkg+';S.browser_fallback_url='+encodeURIComponent(play)+';end';
-      else location.href='market://details?id='+spec.pkg;
-    }else if(isIOS){
-      if(spec.scheme){
-        cancelTimer();
-        timer=setTimeout(function(){installMsg(spec.name,spec.ios);},2000);
-        location.href=spec.scheme+'://'+spec.rest;
-      }else location.href=spec.ios;
-    }else{
-      installMsg(spec.name,spec.ios);
+    var store=isIOS?spec.ios:'https://play.google.com/store/apps/details?id='+spec.pkg;
+    if(!spec.scheme){ // 앱 여는 주소가 없는 은행: 스토어의 "열기"
+      location.href=isAndroid?'market://details?id='+spec.pkg:store;return;
     }
+    cancelTimer();
+    timer=setTimeout(function(){installMsg(spec.name,store,spec.extra);},2500);
+    location.href=spec.scheme+'://'+(spec.rest||'');
   }
   $('b-toss').addEventListener('click',function(){
     if(!qty)return;var amt=cur.price*qty;
@@ -189,14 +183,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"A
   });
   $('b-kb').addEventListener('click',function(){
     if(!qty)return;var amt=cur.price*qty;
-    $('c-msg').innerHTML='카카오톡 송금 화면이 열리면 금액 <b>'+won(amt)+'</b> 확인 후 송금하세요.';
-    launch({name:'카카오톡(카카오페이)',scheme:'kakaopay',rest:kakaoQuery(amt),pkg:'com.kakao.talk',ios:'https://apps.apple.com/kr/app/id362057947'});
+    $('c-msg').innerHTML='카카오톡 pay 송금(계좌) 화면이 열리면 <b>카카오뱅크 '+ACC+'</b>, 금액 <b>'+won(amt)+'</b> 확인 후 송금하세요.';
+    copy(ACC);
+    launch({name:'카카오톡',scheme:'kakaotalk',rest:'kakaopay/'+kakaoQuery(amt),pkg:'com.kakao.talk',ios:'https://apps.apple.com/kr/app/id362057947',extra:'<br>또는 카카오톡 → 더보기 → pay <b>송금</b> → <b>계좌번호 입력하기</b>에서 붙여넣으세요 (계좌번호 복사됨)'});
   });
   $('b-others').addEventListener('click',function(e){
     var el=e.target.closest('[data-o]');if(!el||!qty)return;
     var o=OTHERS[+el.getAttribute('data-o')],amt=cur.price*qty;
     copy(ACC);
-    $('c-msg').innerHTML='계좌번호 <b>'+ACC+'</b> 를 복사했어요.<br>'+esc(o.n)+' 앱이 열리면(스토어가 열리면 <b>열기</b> 또는 <b>설치</b>) 붙여넣고 금액 <b>'+won(amt)+'</b> 을 입력하세요.';
+    $('c-msg').innerHTML='계좌번호 <b>'+ACC+'</b> 복사 완료!<br>'+esc(o.n)+' 앱에서 로그인 → 이체 → 붙여넣기 → 금액 <b>'+won(amt)+'</b>'+(o.scheme?'':'<br><span style="color:#667085;font-size:12.5px">스토어 화면이 뜨면 <b>열기</b>를 누르세요</span>');
     launch({name:o.n,scheme:o.scheme,rest:'',pkg:o.pkg,ios:o.ios});
   });
 
