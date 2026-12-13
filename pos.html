@@ -101,6 +101,14 @@ h3{font-size:16px;margin:16px 0 8px}
 .endbtn:active{transform:scale(.97)}
 .dlg .ok.mag{background:#b0207a}
 .dlg button.big{height:56px;font-size:20px}
+/* 순서변경 길게 누르기: 가운데 큰 진행 바 */
+#holdov{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(13,21,48,.45);pointer-events:none}
+#holdov .hbox{width:min(86vw,520px);background:#fff;border-radius:22px;padding:22px 20px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#holdov .ht{font-size:clamp(20px,6vw,32px);font-weight:900;color:var(--navy);margin-bottom:14px}
+#holdov .hbar{height:clamp(22px,6vw,36px);border-radius:999px;background:#eee5cf;overflow:hidden}
+#holdov .hbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c873,#c99a3c);border-radius:999px}
+#holdov.run .hbar i{width:100%;transition:width 2s linear}
+#holdov .hs{font-size:clamp(14px,4vw,20px);color:var(--mute);font-weight:700;margin-top:12px}
 /* 입력·확인 창 */
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
 .dlg .box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center}
@@ -141,14 +149,14 @@ h3{font-size:16px;margin:16px 0 8px}
   </header>
   <div class="body">
     <div class="sync" id="r-sync"></div>
-    <div class="sum">
-      <div><small>이 기기 매출</small><b id="r-amt">0원</b></div>
-      <div><small>판매 건수 / 개수</small><b id="r-cnt">0건</b></div>
-    </div>
-    <table><thead><tr><th>상품</th><th>판매 개수</th><th>금액</th></tr></thead><tbody id="r-tb"></tbody></table>
-    <div class="acts">
+    <div class="acts" style="margin:0 0 12px">
       <button type="button" id="b-copy">기록 복사</button>
       <button type="button" id="b-undo">마지막 판매 취소</button>
+    </div>
+    <table><thead><tr><th>상품</th><th>판매 개수</th><th>금액</th></tr></thead><tbody id="r-tb"></tbody></table>
+    <div class="sum" style="margin:12px 0 0">
+      <div><small>이 기기 매출</small><b id="r-amt">0원</b></div>
+      <div><small>판매 건수 / 개수</small><b id="r-cnt">0건</b></div>
     </div>
     <h3>판매 내역 (최근 순)</h3>
     <div class="log" id="r-log"></div>
@@ -186,6 +194,7 @@ h3{font-size:16px;margin:16px 0 8px}
 </div>
 
 <div id="dlg" class="dlg hide"><div class="box"><p id="dlg-t"></p><input id="dlg-in" class="hide"><div class="bt"><button type="button" id="dlg-no">취소</button><button type="button" class="ok" id="dlg-ok">확인</button></div></div></div>
+<div id="holdov" class="hide"><div class="hbox"><div class="ht">순서변경 준비 중…</div><div class="hbar"><i></i></div><div class="hs">손을 떼지 말고 계속 누르고 있어요</div></div></div>
 <div id="toast" class="toast hide"></div>
 
 <script>
@@ -309,10 +318,11 @@ h3{font-size:16px;margin:16px 0 8px}
   var holdT=null,ob=$('b-ord');
   function holdStart(e){
     if(EDIT)return;e.preventDefault();ob.classList.add('hold');
-    holdT=setTimeout(function(){holdT=null;ob.classList.remove('hold');setEdit(true)},2000);
+    var ov=$('holdov');ov.classList.remove('hide','run');void ov.offsetWidth;ov.classList.add('run');
+    holdT=setTimeout(function(){holdT=null;ob.classList.remove('hold');ov.classList.add('hide');ov.classList.remove('run');setEdit(true)},2000);
   }
   function holdEnd(){
-    if(holdT){clearTimeout(holdT);holdT=null;ob.classList.remove('hold');toast('순서변경은 2초 동안 꾹 눌러주세요','#555')}
+    if(holdT){clearTimeout(holdT);holdT=null;ob.classList.remove('hold');$('holdov').classList.add('hide');$('holdov').classList.remove('run');toast('순서변경은 2초 동안 꾹 눌러주세요','#555')}
   }
   ob.addEventListener('pointerdown',holdStart);
   ob.addEventListener('pointerup',holdEnd);
