@@ -116,6 +116,12 @@ h3{font-size:16px;margin:16px 0 8px}
 #holdov .hbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c873,#c99a3c);border-radius:999px}
 #holdov.run .hbar i{width:100%;transition:width 2s linear}
 #holdov .hs{font-size:clamp(14px,4vw,20px);color:var(--mute);font-weight:700;margin-top:12px}
+/* 관리자 판매개수 조정 */
+.adjs{display:inline-flex;align-items:center;gap:6px}
+.adjs button{width:40px;height:40px;border-radius:10px;font-size:24px;font-weight:900;line-height:1;padding:0;background:#efe4cc;color:var(--ink)}
+.adjs button.p{background:var(--navy);color:var(--gold)}
+.adjs b{min-width:34px;text-align:center;font-size:18px}
+tr.chg td{background:#fff3d2}
 /* 입력·확인 창 */
 .dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:flex;align-items:center;justify-content:center;padding:24px}
 .dlg .box{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:340px;text-align:center}
@@ -192,6 +198,8 @@ h3{font-size:16px;margin:16px 0 8px}
       <div><small>판매 건수 / 개수</small><b id="a-cnt">-</b></div>
     </div>
     <table><thead><tr><th>상품</th><th>판매 개수</th><th>금액</th></tr></thead><tbody id="a-tb"></tbody></table>
+    <div class="acts" id="a-adjbar" style="grid-template-columns:1fr"><button type="button" class="admin" id="a-adj">판매개수 조정</button></div>
+    <div class="acts hide" id="a-adjbtns"><button type="button" id="a-adjno">취소</button><button type="button" class="admin" id="a-adjok">조정 저장</button></div>
     <h3>사용자별 매출</h3>
     <table><thead><tr><th>사용자</th><th>건수</th><th>금액</th></tr></thead><tbody id="a-dev"></tbody></table>
     <div class="acts" style="grid-template-columns:1fr"><button type="button" id="a-copy">전체 정산 복사</button></div>
@@ -482,6 +490,33 @@ h3{font-size:16px;margin:16px 0 8px}
       lastAdm=d.rows;renderAdmin(d.rows);if(open)$('adm').classList.remove('hide');
     }).catch(function(){$('a-note').textContent='불러오지 못했어요. 인터넷 연결을 확인하고 새로고침 해주세요.';if(open)$('adm').classList.remove('hide')});
   }
+  var ADJ=null, lastPer={};
+  function renderAdjTable(){
+    var tb='';ITEMS.forEach(function(it,i){var base=(lastPer[it[0]]||[0,0])[0],v=ADJ[i];
+      tb+='<tr class="'+(v!==base?'chg':'')+'"><td>'+it[0]+'</td><td colspan="2" style="text-align:right"><span class="adjs"><button type="button" data-a="'+i+'" data-d="-1">−</button><b>'+v+'</b><button type="button" class="p" data-a="'+i+'" data-d="1">＋</button></span>'+(v!==base?' <small style="color:#a3262a;font-weight:800">('+(v>base?'+':'')+(v-base)+')</small>':'')+'</td></tr>'});
+    $('a-tb').innerHTML=tb;
+  }
+  $('a-adj').addEventListener('click',function(){
+    if(!lastAdm)return;ADJ=ITEMS.map(function(it){return (lastPer[it[0]]||[0,0])[0]});
+    $('a-adjbar').classList.add('hide');$('a-adjbtns').classList.remove('hide');renderAdjTable();
+  });
+  $('a-tb').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-a]');if(!b||!ADJ)return;
+    var i=+b.getAttribute('data-a');ADJ[i]=Math.max(0,ADJ[i]+(+b.getAttribute('data-d')));buzz(15);renderAdjTable();
+  });
+  function endAdj(){ADJ=null;$('a-adjbar').classList.remove('hide');$('a-adjbtns').classList.add('hide');if(lastAdm)renderAdmin(lastAdm)}
+  $('a-adjno').addEventListener('click',endAdj);
+  $('a-adjok').addEventListener('click',function(){
+    var items={},lines=[];
+    ITEMS.forEach(function(it,i){var d=ADJ[i]-(lastPer[it[0]]||[0,0])[0];if(d){items[it[0]]=[d,it[1]];lines.push(it[0]+' '+(d>0?'+':'')+d)}});
+    if(!lines.length){endAdj();return}
+    ask('판매개수를 조정할까요?\n'+lines.join(', '),function(){
+      var job={action:'sale',id:'adj-'+DID+'-'+Date.now(),t:String(Date.now()),dev:'관리자 조정',items:JSON.stringify(items),epoch:EP||'0'};
+      fetch(SYNC_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(job)}).then(function(){
+        toast('조정했어요','#16214a');ADJ=null;$('a-adjbar').classList.remove('hide');$('a-adjbtns').classList.add('hide');setTimeout(function(){loadAdmin(false)},1500);
+      }).catch(function(){toast('인터넷 연결을 확인해 주세요','#a3262a')});
+    },null,{yes:'저장',no:'아니오',cls:'big'});
+  });
   function renderAdmin(rows){
     // rows: [시간, 기기, 판매ID, 상품, 개수, 금액]
     var per={},dev={},ids={},amt=0,n=0;
@@ -489,9 +524,10 @@ h3{font-size:16px;margin:16px 0 8px}
       dev[r[1]]=dev[r[1]]||{ids:{},a:0};dev[r[1]].ids[r[2]]=1;dev[r[1]].a+=a;ids[r[2]]=1;amt+=a;n+=c});
     var nsale=Object.keys(ids).length;
     $('a-amt').textContent=won(amt);$('a-cnt').textContent=nsale+'건 / '+n+'개';
+    lastPer=per;if(ADJ){renderAdjTable()}
     var tb='';ITEMS.forEach(function(it){var p=per[it[0]]||[0,0];tb+='<tr class="'+(p[0]?'':'zero')+'"><td>'+it[0]+'</td><td>'+p[0]+'개</td><td>'+won(p[1])+'</td></tr>'});
     for(var k in per){if(!ITEMS.some(function(it){return it[0]===k}))tb+='<tr><td>'+esc(k)+'</td><td>'+per[k][0]+'개</td><td>'+won(per[k][1])+'</td></tr>'}
-    tb+='<tr><th>합계</th><th>'+n+'개</th><th>'+won(amt)+'</th></tr>';$('a-tb').innerHTML=tb;
+    tb+='<tr><th>합계</th><th>'+n+'개</th><th>'+won(amt)+'</th></tr>';if(!ADJ)$('a-tb').innerHTML=tb;
     var dh='';Object.keys(dev).sort().forEach(function(k){dh+='<tr><td>'+esc(k)+'</td><td>'+Object.keys(dev[k].ids).length+'건</td><td>'+won(dev[k].a)+'</td></tr>'});
     $('a-dev').innerHTML=dh||'<tr><td colspan="3">아직 기록이 없어요</td></tr>';
     var sm={},order=[];
