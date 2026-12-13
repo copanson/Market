@@ -136,6 +136,7 @@ body{margin:0;background:var(--navy);color:var(--ink);font-family:-apple-system,
   </div>
 </div>
 
+<div id="copied" class="hide" style="position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:50;background:#1f8a4c;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap">✓ 계좌번호가 복사됐어요</div>
 <div id="adm" class="hide">
   <div class="hero">
     <div class="orn">❄ ✦ ❄</div>
@@ -187,7 +188,16 @@ body{margin:0;background:var(--navy);color:var(--ink);font-family:-apple-system,
   $('b-others').innerHTML=oh;
   $('c-acct').textContent=BANK+' '+ACC;$('c-holder').textContent=HOLDER;
 
-  function copy(txt){try{navigator.clipboard.writeText(txt).catch(function(){})}catch(e){}}
+  // 계좌번호 복사: 버튼을 누르는 순간 바로(동기) 복사되도록 두 가지 방법을 함께 사용
+  function copy(txt){
+    var ok=false;
+    try{var ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+    try{navigator.clipboard&&navigator.clipboard.writeText(txt).catch(function(){})}catch(e){}
+    showCopied();
+  }
+  var ctT=null;
+  function showCopied(){var t=document.getElementById('copied');if(!t)return;t.classList.remove('hide');clearTimeout(ctT);ctT=setTimeout(function(){t.classList.add('hide')},1800)}
   var timer=null;
   function cancelTimer(){if(timer){clearTimeout(timer);timer=null}}
   document.addEventListener('visibilitychange',cancelTimer);
