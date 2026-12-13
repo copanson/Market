@@ -171,7 +171,6 @@ h3{font-size:16px;margin:16px 0 8px}
       <button type="button" id="b-name">사용자 이름 바꾸기</button>
       <button type="button" class="admin" id="b-admin">관리자 · 전체 판매</button>
     </div>
-    <div class="acts" style="grid-template-columns:1fr"><button type="button" class="danger" id="b-clear">이 기기 기록 지우기</button></div>
     <div class="note">이 화면에는 이 기기에서 판매한 내역만 보여요. "판매종료"를 누르면 아직 보내지 않은 기록이 관리자 장부(서버)로 전송돼요.</div>
   </div>
   <div class="endbar">
@@ -196,6 +195,7 @@ h3{font-size:16px;margin:16px 0 8px}
     <h3>사용자별 매출</h3>
     <table><thead><tr><th>사용자</th><th>건수</th><th>금액</th></tr></thead><tbody id="a-dev"></tbody></table>
     <div class="acts" style="grid-template-columns:1fr"><button type="button" id="a-copy">전체 정산 복사</button></div>
+    <div class="acts" style="grid-template-columns:1fr"><button type="button" class="danger" id="a-reset">전체 판매기록 초기화 (시연 기록 지우기)</button></div>
     <h3>전체 판매 내역 (최근 순)</h3>
     <div class="log" id="a-log"></div>
     <div class="note" id="a-note"></div>
@@ -216,7 +216,7 @@ h3{font-size:16px;margin:16px 0 8px}
     ['어묵',2500],['물떡',2500],['떡볶이',5000],['슈크림붕어빵',4000],['팥붕어빵',4000],['피자설기',2000]
   ];
   /* ================ */
-  var K_SALES='market_pos_sales_v1', K_OUT='market_pos_outbox_v1', K_DEV='market_pos_device_v1', K_DID='market_pos_did_v1';
+  var K_EP='market_pos_epoch_v1', K_SALES='market_pos_sales_v1', K_OUT='market_pos_outbox_v1', K_DEV='market_pos_device_v1', K_DID='market_pos_did_v1';
   var $=function(id){return document.getElementById(id)};
   function won(n){return Number(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')+'원'}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -370,6 +370,23 @@ h3{font-size:16px;margin:16px 0 8px}
 
   /* ---------- 전송 (구글 시트) ---------- */
   var sending=false;
+  // 관리자가 초기화하면 서버의 회차가 바뀜 → 각 기기의 기록도 비움
+  var EP=load(K_EP,'');
+  function checkEpoch(){
+    if(!SYNC_URL||navigator.onLine===false)return;
+    fetch(SYNC_URL+'?action=epoch&_='+Date.now()).then(function(r){return r.json()}).then(function(d){
+      if(!d||d.epoch===undefined)return;var se=String(d.epoch);
+      if(EP===se)return;
+      var wipe=EP!==''||se!=='0';
+      EP=se;store(K_EP,EP);
+      if(wipe&&(sales.length||outbox.length)){
+        sales=[];outbox=outbox.filter(function(o){return false});store(K_SALES,sales);store(K_OUT,outbox);
+        if(!$('rec').classList.contains('hide'))renderRec();
+        toast('관리자가 판매기록을 초기화했어요','#16214a');
+      }
+    }).catch(function(){});
+  }
+  setInterval(checkEpoch,60000);window.addEventListener('online',checkEpoch);
   function flush(){
     if(!SYNC_URL||sending||!outbox.length||navigator.onLine===false){updSync();return}
     sending=true;var job=outbox[0];
@@ -422,7 +439,7 @@ h3{font-size:16px;margin:16px 0 8px}
       if(!SYNC_URL){toast('서버 주소가 아직 연결되지 않았어요','#a3262a');return}
       pend.forEach(function(s){
         var items={};for(var k in s.items)items[k]=Array.isArray(s.items[k])?s.items[k]:[s.items[k],ITEMS[idx(k)]?ITEMS[idx(k)][1]:0];
-        outbox.push({action:'sale',id:s.id,t:String(s.t),dev:DEV||('사용자-'+DID),items:JSON.stringify(items)});s.sent=true;
+        outbox.push({action:'sale',id:s.id,t:String(s.t),dev:DEV||('사용자-'+DID),items:JSON.stringify(items),epoch:EP||'0'});s.sent=true;
       });
       store(K_SALES,sales);store(K_OUT,outbox);flush();renderRec();buzz([40,60,40]);
       toast('판매종료 · '+pend.length+'건을 서버로 보냈어요','#b0207a');
@@ -436,10 +453,6 @@ h3{font-size:16px;margin:16px 0 8px}
       if(j>=0)outbox.splice(j,1);else if(s.sent)outbox.push({action:'cancel',id:s.id});
       store(K_OUT,outbox);flush();renderRec();toast('마지막 판매를 취소했어요','#555');
     });
-  });
-  $('b-clear').addEventListener('click',function(){
-    if(!sales.length)return;
-    ask('이 기기 화면의 기록을 지울까요?\n(관리자 장부의 기록은 그대로 남아요)',function(){ask('정말 지울까요?',function(){sales=[];store(K_SALES,sales);renderRec();toast('이 기기 기록을 지웠어요','#555')})});
   });
   function copyText(txt){
     function ok(){toast('복사했어요. 카톡에 붙여넣기 하세요')}
@@ -488,13 +501,23 @@ h3{font-size:16px;margin:16px 0 8px}
     var d=new Date();$('a-time').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 기준';
     $('a-note').textContent='각 사용자가 판매종료로 보낸 판매까지 반영돼요. 취소된 판매는 빠져요.';
   }
+  $('a-reset').addEventListener('click',function(){
+    ask('전체 판매기록을 초기화할까요?\n모든 사용자의 기록이 지워져요\n(서버에는 백업이 남아요)',function(){
+      ask('정말 초기화할까요?\n되돌릴 수 없어요',function(){
+        fetch(SYNC_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({action:'reset',pin:PIN})}).then(function(){
+          toast('초기화했어요','#a3262a');sales=[];outbox=[];store(K_SALES,sales);store(K_OUT,outbox);EP='';store(K_EP,'');
+          setTimeout(function(){checkEpoch();loadAdmin(false)},1500);
+        }).catch(function(){toast('인터넷 연결을 확인해 주세요','#a3262a')});
+      },null,{yes:'초기화',no:'아니오',cls:'big'});
+    },null,{yes:'예',no:'아니오',cls:'big'});
+  });
   $('a-copy').addEventListener('click',function(){
     if(!lastAdm)return;var per={},amt=0,n=0;lastAdm.forEach(function(r){per[r[3]]=(per[r[3]]||0)+Number(r[4]);amt+=Number(r[5]);n+=Number(r[4])});
     var txt='[화크빌 간식POS 전체 정산]\n';ITEMS.forEach(function(it){if(per[it[0]])txt+=it[0]+' '+per[it[0]]+'개 '+won(per[it[0]]*it[1])+'\n'});
     copyText(txt+'합계 '+n+'개 '+won(amt));
   });
 
-  buildList();showDev();flush();
+  buildList();showDev();checkEpoch();flush();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   if(!DEV)askName(true);
   if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('pos-sw.js').catch(function(){})})}
