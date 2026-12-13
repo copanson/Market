@@ -28,7 +28,7 @@ header h1 small{display:block;font-size:.62em;color:#c9cfe6;font-weight:700;whit
 .hb.ord{position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;background:var(--navy2);color:#fff;border:1px solid rgba(255,255,255,.35)}
 .hb.ord i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(232,200,115,.55);font-style:normal}
 .hb.ord span{position:relative}
-.hb.ord.hold i{width:100%;transition:width 3s linear}
+.hb.ord.hold i{width:100%;transition:width 2s linear}
 /* 상품 목록: 줄 수만큼 화면을 똑같이 나눠 스크롤 없음 */
 main{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:var(--cream);border-radius:20px 20px 0 0;padding:4px 8px}
 .row{flex:1 1 0;min-height:0;display:grid;grid-template-columns:calc(var(--rh)*1.3) 1fr calc(var(--rh)*1.3) calc(var(--rh)*.8);align-items:center;gap:calc(var(--rh)*.14);padding:calc(var(--rh)*.07) 0;border-bottom:2px solid var(--line)}
@@ -305,14 +305,14 @@ h3{font-size:16px;margin:16px 0 8px}
   $('list').addEventListener('pointerup',dragEnd);
   $('list').addEventListener('pointercancel',dragEnd);
 
-  // 순서변경: 3초 꾹 누르면 시작, 다시 누르면 완료
+  // 순서변경: 2초 꾹 누르면 시작, 다시 누르면 완료
   var holdT=null,ob=$('b-ord');
   function holdStart(e){
     if(EDIT)return;e.preventDefault();ob.classList.add('hold');
-    holdT=setTimeout(function(){holdT=null;ob.classList.remove('hold');setEdit(true)},3000);
+    holdT=setTimeout(function(){holdT=null;ob.classList.remove('hold');setEdit(true)},2000);
   }
   function holdEnd(){
-    if(holdT){clearTimeout(holdT);holdT=null;ob.classList.remove('hold');toast('순서변경은 3초 동안 꾹 눌러주세요','#555')}
+    if(holdT){clearTimeout(holdT);holdT=null;ob.classList.remove('hold');toast('순서변경은 2초 동안 꾹 눌러주세요','#555')}
   }
   ob.addEventListener('pointerdown',holdStart);
   ob.addEventListener('pointerup',holdEnd);
