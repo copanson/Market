@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1530">
-<title>장터 계산기</title>
+<title>화크빌 간식POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
 <link rel="manifest" href="pos-manifest.json">
 <link rel="icon" href="pos-icon-192.png">
 <style>
@@ -20,9 +22,14 @@ button{cursor:pointer;touch-action:manipulation}
 body>header,main,footer{width:100%;max-width:calc(var(--rh)*9.2);margin-left:auto;margin-right:auto}
 /* 상단 */
 header{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px;color:#fff}
+/* 결제 페이지(index)와 같은 마을 야경 배경 */
+body>header{position:relative;background:#0d1530 url(pos-banner.jpg) center 62%/cover no-repeat;border-radius:0}
+body>header::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,21,48,.6) 0%,rgba(13,21,48,.45) 50%,rgba(13,21,48,.85) 100%);z-index:0}
+body>header>*{position:relative;z-index:1}
+.ttl{font-family:"Song Myung","Nanum Myeongjo",serif;font-weight:400;font-size:1.08em;letter-spacing:-.3px;background:linear-gradient(180deg,#fffbe8 0%,#f6dc95 45%,#c99a3c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 5px rgba(255,214,120,.5)) drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 header h1{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(16px,min(calc(var(--rh)*.3),4.6vw),30px);font-weight:900;color:var(--gold);line-height:1.15;min-width:0}
 header h1 small{display:block;font-size:.62em;color:#c9cfe6;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hb{padding:.55em .75em;border-radius:12px;font-size:clamp(13px,min(calc(var(--rh)*.24),3.9vw),24px);font-weight:800;white-space:nowrap}
+.hb{padding:.5em .6em;border-radius:12px;font-size:clamp(12px,min(calc(var(--rh)*.24),3.6vw),24px);font-weight:800;white-space:nowrap}
 .hb.rec{background:var(--navy2);color:var(--gold);border:1px solid rgba(232,200,115,.5)}
 .hb.reset{background:#fff;color:var(--red)}
 .hb.ord{position:relative;overflow:hidden;touch-action:none;-webkit-touch-callout:none;background:var(--navy2);color:#fff;border:1px solid rgba(255,255,255,.35)}
@@ -122,7 +129,7 @@ h3{font-size:16px;margin:16px 0 8px}
 <body>
 
 <header>
-  <h1>🎄 장터 계산기<small id="h-dev"></small></h1>
+  <h1><span class="ttl">화크빌 간식POS</span><small id="h-dev"></small></h1>
   <button class="hb ord" id="b-ord" type="button"><i></i><span>순서변경</span></button>
   <button class="hb rec" id="b-rec" type="button">판매기록</button>
   <button class="hb reset" id="b-reset" type="button">초기화</button>
@@ -477,7 +484,7 @@ h3{font-size:16px;margin:16px 0 8px}
   }
   $('a-copy').addEventListener('click',function(){
     if(!lastAdm)return;var per={},amt=0,n=0;lastAdm.forEach(function(r){per[r[3]]=(per[r[3]]||0)+Number(r[4]);amt+=Number(r[5]);n+=Number(r[4])});
-    var txt='[장터 전체 정산]\n';ITEMS.forEach(function(it){if(per[it[0]])txt+=it[0]+' '+per[it[0]]+'개 '+won(per[it[0]]*it[1])+'\n'});
+    var txt='[화크빌 간식POS 전체 정산]\n';ITEMS.forEach(function(it){if(per[it[0]])txt+=it[0]+' '+per[it[0]]+'개 '+won(per[it[0]]*it[1])+'\n'});
     copyText(txt+'합계 '+n+'개 '+won(amt));
   });
 

@@ -1,6 +1,6 @@
 {
-  "name": "장터 계산기",
-  "short_name": "장터계산기",
+  "name": "화크빌 간식POS",
+  "short_name": "화크빌POS",
   "start_url": "pos.html",
   "scope": "./",
   "display": "standalone",
