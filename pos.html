@@ -151,7 +151,7 @@ h3{font-size:16px;margin:16px 0 8px}
 <!-- 이 기기 판매기록 -->
 <div id="rec" class="page hide">
   <header>
-    <h1>이 기기 판매기록<small id="r-dev"></small></h1>
+    <h1>내 판매기록<small id="r-dev"></small></h1>
     <button class="hb reset" id="b-back" type="button">이전</button>
   </header>
   <div class="body">
@@ -162,13 +162,13 @@ h3{font-size:16px;margin:16px 0 8px}
     </div>
     <table><thead><tr><th>상품</th><th>판매 개수</th><th>금액</th></tr></thead><tbody id="r-tb"></tbody></table>
     <div class="sum" style="margin:12px 0 0">
-      <div><small>이 기기 매출</small><b id="r-amt">0원</b></div>
+      <div><small>내 매출</small><b id="r-amt">0원</b></div>
       <div><small>판매 건수 / 개수</small><b id="r-cnt">0건</b></div>
     </div>
     <h3>판매 내역 (최근 순)</h3>
     <div class="log" id="r-log"></div>
     <div class="acts">
-      <button type="button" id="b-name">기기 이름 바꾸기</button>
+      <button type="button" id="b-name">사용자 이름 바꾸기</button>
       <button type="button" class="admin" id="b-admin">관리자 · 전체 판매</button>
     </div>
     <div class="acts" style="grid-template-columns:1fr"><button type="button" class="danger" id="b-clear">이 기기 기록 지우기</button></div>
@@ -193,8 +193,8 @@ h3{font-size:16px;margin:16px 0 8px}
       <div><small>판매 건수 / 개수</small><b id="a-cnt">-</b></div>
     </div>
     <table><thead><tr><th>상품</th><th>판매 개수</th><th>금액</th></tr></thead><tbody id="a-tb"></tbody></table>
-    <h3>기기별 매출</h3>
-    <table><thead><tr><th>기기</th><th>건수</th><th>금액</th></tr></thead><tbody id="a-dev"></tbody></table>
+    <h3>사용자별 매출</h3>
+    <table><thead><tr><th>사용자</th><th>건수</th><th>금액</th></tr></thead><tbody id="a-dev"></tbody></table>
     <div class="acts" style="grid-template-columns:1fr"><button type="button" id="a-copy">전체 정산 복사</button></div>
     <h3>전체 판매 내역 (최근 순)</h3>
     <div class="log" id="a-log"></div>
@@ -360,12 +360,12 @@ h3{font-size:16px;margin:16px 0 8px}
   function toast(msg,color){var t=$('toast');t.textContent=msg;t.style.background=color||'';t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(function(){t.classList.add('hide')},1800)}
 
   /* ---------- 기기 이름 ---------- */
-  function showDev(){$('h-dev').textContent=DEV?('기기: '+DEV):'';$('r-dev').textContent=DEV}
+  function showDev(){$('h-dev').textContent=DEV?('사용자: '+DEV):'';$('r-dev').textContent=DEV}
   function askName(first){
-    ask(first?'이 기기 이름을 정해 주세요\n(예: 1번 군밤, 5번 분식)':'새 기기 이름',function(v){
+    ask(first?'사용자 이름을 적어 주세요\n(예: 홍길동)':'새 사용자 이름',function(v){
       if(!v){if(first&&!DEV)setTimeout(function(){askName(true)},200);return}
       DEV=v.slice(0,12);store(K_DEV,DEV);showDev();
-    },{value:DEV,ph:'기기 이름'});
+    },{value:DEV,ph:'이름'});
   }
 
   /* ---------- 전송 (구글 시트) ---------- */
@@ -422,7 +422,7 @@ h3{font-size:16px;margin:16px 0 8px}
       if(!SYNC_URL){toast('서버 주소가 아직 연결되지 않았어요','#a3262a');return}
       pend.forEach(function(s){
         var items={};for(var k in s.items)items[k]=Array.isArray(s.items[k])?s.items[k]:[s.items[k],ITEMS[idx(k)]?ITEMS[idx(k)][1]:0];
-        outbox.push({action:'sale',id:s.id,t:String(s.t),dev:DEV||('기기-'+DID),items:JSON.stringify(items)});s.sent=true;
+        outbox.push({action:'sale',id:s.id,t:String(s.t),dev:DEV||('사용자-'+DID),items:JSON.stringify(items)});s.sent=true;
       });
       store(K_SALES,sales);store(K_OUT,outbox);flush();renderRec();buzz([40,60,40]);
       toast('판매종료 · '+pend.length+'건을 서버로 보냈어요','#b0207a');
@@ -486,7 +486,7 @@ h3{font-size:16px;margin:16px 0 8px}
     order.sort(function(x,y){return sm[x].t<sm[y].t?1:-1});
     $('a-log').innerHTML=order.map(function(id){var o=sm[id],d=o.t.replace('T',' ').slice(0,16);return '<div><b>'+esc(d)+'</b> · '+esc(o.dev)+'<br>'+esc(o.it.join(', '))+' · <b>'+won(o.a)+'</b></div>'}).join('')||'<div>아직 기록이 없어요</div>';
     var d=new Date();$('a-time').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 기준';
-    $('a-note').textContent='각 기기에서 인터넷이 될 때 전송된 판매까지 반영돼요. 취소된 판매는 빠져요.';
+    $('a-note').textContent='각 사용자가 판매종료로 보낸 판매까지 반영돼요. 취소된 판매는 빠져요.';
   }
   $('a-copy').addEventListener('click',function(){
     if(!lastAdm)return;var per={},amt=0,n=0;lastAdm.forEach(function(r){per[r[3]]=(per[r[3]]||0)+Number(r[4]);amt+=Number(r[5]);n+=Number(r[4])});
