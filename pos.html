@@ -521,7 +521,7 @@ tr.chg td{background:#fff3d2}
     // rows: [시간, 기기, 판매ID, 상품, 개수, 금액]
     var per={},dev={},ids={},amt=0,n=0;
     rows.forEach(function(r){var c=Number(r[4])||0,a=Number(r[5])||0;per[r[3]]=per[r[3]]||[0,0];per[r[3]][0]+=c;per[r[3]][1]+=a;
-      dev[r[1]]=dev[r[1]]||{ids:{},a:0};dev[r[1]].ids[r[2]]=1;dev[r[1]].a+=a;ids[r[2]]=1;amt+=a;n+=c});
+      dev[r[1]]=dev[r[1]]||{ids:{},a:0};dev[r[1]].ids[r[2]]=1;dev[r[1]].a+=a;if(String(r[2]).indexOf('adj-')!==0)ids[r[2]]=1;amt+=a;n+=c});
     var nsale=Object.keys(ids).length;
     $('a-amt').textContent=won(amt);$('a-cnt').textContent=nsale+'건 / '+n+'개';
     lastPer=per;if(ADJ){renderAdjTable()}
