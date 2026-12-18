@@ -12,8 +12,8 @@
 <style>
 :root{--navy:#0d1530;--navy2:#16214a;--gold:#e8c873;--cream:#fffaf0;--ink:#2a1f14;--mute:#7a6a55;--line:#ead9b5;--red:#a3262a;--green:#1f8a4c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none}
-body{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--navy);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;position:fixed;top:0;left:0;right:0;bottom:0;padding-top:env(safe-area-inset-top)}
 button,input{font:inherit;border:0}
 button{cursor:pointer;touch-action:manipulation}
 .hide{display:none!important}
@@ -296,14 +296,24 @@ tr.chg td{background:#fff3d2}
   }
   // 화면 높이를 줄 수로 나눠서 줄 높이 계산 (스크롤 없이 한 화면에)
   function fit(){
-    var n=$('list').children.length||1;
-    for(var pass=0;pass<3;pass++){
+    var n=$('list').children.length||1,last=-1;
+    for(var pass=0;pass<4;pass++){
       var H=$('list').clientHeight-8;
       var rh=Math.max(26,Math.min(130,Math.floor(H/n)));
+      if(rh===last)break;last=rh;
       document.documentElement.style.setProperty('--rh',rh+'px');
     }
   }
-  window.addEventListener('resize',fit);
+  var fitQ=0;
+  function fitSoon(){if(fitQ)return;fitQ=requestAnimationFrame(function(){fitQ=0;fit()})}
+  window.addEventListener('resize',fitSoon);
+  window.addEventListener('orientationchange',function(){setTimeout(fitSoon,200)});
+  window.addEventListener('pageshow',fitSoon);
+  window.addEventListener('load',function(){fitSoon();setTimeout(fitSoon,400);setTimeout(fitSoon,1200)});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)fitSoon()});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',fitSoon);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
+  if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('list'));
   function totals(c){var n=0,a=0;ITEMS.forEach(function(it,i){n+=c[i];a+=c[i]*it[1]});return {n:n,a:a}}
   function render(){
     ITEMS.forEach(function(it,i){var q=$('q'+i);if(q){q.textContent=cnt[i];$('r'+i).classList.toggle('on',cnt[i]>0)}});
