@@ -314,6 +314,18 @@ tr.chg td{background:#fff3d2}
   if(window.visualViewport)window.visualViewport.addEventListener('resize',fitSoon);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
   if(window.ResizeObserver)new ResizeObserver(fitSoon).observe($('list'));
+  // 새로고침 직후 화면 높이를 시스템 바 뒤까지 잘못 잡는 경우 대비: 여러 측정값 중 가장 작은 값으로 높이를 맞추고 계속 확인
+  var curH=0;
+  function setH(){
+    var c=[window.innerHeight,document.documentElement.clientHeight];
+    if(window.visualViewport)c.push(Math.round(window.visualViewport.height));
+    c=c.filter(function(x){return x>200});if(!c.length)return;
+    var h=Math.min.apply(null,c);
+    if(h!==curH){curH=h;document.body.style.bottom='auto';document.body.style.height=h+'px';fitSoon()}
+  }
+  setH();setInterval(setH,300);
+  ['resize','pageshow','focus','touchstart'].forEach(function(ev){window.addEventListener(ev,setH,{passive:true})});
+  document.addEventListener('visibilitychange',setH);
   function totals(c){var n=0,a=0;ITEMS.forEach(function(it,i){n+=c[i];a+=c[i]*it[1]});return {n:n,a:a}}
   function render(){
     ITEMS.forEach(function(it,i){var q=$('q'+i);if(q){q.textContent=cnt[i];$('r'+i).classList.toggle('on',cnt[i]>0)}});
