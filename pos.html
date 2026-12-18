@@ -75,6 +75,24 @@ footer{flex:none;background:var(--cream);padding:6px 8px calc(8px + env(safe-are
 .sell{flex:none;width:calc(var(--rh)*2);min-width:110px;border-radius:16px;background:var(--green);color:#fff;font-size:clamp(20px,calc(var(--rh)*.36),36px);font-weight:900;line-height:1.2}
 .sell:disabled{opacity:.35}
 .sell:active{transform:scale(.97)}
+/* 계산완료 확인창 */
+.cfm{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:32;display:flex;align-items:center;justify-content:center;padding:18px}
+.cfm .box{background:#fff;border-radius:20px;width:100%;max-width:380px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.cfm .top{background:var(--navy);color:#fff;text-align:center;padding:14px 12px 12px}
+.cfm .top .lb{font-size:16px;font-weight:800;opacity:.85}
+.cfm .top .tn{font-size:34px;font-weight:900;line-height:1.15}
+.cfm .top .ta{font-size:46px;font-weight:900;line-height:1.15;color:#ffd35c;white-space:nowrap}
+.cfm .lst{overflow:auto;padding:6px 16px;flex:1 1 auto}
+.cfm .li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:20px;font-weight:800}
+.cfm .li:last-child{border-bottom:0}
+.cfm .li span{flex:none;color:var(--red);font-size:24px;font-weight:900}
+.cfm .bt{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;padding:12px 14px 14px}
+.cfm .bt button{height:60px;border-radius:14px;font-size:21px;font-weight:900;background:#efe4cc}
+.cfm .bt .ok{background:var(--red);color:#fff}
+.doneov{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.doneov div{background:rgba(22,33,74,.94);color:#fff;font-size:24px;font-weight:900;padding:22px 28px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center;animation:donein .2s ease}
+.doneov.hide{display:none}
+@keyframes donein{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 /* 토스트 */
 .toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 20px;border-radius:999px;font-size:17px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:40;white-space:nowrap}
 /* 기록·관리자 화면 공통 */
@@ -212,6 +230,8 @@ tr.chg td{background:#fff3d2}
 
 <div id="dlg" class="dlg hide"><div class="box"><p id="dlg-t"></p><input id="dlg-in" class="hide"><div class="bt"><button type="button" id="dlg-no">취소</button><button type="button" class="ok" id="dlg-ok">확인</button></div></div></div>
 <div id="holdov" class="hide"><div class="hbox"><div class="ht">순서변경 준비 중…</div><div class="hbar"><i></i></div><div class="hs">손을 떼지 말고 계속 누르고 있어요</div></div></div>
+<div id="cfm" class="cfm hide"><div class="box"><div class="top"><div class="lb">총 수량</div><div class="tn" id="cfm-n"></div><div class="lb" style="margin-top:6px">총 금액</div><div class="ta" id="cfm-a"></div></div><div class="lst" id="cfm-l"></div><div class="bt"><button type="button" id="cfm-no">돌아가기</button><button type="button" class="ok" id="cfm-ok">계산완료</button></div></div></div>
+<div id="doneov" class="doneov hide"><div>✔ 판매수량이<br>기록되었습니다</div></div>
 <div id="toast" class="toast hide"></div>
 
 <script>
@@ -415,15 +435,26 @@ tr.chg td{background:#fff3d2}
 
   /* ---------- 초기화·판매 ---------- */
   $('b-reset').addEventListener('click',function(){if(!totals(cnt).n)return;cnt=cnt.map(function(){return 0});render();toast('초기화했어요','#555')});
-  $('b-sell').addEventListener('click',function(){
+  var doneT;
+  function showDone(){var d=$('doneov');d.classList.remove('hide');clearTimeout(doneT);doneT=setTimeout(function(){d.classList.add('hide')},1500)}
+  function doSell(){
     var t=totals(cnt);if(!t.n)return;
     var items={};ITEMS.forEach(function(it,i){if(cnt[i])items[it[0]]=[cnt[i],it[1]]});
     var s={id:DID+'-'+Date.now(),t:Date.now(),items:items,amt:t.a,n:t.n};
     sales.push(s);store(K_SALES,sales);
     s.sent=false;store(K_SALES,sales);
     cnt=cnt.map(function(){return 0});render();buzz([40,60,40]);
-    toast('계산 #'+sales.length+' 기록 · '+won(t.a));
+    showDone();
+  }
+  // 계산완료 누르면 내역·총수량·총금액을 먼저 보여주고, 맞으면 계산완료 / 아니면 돌아가기
+  $('b-sell').addEventListener('click',function(){
+    var t=totals(cnt);if(!t.n)return;
+    var h='';ORD.forEach(function(o){var i=idx(o[0]);if(cnt[i])h+='<div class="li"><div>'+esc(o[0])+'</div><span>'+cnt[i]+'개</span></div>'});
+    $('cfm-l').innerHTML=h;$('cfm-n').textContent='총 '+t.n+'개';$('cfm-a').textContent=won(t.a);
+    $('cfm').classList.remove('hide');buzz(20);
   });
+  $('cfm-no').addEventListener('click',function(){$('cfm').classList.add('hide')});
+  $('cfm-ok').addEventListener('click',function(){$('cfm').classList.add('hide');doSell()});
 
   /* ---------- 이 기기 기록 ---------- */
   function hm(ts){var d=new Date(Number(ts));return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
