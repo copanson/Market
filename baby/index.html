@@ -48,7 +48,7 @@ h1{font-size:18px;flex:1 0 auto}
 .btn.go{background:var(--go);color:var(--goink);border-color:transparent}
 .btn.new{background:var(--new);color:var(--dark);border-color:transparent}.btn.visit{background:var(--visit);color:var(--dark);border-color:transparent}
 .add{display:flex;gap:8px;flex:1 1 260px}.add .btn{flex:1 1 auto;padding-inline:8px;white-space:nowrap}.add .rep{background:var(--sky2);border-color:transparent}#tocheck{margin-top:14px}
-.love{--c:var(--love)}.hope{--c:var(--hope)}.faith{--c:var(--faith)}.none{--c:var(--none)}.new{--c:var(--new)}.visit{--c:var(--visit)}
+.love{--c:var(--love)}.hope{--c:var(--hope)}.faith{--c:var(--faith)}.none,.grad{--c:var(--none)}.new{--c:var(--new)}.visit{--c:var(--visit)}
 .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .sec h2{font-size:23px;background:var(--c);color:var(--dark);border-radius:14px;padding:7px 14px}
 .sec>span{font-family:PTB,sans-serif;font-size:18px;color:var(--soft)}
@@ -240,7 +240,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <main id="stat" class="w" hidden>
  <div class="jump" id="jump3" role="group" aria-label="통계 볼 반"></div>
  <div class="seg" id="stvseg" role="group" aria-label="보는 방법"><button data-stv="sum">통계</button><button data-stv="tab">4주 출석표</button></div>
- <div id="sttab" hidden><div id="stw"></div><button class="btn wide" id="xform2">기존 양식 엑셀로 저장</button><p class="hint" id="fmsg2">고른 날짜가 든 분기의 14주가 한 장에 담겨요.</p></div>
+ <div id="sttab" hidden><div id="stw"></div><button class="btn wide" id="xform2">기존 양식 엑셀로 저장</button><p class="hint" id="fmsg2">고른 날짜가 든 분기의 주일이 한 장에 담겨요.</p></div>
  <div id="stbody">
  <div class="sec"><h2 id="sttl"></h2></div>
  <div class="seg" id="perseg" role="group" aria-label="기간"><button data-per="w4">최근 4주</button><button data-per="q"></button><button data-per="y"></button></div>
@@ -321,8 +321,11 @@ const net=()=>{const t=fail||late;$('net').textContent=t;$('net').hidden=!t};
 addEventListener('online',()=>Object.keys(pend).forEach(flush));
 
 /* ---------- 계산 ---------- */
-const cname=k=>(C.find(c=>c[0]===k)||C[3])[1];
-const members=d=>ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name&&(!m.from||m.from<=d)&&(!m.until||d<m.until)).map(m=>({...m,cls:C.some(c=>c[0]===m.cls)?m.cls:'none'})).sort((a,b)=>(a.ord??999)-(b.ord??999)||a.name.localeCompare(b.name,'ko'));
+const cname=k=>k==='grad'?'5세 이상':(C.find(c=>c[0]===k)||C[3])[1];
+// 반은 태어난 해로 정한다: 1-2세 믿음, 3세 소망, 4세 사랑, 5세부터는 명단에서 빠진다. 손으로 정한 반(cy는 정한 해)은 그 해에만 앞선다
+const classAt=(m,d)=>{const y=+d.slice(0,4),b=+(m.birth||'').slice(0,4),own=C.some(c=>c[0]===m.cls)?m.cls:'none';if(!b||y===(m.cy||2026))return own;const n=y-b+1;return n<3?'faith':n===3?'hope':n===4?'love':'grad'};
+const byAge=(a,b)=>(a.birth||'9').slice(0,4).localeCompare((b.birth||'9').slice(0,4))||a.name.localeCompare(b.name,'ko'),byRoll=(a,b)=>C.findIndex(c=>c[0]===a.cls)-C.findIndex(c=>c[0]===b.cls)||byAge(a,b); // 엑셀과 출석표 순서: 태어난 해, 가나다
+const members=d=>ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name&&(!m.from||m.from<=d)&&(!m.until||d<m.until)).map(m=>({...m,cls:classAt(m,d)})).filter(m=>m.cls!=='grad').sort((a,b)=>(a.ord??999)-(b.ord??999)||a.name.localeCompare(b.name,'ko'));
 const cellList=d=>ids('cells').map(id=>({id,...doc('cells',id)})).filter(c=>c.text&&(!c.from||c.from<=d)&&(!c.until||d<c.until)).sort((a,b)=>(a.ord??1e15)-(b.ord??1e15));
 function stats(d){
   const day=doc('days',d),mk=day.marks||{},all=members(d).map(m=>({...m,k:mk[m.id]||null}));
@@ -415,7 +418,7 @@ function render(){
   const q=$('find').value.replace(/[\s-]/g,''),hit=m=>(fv!=='no'||!m.img||!m.pimg)&&(!q||[m.name,m.parent,m.phone,m.cell].join('|').replace(/[\s-]/g,'').includes(q)||findAt(m.name,q)>=0);
   for(const b of $('fseg').children)b.setAttribute('aria-pressed',b.dataset.fv===fv);const need=s.all.filter(m=>!m.img||!m.pimg).length;$('fseg').children[2].textContent='사진 없음 '+need;
   const mrow=m=>`<button class="pc" data-e="${esc(m.id)}" id="m-${esc(m.id)}"><span class="ph">${fv==='par'?pic(m.pimg)||face:shot(m)||lamb(m)}</span><b>${nf(m.name)}</b><small>${fv==='no'?[m.img?'':'아이',m.pimg?'':'부모'].filter(Boolean).join('·')+' 사진 필요':esc(m.parent)||'부모 이름 없음'}</small></button>`;
-  const groups=[...s.cls.map(c=>[c.id,c.name,c.l]),['visit','빠진 친구',gone]].map(([k,n,l])=>[k,n,l.filter(hit)]).filter(x=>x[2].length);
+  const groups=[...s.cls.map(c=>[c.id,c.name,c.l]),['grad','5세 이상 친구',ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name&&!(m.until&&m.until<=date)&&classAt(m,date)==='grad')],['visit','빠진 친구',gone]].map(([k,n,l])=>[k,n,l.filter(hit)]).filter(x=>x[2].length);
   put($('jump2'),chips(groups.map(([k,n,l])=>[k,n,l.length+'명'])));
   put($('mem'),groups.filter(x=>q||!groups.some(g=>g[0]===only)||x[0]===only).map(([k,n,l])=>sec(k,n,l.length+'명',l.map(mrow).join(''))).join('')||'<p class="hint">찾는 친구가 없어요.</p>');
   if(view==='photo')album(s);if(view==='stat')statView(s);
@@ -425,7 +428,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)'),MOVE=420;let roll=0;
 function toClass(k){
   if(view!=='list'&&view!=='check'){view='check';only=k;render();return $('kids').scrollIntoView()}
   if(view==='list')$('find').value='';
-  const el=$(view==='list'?'mem':'kids'),order=['','new','love','hope','faith','none','visit'],dir=Math.sign(order.indexOf(k)-order.indexOf(only));
+  const el=$(view==='list'?'mem':'kids'),order=['','new','love','hope','faith','none','grad','visit'],dir=Math.sign(order.indexOf(k)-order.indexOf(only));
   document.querySelectorAll('.slide').forEach(x=>x.remove());cancelAnimationFrame(roll);
   const from=scrollY,to=from+el.getBoundingClientRect().top-66,old=dir&&!calm.matches?el.cloneNode(true):null,top=el.offsetTop,h=el.offsetHeight;
   only=k;render();
@@ -464,7 +467,7 @@ function open(kind,id,vals){
   if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
   if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pPar(1)}${act('출석하기')}`;
   if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
-  if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(m.cls||(id?'none':''))}${info(m)}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
+  if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
   f.innerHTML=h;$('dlg').classList.toggle('big',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
   if(!$('dlg').open)$('dlg').showModal();
@@ -494,12 +497,12 @@ $('form').addEventListener('submit',e=>{
     const g=uid(),st=stamp();
     save('days/'+date,{date,guests:{[g]:{type:kind,name:v.name,p,at:Date.now(),...st,...(kind==='visit'?{note:v.note}:{cls:v.cls,parent:v.parent})}}});
     if(kind==='new'){
-      if(v.enroll)save('members/g'+g,{name:v.name,cls:v.cls,...keep,from:plus(date,1)});
+      if(v.enroll)save('members/g'+g,{name:v.name,cls:v.cls,cy:+date.slice(0,4),...keep,from:plus(date,1)});
       if(!v.cell)save('cells/g'+g,{text:v.name+' 부모님'+(v.parent?`(${bare(v.parent)})`:''),from:date,ord:Date.now()});
     }
     toast(`${v.name} 출석! ${sname(st.s)}`);
   }
-  if(kind==='member')save('members/'+(id||uid()),{name:v.name,cls:v.cls,...keep,...(id?{until:null}:{from:date})});
+  if(kind==='member')save('members/'+(id||uid()),{name:v.name,cls:v.cls,cy:+date.slice(0,4),...keep,...(id?{until:null}:{from:date})});
   $('dlg').close();
 });
 
@@ -543,7 +546,7 @@ $('copy').onclick=async()=>{saveNote();const t=report(date);try{await navigator.
 /* ---------- 얼굴 학습과 사진 분류 ---------- */
 let fv='kid',assets=null,ver=0,alb=null,shown=12,weeks=6,only='';const kd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
 const AUTO=.38,NEAR=.6; // 이보다 비슷하면 자동 분류 / 후보로 제안
-const mem=id=>doc('members',id),clsOf=m=>C.some(c=>c[0]===m.cls)?m.cls:'none';
+const mem=id=>doc('members',id),clsOf=m=>classAt(m,date);
 const live=()=>members(date);
 const births=mo=>members(date).filter(m=>/^\d{4}-\d\d-\d\d$/.test(m.birth||'')&&+m.birth.slice(5,7)===mo).sort((a,b)=>a.birth.slice(8).localeCompare(b.birth.slice(8)));
 let bm=0,bby='day'; // bm: 고른 달. 0이면 다음 주일이 있는 달, 13이면 1년 전체. bby: 날짜별(day) 또는 반별(cls)
@@ -758,7 +761,7 @@ document.addEventListener('click',e=>{
   if(d.more){shown+=24;render()}
   if(d.cut)recut(d.cut,b);
   if(d.forget){if(!b._s){b._s=1;b.textContent='한 번 더 누르면 지워요';return}save('faces/'+d.forget,{d:null});open('profile',d.forget)}
-  if(b.id==='impgo'){for(const x of impo.news)save('members/'+uid(),{...x,from:date});for(const c of impo.chg)save('members/'+c.id,c.to);$('dlg').close();toast('교적을 가져왔어요')}
+  if(b.id==='impgo'){for(const x of impo.news)save('members/'+uid(),{...x,cy:+date.slice(0,4),from:date});for(const c of impo.chg)save('members/'+c.id,c.to.cls?{...c.to,cy:+date.slice(0,4)}:c.to);$('dlg').close();toast('교적을 가져왔어요')}
 });
 $('iadd').onclick=()=>ready&&open('item');$('ifind').oninput=()=>render();
 $('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur?.kind!=='item')return;
@@ -796,7 +799,7 @@ const pull=id=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.oner
 async function book(m,l){
   if(!window.jspdf)await Faces.script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   await Promise.all(['PTB','Kidname'].map(f=>document.fonts.load('60px '+f,'추억'+m.name).catch(()=>{})));
-  const W=1240,H=1754,pdf=new jspdf.jsPDF({unit:'px',format:[W,H],compress:true,hotfixes:['px_scaling']}),col={love:'#ffb067',hope:'#a9d86e',faith:'#7cc4f5',none:'#d3c6f2'}[clsOf(m)];let first=true;
+  const W=1240,H=1754,pdf=new jspdf.jsPDF({unit:'px',format:[W,H],compress:true,hotfixes:['px_scaling']}),col={love:'#ffb067',hope:'#a9d86e',faith:'#7cc4f5',none:'#d3c6f2'}[clsOf(m)]||'#d3c6f2';let first=true;
   const page=draw=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.textAlign='center';x.fillStyle='#fffdf5';x.fillRect(0,0,W,H);draw(x);if(!first)pdf.addPage([W,H]);first=false;pdf.addImage(c.toDataURL('image/jpeg',.86),'JPEG',0,0,W,H)};
   const text=(x,t,y,s,c='#2b2a4c',X=W/2,f='PTB')=>{x.fillStyle=c;x.font=`${s}px ${f}, sans-serif`;x.fillText(t,X,y,W-160)};
   const hill=(x,y,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,y);x.quadraticCurveTo(W*.35,y-150,W*.65,y-20);x.quadraticCurveTo(W*.85,y+60,W,y-40);x.lineTo(W,H);x.lineTo(0,H);x.fill()};
@@ -834,7 +837,7 @@ $('ximp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||
     impo={news,chg};say('');open('imp')}
   catch(x){say(x?.code==='lib'?'인터넷 연결을 확인하고 다시 해 주세요.':"교적 표를 찾지 못했어요. 첫 줄에 '이름'과 '생일'이나 '전화번호' 칸이 있는 엑셀(.xlsx)인지 확인해 주세요.")}};
 async function roster(){
-  await loadX();const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('등록자DB',{views:[{state:'frozen',ySplit:1}]}),thin={style:'thin',color:{argb:'FF808080'}},W=[6,12,12,10,6,15,6,22,10,22,34,24,10],L=stats(date).cls.flatMap(c=>c.l);
+  await loadX();const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('등록자DB',{views:[{state:'frozen',ySplit:1}]}),thin={style:'thin',color:{argb:'FF808080'}},W=[6,12,12,10,6,15,6,22,10,22,34,24,10],L=stats(date).all.sort(byRoll);
   Object.assign(ws.pageSetup,{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.25,right:.25,top:.4,bottom:.4,header:.2,footer:.2}});ws.columns=W.map(width=>({width}));
   ws.addRow(['번호','아이 사진','부모 사진','이름','성별','생일','나이','부모이름','부모셀','전화번호','주소','특이사항','반']);
   L.forEach((m,i)=>ws.addRow([i+1,'','',m.name,m.sex||'',m.birth||'',m.birth?+date.slice(0,4)- +m.birth.slice(0,4)+1:'',m.parent||'',m.cell||'',m.phone||'',m.addr||'',m.memo||'',cname(m.cls)]));
@@ -863,9 +866,9 @@ function families(list){const g={};for(const m of list)(g[(m.phone||'').replace(
 // 종이 출석부처럼 이름과 날짜로 보는 표. 고른 날짜까지 주일 네 번
 const markSvg=k=>k?`<svg viewBox="0 0 24 24" role="img" aria-label="${sname(k.s)}"><path d="M4 20 20 4${k.s==='pre'?'M4 4l16 16':''}"/></svg>`:'';
 function weekTable(s){
-  const W=[21,14,7,0].map(n=>plus(date,-n)),day=W.map(d=>doc('days',d)),T=s.cls.filter(c=>!stCls||c.id===stCls),row=(t,f)=>`<tr class="tot"><th colspan="2">${t}</th>${W.map((d,i)=>`<td>${f(i)}</td>`).join('')}<td></td></tr>`;
-  const cnt=(l,i)=>l.filter(m=>day[i].marks?.[m.id]).length,guest=i=>Object.values(day[i].guests||{}).filter(Boolean).length,every=T.flatMap(c=>c.l),head=c=>`<tr><th>번호</th><th>${c}</th>${W.map(d=>`<th>${+d.slice(5,7)}/${+d.slice(8)}</th>`).join('')}<th>출석</th></tr>`;
-  return`<p class="hint wk"><span>${markSvg({s:'pre'})} 예배 전</span><span>${markSvg({s:'post'})} 예배 후</span></p>${stCls?'':`<table class="wt"><thead>${head('전체')}</thead><tbody>${T.map(c=>row(c.name,i=>cnt(c.l,i))).join('')}${row('새가족·방문',guest)}${row('총 출석인원',i=>cnt(every,i)+guest(i))}</tbody></table>`}${T.map(c=>`<table class="wt ${c.id}"><thead>${head(c.name)}</thead><tbody>${c.l.map((m,n)=>{let on=0,all=0;const tds=W.map((d,i)=>{if(m.from&&m.from>d)return'<td>·</td>';all++;const k=day[i].marks?.[m.id];if(k)on++;return`<td>${markSvg(k)}</td>`}).join('');return`<tr><td>${n+1}</td><td><button data-e="${esc(m.id)}">${nf(m.name)}</button></td>${tds}<td>${on}/${all}</td></tr>`}).join('')}${row('출석인원',i=>cnt(c.l,i))}</tbody></table>`).join('')}`}
+  const W=[21,14,7,0].map(n=>plus(date,-n)),day=W.map(d=>doc('days',d)),T=s.cls.filter(c=>!stCls||c.id===stCls).map(c=>({...c,l:c.l.slice().sort(byAge)})),R=W.map(stats),row=(t,f)=>`<tr class="tot"><th colspan="2">${t}</th>${W.map((d,i)=>`<td>${f(i)}</td>`).join('')}<td></td></tr>`;
+  const cnt=(l,i)=>l.filter(m=>day[i].marks?.[m.id]).length,guest=i=>Object.values(day[i].guests||{}).filter(Boolean).length,head=c=>`<tr><th>번호</th><th>${c}</th>${W.map(d=>`<th>${+d.slice(5,7)}/${+d.slice(8)}</th>`).join('')}<th>출석</th></tr>`;
+  return`<p class="hint wk"><span>${markSvg({s:'pre'})} 예배 전</span><span>${markSvg({s:'post'})} 예배 후</span></p>${stCls?'':`<table class="wt"><thead>${head('전체')}</thead><tbody>${T.map(c=>row(c.name,i=>R[i].cls.find(x=>x.id===c.id)?.on.length||0)).join('')}${row('새가족·방문',guest)}${row('총 출석인원',i=>R[i].present.length)}</tbody></table>`}${T.map(c=>`<table class="wt ${c.id}"><thead>${head(c.name)}</thead><tbody>${c.l.map((m,n)=>{let on=0,all=0;const tds=W.map((d,i)=>{if(m.from&&m.from>d)return'<td>·</td>';all++;const k=day[i].marks?.[m.id];if(k)on++;return`<td>${markSvg(k)}</td>`}).join('');return`<tr><td>${n+1}</td><td><button data-e="${esc(m.id)}">${nf(m.name)}</button></td>${tds}<td>${on}/${all}</td></tr>`}).join('')}${row('출석인원',i=>cnt(c.l,i))}</tbody></table>`).join('')}`}
 function statView(s){
   if(!s.cls.some(c=>c.id===stCls))stCls='';
   const L=past(),R=span[per](L),every=s.all.map(m=>({m,t:tally(m,R)})),rows=every.filter(x=>!stCls||x.m.cls===stCls),add=(l,k)=>l.reduce((a,x)=>a+x.t[k],0),sum=k=>add(rows,k),mine=s.all.filter(m=>!stCls||m.cls===stCls);
@@ -939,7 +942,7 @@ async function workbook(){
   band(ws,title,nc,{sz:18,b:1,nb:1},32);band(ws,'● 예배 전 출석   ○ 예배 후 출석   빈칸 결석',nc,{nb:1,sz:10},18);
   const last=days.filter(d=>d<=date).pop()||date,all=ids('members').map(id=>({id,...doc('members',id)}));
   for(const [k,name,age] of C){
-    const l=all.filter(m=>m.name&&(C.some(c=>c[0]===m.cls)?m.cls:'none')===k&&days.some(d=>S[d].all.some(x=>x.id===m.id))).sort((a,b)=>(a.ord??999)-(b.ord??999)||a.name.localeCompare(b.name,'ko'));
+    const l=all.filter(m=>m.name&&classAt(m,y)===k&&days.some(d=>S[d].all.some(x=>x.id===m.id))).sort(byAge);
     if(!l.length)continue;
     ws.addRow([]).height=8;band(ws,name+(age?` (${age})`:''),nc,{sz:16,bg:tone[k][0]});
     line(ws,['번호','이름','성별','생일','나이','부모이름','부모셀','전화번호',...days.map(d=>+d.slice(5,7)+'/'+ +d.slice(8))],26,{b:1,c:'FFFFFFFF',bg:tone[k][1],sz:12});
@@ -962,18 +965,18 @@ async function workbook(){
   line(w2,['부모','-',s.parents,'','','',''],28,{sz:14});line(w2,['교사','-',s.day.teachers||0,'','','',''],28,{sz:14});
   w2.addRow([]).height=10;
   const names=(t,l,bg)=>{const r=line(w2,[t,l.join(', ')||'없음','','','','',''],Math.max(28,Math.ceil(l.length/6)*22+8),{sz:12});w2.mergeCells(r.number,2,r.number,7);cell(r.getCell(1),{b:1,sz:12,bg})};
-  for(const c of s.cls){names(c.name+' 출석',c.on.map(m=>m.name),tone[c.id][0]);names(c.name+' 결석',c.off.map(m=>m.name))}
+  for(const c of s.cls){names(c.name+' 출석',c.on.sort(byAge).map(m=>m.name),tone[c.id][0]);names(c.name+' 결석',c.off.sort(byAge).map(m=>m.name))}
   names('새가족',s.news.map(g=>g.name),tone.etc[0]);names('방문',s.visits.map(g=>g.name+(g.note?`(${g.note})`:'')),tone.etc[0]);
   /* 아이별 통계 */
   const w3=wb.addWorksheet('아이별 출석률'),H=past(),qs=[1,2,3,4].filter(n=>n<=qOf(date)),cols=[['최근 4주',span.w4(H)],...qs.map(n=>[n+'분기',span.q(H,n)]),[y+'년',span.y(H)]];page(w3,'landscape');w3.columns=[10,12,12,...cols.flatMap(()=>[10,10,10])].map(width=>({width}));
   band(w3,title+' 아이별 출석률',3+cols.length*3,{sz:18,b:1,nb:1},34);band(w3,'정시는 출석한 날 가운데 예배 시작 전에 온 비율',3+cols.length*3,{nb:1,sz:10},18);
   line(w3,['반','이름','부모셀',...cols.flatMap(([t])=>[t,t+' 출석률',t+' 정시'])],36,{b:1,c:'FFFFFFFF',bg:'FF1F3864'});
-  for(const m of s.all){const r=line(w3,[cname(m.cls),m.name,cellOf(m),...cols.flatMap(([,l])=>{const t=tally(m,l);return[t.n?`${t.on}/${t.n}`:'',t.n?t.on/t.n:'',t.on?t.pre/t.on:'']})],22);cell(r.getCell(1),{bg:tone[m.cls][0]});cols.forEach((_,i)=>{for(const k of[5,6])r.getCell(i*3+k).numFmt='0%'})}
+  for(const m of s.all.sort(byRoll)){const r=line(w3,[cname(m.cls),m.name,cellOf(m),...cols.flatMap(([,l])=>{const t=tally(m,l);return[t.n?`${t.on}/${t.n}`:'',t.n?t.on/t.n:'',t.on?t.pre/t.on:'']})],22);cell(r.getCell(1),{bg:tone[m.cls][0]});cols.forEach((_,i)=>{for(const k of[5,6])r.getCell(i*3+k).numFmt='0%'})}
   return wb.xlsx.writeBuffer()
 }
-// 종이 출석부와 같은 모양: A4 세로 한 장, 14주, 결석은 흐린 이름, 출석은 X(예배 전)와 /(예배 후)
+// 종이 출석부와 같은 모양: A4 세로 한 장, 14주(해가 바뀌면 반도 바뀌어 그 해까지만), 결석은 흐린 이름, 출석은 X(예배 전)와 /(예배 후)
 async function paperForm(){
-  await loadX();const wb=new ExcelJS.Workbook(),y=date.slice(0,4),a=`${y}-${p2((qOf(date)-1)*3+1)}-01`,first=plus(a,(7-D(a).getDay())%7),sun=Array.from({length:14},(_,i)=>plus(first,i*7)),end=sun[13];
+  await loadX();const wb=new ExcelJS.Workbook(),y=date.slice(0,4),a=`${y}-${p2((qOf(date)-1)*3+1)}-01`,first=plus(a,(7-D(a).getDay())%7),sun=Array.from({length:14},(_,i)=>plus(first,i*7)).filter(d=>d.slice(0,4)===y),end=sun.at(-1);
   const used=d=>{const x=doc('days',d);return Object.values(x.marks||{}).some(Boolean)||Object.values(x.guests||{}).some(Boolean)};
   const days=[...new Set([...sun,...ids('days').filter(d=>d>=a&&d<=end&&used(d))])].sort(),S=Object.fromEntries(days.map(d=>[d,stats(d)])),n=days.length,nc=9+n,L=i=>wb.worksheets[0].getColumn(i).letter;
   const thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin},mid={horizontal:'center',vertical:'middle',shrinkToFit:true};
@@ -988,7 +991,7 @@ async function paperForm(){
   top.getCell(6).value='재적';top.getCell(7).value=S[now].all.length;top.getCell(8).value='총 출석인원';
   const total=(r,from,to)=>days.forEach((d,i)=>{const c=r.getCell(9+i),k=L(9+i),z=ws.getRows(from,to-from+1).filter(q=>['X','/'].includes(q.getCell(9+i).value)).length,R=`${k}${from}:${k}${to}`;if(used(d))c.value={formula:`COUNTIF(${R},"X")+COUNTIF(${R},"/")`,result:z}});
   for(const[k]of C){
-    const l=all.filter(m=>m.name&&(C.some(c=>c[0]===m.cls)?m.cls:'none')===k&&days.some(d=>S[d].all.some(x=>x.id===m.id))).sort((p,q)=>(p.ord??999)-(q.ord??999)||p.name.localeCompare(q.name,'ko'));if(!l.length)continue;
+    const l=all.filter(m=>m.name&&classAt(m,y)===k&&days.some(d=>S[d].all.some(x=>x.id===m.id))).sort(byAge);if(!l.length)continue;
     if(sums.length)gap();
     const h=line(['번호','이름','성별','생일','나이','부모이름','부모셀','전화번호',...days.map(d=>+d.slice(5,7)+'/'+ +d.slice(8)),'보석'],30,{b:1,sz:13,c:'FFFFFFFF',bg:{love:'FFE46C0A',hope:'FF4F6228',faith:'FF244062',none:'FF60497A'}[k]}).number;
     l.forEach((m,i)=>{const r=line([i+1,m.name,m.sex||'',(m.birth||'').slice(2),m.birth?+y- +m.birth.slice(0,4)+1:'',m.parent||'',cellOf(m)||'-',m.phone||'',...days.map(d=>{const x=S[d].all.find(x=>x.id===m.id);return!x?'':x.k?(x.k.s==='pre'?'X':'/'):m.name}),''],20.1);
