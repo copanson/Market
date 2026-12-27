@@ -186,7 +186,10 @@ dialog h2{font-size:26px;margin-bottom:12px}
 .up:has(:focus-visible){outline:3px solid var(--go)}
 dl{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;margin:0;font-size:17px}dt{color:var(--soft);font-size:15px}dd{margin:0;overflow-wrap:anywhere}
 .shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-.shots button{aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--line);padding:0}.shots img{width:100%;height:100%;object-fit:cover;display:block}
+.shots button{aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--line);padding:0}.shots img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}.shots button{position:relative;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.shots .ck{position:absolute;top:5px;right:5px;width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:#0005;box-shadow:0 1px 5px #0006;display:grid;place-items:center}.shots [aria-pressed=true] .ck{background:var(--go)}.shots [aria-pressed=true] .ck::after{content:'';width:7px;height:13px;border:solid var(--goink);border-width:0 3px 3px 0;rotate:45deg;margin-top:-4px}.shots [aria-pressed=true] img{transform:scale(.86);border-radius:14px}
+#selbar{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:2px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px))}#selbar>*{max-width:640px;margin-inline:auto}#selbar .top{display:flex;align-items:center;gap:8px}#selbar .top b{flex:1;font-family:PTB,sans-serif;font-weight:400;font-size:20px}#selbar .top .btn{width:auto;min-height:42px;padding:6px 14px;font-size:17px}#selbar .act{margin-top:8px}#selbar .hint{margin:0 auto}#selbar .hint:empty,#phmsg:empty{display:none}
+.picking #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}.picking #albs{padding-bottom:70px}#phmsg{margin:10px 0 0}.a3 .btn{padding-inline:4px;font-size:18px;word-break:keep-all}#selbar .act .btn{padding-inline:6px}
 .ask{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .crop{width:96px;height:96px;border-radius:22px;background-repeat:no-repeat;background-color:var(--line);padding:0}
 .chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{border-radius:99px;padding:4px 15px;font-size:17px;background:var(--c,var(--line));color:var(--dark)}.chips .o{background:none;border:2px solid var(--line);color:inherit}
@@ -281,6 +284,7 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
 <div id="dock" role="search" hidden><div class="more"><div><div id="found" aria-live="polite"></div><div id="cho" role="group" aria-label="초성으로 찾기"></div></div></div><div class="dk"><input id="nfind" type="text" enterkeyhint="search" autocomplete="off" placeholder="이름이나 초성으로 찾기" aria-label="이름이나 초성으로 찾기" tabindex="-1"><button id="sopen" aria-label="이름 찾기 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 20 20"/><path class="s2" d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 <nav><button data-v="check">출석</button><button data-v="stat">통계</button><button data-v="list">교적</button><button data-v="birth">생일</button><button data-v="item">물건</button><button data-v="photo">사진첩</button></nav>
 <div id="toast" role="status" hidden><span></span><button></button></div>
+<div id="selbar" role="group" aria-label="고른 사진" hidden><div class="top"><b id="selcnt" aria-live="polite"></b><button class="btn" id="selall">모두 선택</button><button class="btn" id="selx">취소</button></div><p class="hint" id="selmsg" role="status"></p><div class="act"><button class="btn go" id="selget">선택받기</button><button class="btn" id="seldel">선택삭제</button></div></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
 <dialog id="from" aria-label="사진 넣는 방법"><p id="nocam" role="alert" hidden>Claude 앱에서는 카메라를 바로 열 수 없어요. 휴대폰 카메라로 먼저 찍고 <b>사진추가</b>에서 골라 주세요. 크롬에서 이 출석부를 열면 카메라가 바로 열려요.</p><div class="two"><button class="btn go" data-from="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13.500" r="3.500"/></svg>카메라</button><button class="btn new" data-from="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M3.500 17.500 9 13l3.500 3 3-2.500 5 4"/></svg>사진추가</button></div><button class="btn wide" data-from="">닫기</button></dialog>
 <dialog id="qr" aria-label="새가족 등록 QR"><div id="qrbody"></div></dialog>
@@ -457,7 +461,7 @@ function render(){
   put($('jump2'),chips([...groups.map(([k,n,l])=>[k,n,l.length+'명']),...(tl.length?[['staff','선생님',tl.length+'명']]:[])]));
   const oneT=!q&&only==='staff',tsec=q&&!tl.length||!q&&groups.some(g=>g[0]===only)?'':sec('staff','선생님',tl.length+'명',tl.map(t=>`<button class="pc staff" data-ted="${esc(t.id)}"><span class="ph">${shot(t)||lamb(t)}</span><b>${esc(t.name)}</b><small>${esc(t.role)||'선생님'}</small></button>`).join(''))+(q?'':'<div class="tags" style="margin-top:10px"><button class="tag" id="addstaff" aria-label="선생님 추가"><b><i class="plus" aria-hidden="true"></i>선생님</b></button></div>');
   put($('mem'),(oneT?[]:groups.filter(x=>q||!groups.some(g=>g[0]===only)||x[0]===only)).map(([k,n,l])=>sec(k,n,l.length+'명',l.map(mrow).join(''))).join('')+tsec||'<p class="hint">찾는 친구가 없어요.</p>');
-  if(view==='photo')album(s);if(view==='stat')statView(s);
+  if(view==='photo')album(s);else sel=null;selBar();if(view==='stat')statView(s);
 }
 // 반 이동: 지금 목록은 옆으로 밀려 나가고 고른 반이 이어서 들어온다
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),MOVE=420;let roll=0;
@@ -581,7 +585,7 @@ document.addEventListener('pointerdown',e=>{letGo();held=false;const dl=e.target
 document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hx,e.clientY-hy)>12)letGo()});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{letGo();setTimeout(()=>{held=false;$('dpick').disabled=false},350)});
 document.addEventListener('scroll',letGo,true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#kids,#found,.date'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#kids,#found,.date,.shots'))e.preventDefault()});
 addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopImmediatePropagation()}},true); // 꾹 누른 손을 뗄 때 생기는 누름은 무시
 $('nfind').oninput=()=>render();$('sopen').onclick=()=>{const on=!$('dock').classList.contains('open');$('nfind').value='';$('nfind').blur();dock(on);render()};
 $('kids').addEventListener('click',e=>{if(e.target.id!=='fon')return;faceOn=!faceOn;try{localStorage.setItem('baby-face',faceOn?'1':'0')}catch{}render();$('kids').scrollIntoView()});
@@ -599,6 +603,7 @@ $('tocheck').onclick=()=>document.querySelector('nav [data-v=check]').click();
 $('copy').onclick=async()=>{saveNote();const t=report(date);try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요!')}catch{const r=document.createRange();r.selectNodeContents($('rep'));getSelection().removeAllRanges();getSelection().addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}toast(ok?'복사했어요. 카톡에 붙여 넣으세요!':'글을 선택해 뒀어요. 길게 눌러 복사해 주세요.')}};
 
 /* ---------- 얼굴 학습과 사진 분류 ---------- */
+let sel=null; // 사진 고르는 중이면 고른 사진 번호들
 let fv='kid',assets=null,ver=0,alb=null,shown=12,weeks=6,only='';const kd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
 const AUTO=.38,NEAR=.6; // 이보다 비슷하면 자동 분류 / 후보로 제안
 // 사진첩에서는 선생님도 아이처럼 다룬다(st:1). 얼굴 구분 w: kid 아이, par 부모, tch 선생님
@@ -934,7 +939,7 @@ const PV={
   photo(id){const p=doc('photos',id);if(!p.asset||p.gone)return'';if(zm.id!==id)zm={id,z:1,x:0,y:0};setTimeout(zoomBack);const kids=[...inPhoto(p)].filter(k=>mem(k).name);
     return`<h2>${md(p.date)} 사진</h2><div class="zoom" data-id="${esc(id)}"><div class="pv${facesOf(p).length>6?' many':''}"><img src="${esc(src(p.asset))}" style="aspect-ratio:${+p.r||1}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+whose(mem(w.m),w.w)+(seen(x,w.m).length>=NEED?' ✓':''):w?.bl?'인식불가':w?.no?x.nm||'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div></div><div class="zbar"><button type="button" class="btn" data-z="-1" aria-label="사진 작게">−</button><span>두 손가락으로 확대</span><button type="button" class="btn" data-z="1" aria-label="사진 크게">+</button></div>
     <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 여러 명이 붙어 있으면 먼저 커지고, 한 번 더 누르면 골라져요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${nm(mem(k))} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div><label class="f pd">사진 날짜<input type="date" id="pdate" value="${esc(p.date)}"></label>
-    <div class="act"><button type="button" class="btn" id="bad">사진 삭제</button><button type="button" class="btn go" id="close">닫기</button></div>`},
+    <div class="act a3"><button type="button" class="btn" data-get1="${esc(id)}">사진 받기</button><button type="button" class="btn" id="bad">사진 삭제</button><button type="button" class="btn go" id="close">닫기</button></div><p class="hint" id="phmsg" role="status"></p>`},
   pick(){const p=doc('photos',ctx.p),f=ctx.f&&p.faces[ctx.f];
     return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p,f&&(ctx.w||'kid'))}<div class="act">${f?`<button type="button" class="btn" data-pm="-">명단에 없는 사람</button><button type="button" class="btn" data-bl="${f.bl?'':1}">${f.bl?'다시 인식하기':'인식불가'}</button>`:''}</div>${f&&!f.bl&&f.m&&f.w!=='par'&&mem(f.m).name?`<button type="button" class="btn new wide" data-r1="1" style="margin-top:10px">${nm(mem(f.m))}${whose(mem(f.m))} 교적 사진으로 등록</button>`:''}<button type="button" class="btn wide" data-back="1" style="margin-top:10px">뒤로</button>`},
   reg(){const n=regs.filter(r=>r.on).length,one=regs.length===1,m=mem(regs[0].m);
@@ -954,7 +959,7 @@ document.addEventListener('change',async e=>{const k=e.target.dataset?.pp;if(!k|
   try{await portrait(id,k,f,say);refresh(id)}catch(x){say(x?.name==='InvalidStateError'?'열 수 없는 사진 형식이에요. JPG로 바꿔 주세요.':why(x))}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.al){alb=d.al;view='photo';if($('dlg').open)$('dlg').close();render();scrollTo(0,0)}
+  if(d.al){alb=d.al;sel=null;view='photo';if($('dlg').open)$('dlg').close();render();scrollTo(0,0)}
   if(d.fv){fv=d.fv;render()}
   if(d.jump)toClass(d.jump==='all'?'':d.jump);
   if(d.it)open('thing',d.it);
@@ -965,9 +970,11 @@ document.addEventListener('click',e=>{
   if(d.bby){bby=d.bby;render()}
   if(d.bdc)navigator.clipboard.writeText(bdText(+d.bdc)).then(()=>b.textContent='복사했어요',()=>b.textContent='복사하지 못했어요');
   if(d.wk){weeks+=12;render()}
-  if(d.home){alb=null;render();scrollTo(0,0)}
+  if(d.home){alb=null;sel=null;render();scrollTo(0,0)}
   if(d.v)alb=null;
+  if(d.ph&&sel&&b.closest('.shots')){if(!selBusy){sel.has(d.ph)?sel.delete(d.ph):sel.add(d.ph);selOff();render()}return}
   if(d.ph){zm.id='';open('photo',d.ph)}
+  if(d.get1)return void give(b,$('phmsg'),shotName([d.get1])[0],()=>shotBlob(d.get1));
   if(d.z)return zoomTo(d.z>0?zm.z*1.6:zm.z/1.6);
   if(d.pf&&b.closest('.pv')&&crowded(b))return;
   if(d.ok){const[p,f,m,w]=d.ok.split('|');assign(p,f,m,w)}
@@ -1015,8 +1022,9 @@ function album(s){
   for(let y=Math.max(y1,y2-9);y<=Math.max(y2,+date.slice(0,4));y++)watch(y);
   const P=photos().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||0)-(a.at||0)),L=P.filter(inPeriod),by={};
   for(const p of L)for(const k of inPhoto(p))(by[k]??=[]).push(p);
+  if(sel){if(!alb)sel=null;else for(const id of sel)if(!P.some(p=>p.id===id))sel.delete(id)}
   $('phome').hidden=!!alb;$('pupl').hidden=!assets;$('puplt').textContent='찍은 날짜별로 사진 올리기';$('pday').textContent=`찍은 날짜를 읽어 그 주에 담아요. 날짜를 알 수 없는 사진은 ${md(date)}에 담겨요.`;$('pcount').textContent=L.length+'장';
-  const shots=l=>`<div class="shots">${l.map(p=>`<button data-ph="${esc(p.id)}" aria-label="${esc(md(p.date))} 사진">${pic(p.asset)}</button>`).join('')}</div>`;
+  const shots=l=>`<div class="shots">${l.map(p=>`<button data-ph="${esc(p.id)}" aria-label="${esc(md(p.date))} 사진"${sel?` aria-pressed="${sel.has(p.id)}"`:''}>${pic(p.asset)}${sel?'<i class="ck" aria-hidden="true"></i>':''}</button>`).join('')}</div>`;
   const months=l=>{const g={};for(const p of l)(g[p.date.slice(0,7)]??=[]).push(p);return Object.entries(g).map(([k,v])=>`<div class="sec none"><h2>${+k.slice(0,4)}년 ${+k.slice(5)}월</h2><span>${v.length}장</span></div>${shots(v)}`).join('')};
   if(alb){
     const day=alb.startsWith('d:')?alb.slice(2):'',blr=alb==='?',all=alb==='*'||blr||!!day,m=day?{name:kd(day)}:blr?{name:'인식불가'}:all?{name:'모든 사진'}:mem(alb),l=day?P.filter(p=>p.date===day):blr?L.filter(blurry):all?L:by[alb]||[];
@@ -1031,6 +1039,28 @@ function album(s){
   put($('asks'),ask1+(rn?`<button class="btn wide" id="reggo" style="margin-top:10px">얼굴 사진 등록하기 ${rn}명</button>`:'')+(wait.length?`<div class="sec visit"><h2>누구인지 알려 주세요</h2><span>${wait.length}명</span></div><p class="hint">알려 줄수록 다음부터 더 잘 찾아요.</p><div class="asks">${wait.slice(0,shown).map(([p,f,x])=>{const n=near(x.v).filter(c=>c.d<NEAR).slice(0,3),k=esc(p.id)+'|'+f;return`<div class="ask"><button class="crop" data-ph="${esc(p.id)}" aria-label="사진 크게 보기" style="${crop(p,x)}"></button><div class="chips">${n.map(c=>`<button class="${clsOf(mem(c.m))}" data-ok="${k}|${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}<button class="o" data-pf="${k}">${n.length?'다른 친구':'이름 고르기'}</button><button class="o" data-lt="${k}">다음에 하기</button></div></div>`}).join('')}</div>${wait.length>shown?'<button class="btn wide" data-more="1" style="margin-top:12px">더 보기</button>':''}`:''));
   put($('albs'),`<div class="grid"><button class="pc none" data-al="*"><span class="ph">${pic(L[0]?.asset)||face}</span><b>모든 사진</b><small>${L.length}장</small></button><button class="pc none" data-al="?"><span class="ph">${pic(L.find(blurry)?.asset)||face}</span><b>인식불가</b><small>${L.filter(blurry).length}장</small></button>${s.all.slice().sort((a,b)=>(by[b.id]?.length||0)-(by[a.id]?.length||0)).map(m=>`<button class="pc ${m.cls}" data-al="${esc(m.id)}"><span class="ph">${shot(m)||pic(by[m.id]?.[0]?.asset)||lamb(m)}</span><b>${nf(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>${ts.length?`<div class="sec staff"><h2>선생님 사진첩</h2></div><div class="grid">${ts.map(m=>`<button class="pc staff" data-al="${esc(m.id)}"><span class="ph">${shot(m)||pic(by[m.id]?.[0]?.asset)||lamb(m)}</span><b>${esc(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>`:''}`);
 }
+/* 사진 여러 장 고르기: 목록에서 꾹 누르면 동그라미가 생긴다 */
+const shotBlob=async id=>{const a=doc('photos',id).asset,b=await(await fetch(window.Blobs?await Blobs.load(a):'/_blob/'+a)).blob();if(!b.type.startsWith('image/'))throw{code:'photo'};return b};
+const shotName=L=>{const n={};return L.map(id=>{const d=doc('photos',id).date;n[d]=(n[d]||0)+1;return`베이비워십 ${d}${L.length>1?' '+p2(n[d]):''}.jpg`})};
+let crcT;const crc=u=>{crcT??=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n});let c=-1;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^c>>>8;return~c>>>0};
+async function zip(F){ // [{name,blob}] → 압축하지 않은 zip. 사진은 이미 압축돼 있다
+  const out=[],dir=[];let at=0,size=0;const t=new Date(),dt=(t.getFullYear()-1980)<<9|t.getMonth()+1<<5|t.getDate(),tm=t.getHours()<<11|t.getMinutes()<<5;
+  for(const{name,blob}of F){const u=new Uint8Array(await blob.arrayBuffer()),n=new TextEncoder().encode(name),c=crc(u),h=(sig,mid)=>{const v=new DataView(new ArrayBuffer(mid?46:30)),o=mid?2:0;v.setUint32(0,sig,true);if(mid)v.setUint16(4,20,true);v.setUint16(4+o,20,true);v.setUint16(6+o,0x800,true);v.setUint16(10+o,tm,true);v.setUint16(12+o,dt,true);v.setUint32(14+o,c,true);v.setUint32(18+o,u.length,true);v.setUint32(22+o,u.length,true);v.setUint16(26+o,n.length,true);if(mid)v.setUint32(42,at,true);return v.buffer};
+    out.push(h(0x04034b50),n,blob);dir.push(h(0x02014b50,1),n);size+=46+n.length;at+=30+n.length+u.length}
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,size,true);e.setUint32(16,at,true);return new Blob([...out,...dir,e.buffer],{type:'application/zip'})}
+let selBusy=false;const selOff=()=>{$('seldel').textContent='선택삭제';$('selmsg').textContent=''};
+function selBar(){const on=!!sel;$('selbar').hidden=!on;document.body.classList.toggle('picking',on);if(!on)return;const all=[...document.querySelectorAll('#albs .shots [data-ph]')];
+  $('selcnt').textContent=sel.size?sel.size+'장 선택':'사진을 골라 주세요';$('selall').textContent=all.length&&all.every(b=>sel.has(b.dataset.ph))?'모두 해제':'모두 선택';if(!selBusy)$('selget').disabled=$('seldel').disabled=!sel.size}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('#albs .shots [data-ph]');if(!b||e.button||sel)return;hx=e.clientX;hy=e.clientY;b.classList.add('hold');
+  hold=setTimeout(()=>{letGo();held=true;navigator.vibrate?.(30);sel=new Set([b.dataset.ph]);selOff();render()},600)});
+$('selall').onclick=()=>{if(selBusy)return;const L=[...document.querySelectorAll('#albs .shots [data-ph]')].map(b=>b.dataset.ph);sel=L.every(x=>sel.has(x))?new Set:new Set(L);selOff();render()};
+$('selx').onclick=()=>{if(selBusy)return;sel=null;render()};
+$('selget').onclick=async()=>{if(selBusy||!sel?.size)return;const L=[...sel].sort((a,b)=>doc('photos',a).date.localeCompare(doc('photos',b).date)),N=shotName(L);selOff();selBusy=true;$('seldel').disabled=true;
+  await give($('selget'),$('selmsg'),L.length>1?`베이비워십 사진 ${L.length}장.zip`:N[0],async()=>{if(L.length===1)return shotBlob(L[0]);const F=[];for(const id of L){$('selmsg').textContent=`사진 ${L.length}장 중 ${F.length+1}번째를 담고 있어요.`;F.push({name:N[F.length],blob:await shotBlob(id)})}return zip(F)});
+  selBusy=false;selBar()};
+$('seldel').onclick=()=>{if(selBusy||!sel?.size)return;const n=sel.size,b=$('seldel');if(b.textContent==='선택삭제'){b.textContent='한 번 더 누르면 삭제';$('selmsg').textContent='지운 사진은 되돌릴 수 없어요.';return}
+  const L=[...sel];sel=null;selOff();for(const id of L)bad('photo',id);render();toast(`사진 ${n}장을 삭제했어요`)};
+
 /* 추억 사진첩 PDF */
 const pull=id=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;window.Blobs?Blobs.load(id).then(u=>i.src=u,no):i.src='/_blob/'+id});
 async function book(m,l){
