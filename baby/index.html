@@ -97,7 +97,8 @@ button.cl{display:block;width:100%;text-align:left;font:inherit}
 @media(max-width:345px){.tags{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:700px){.tags{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.tag{height:58px}.tag b{font-size:23px}.tag i{font-size:15px}}
 /* 생일 */
-#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}#months button{border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:18px;padding:5px 0}#months small{display:block;font-size:14px;color:var(--soft)}#months [aria-pressed=true]{background:var(--new);color:var(--dark);border-color:transparent}#months [aria-pressed=true] small{color:inherit}
+.bcs{display:flex;gap:6px;margin:0 0 8px}.bcs div{flex:1;border-radius:14px;background:var(--c);color:var(--dark);text-align:center;padding:6px 2px;font-size:16px}.bcs b{display:block;font-weight:400;font-size:21px;line-height:1.15}#bseg{margin-top:16px}#months .yr{grid-column:1/-1;min-height:46px}#ordseg{max-width:560px;margin-bottom:8px}#ordseg button{font-size:16px;padding:0 1px;letter-spacing:-.5px}#stat .jump{margin:0 -16px;top:0}#stcls{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:28px}#stcls .cl{margin-bottom:10px}
+#months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}#months button{border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:18px;padding:5px 0}#months small{display:block;font-size:14px;color:var(--soft)}#months [aria-pressed=true]{background:var(--new);color:var(--dark);border-color:transparent}#months [aria-pressed=true] small{color:inherit}
 .bdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:2px solid var(--line)}.bdr .ph{width:56px;height:56px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}.bdr img{width:100%;height:100%;object-fit:cover}.bdr img.cut{object-fit:contain}.bdr .ph svg{width:42px}.bdr b{font-weight:400;font-size:20px}.bdr small{font:700 16px/1.3 Gaegu,system-ui,sans-serif;color:var(--soft)}.bdr em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
 /* 물건 */
 #item .btn.go{margin-top:0}#iplaces{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0}#iplaces button{flex:none;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:17px;padding:4px 12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#iplaces small{margin-left:6px;color:var(--soft)}#iplaces [aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:transparent}#iplaces [aria-pressed=true] small{color:inherit}
@@ -234,16 +235,17 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div></main>
 
 <main id="stat" class="w" hidden>
- <div class="sec"><h2 style="background:var(--sun)">아이별 통계</h2></div>
+ <div class="jump" id="jump3" role="group" aria-label="통계 볼 반"></div>
+ <div class="sec"><h2 id="sttl"></h2></div>
  <div class="seg" id="perseg" role="group" aria-label="기간"><button data-per="w4">최근 4주</button><button data-per="q"></button><button data-per="y"></button></div>
- <div id="stsum"></div>
+ <div id="stsum"></div><div id="stcls"></div>
  <div class="sec visit"><h2>연락이 필요한 친구</h2></div><div id="worry"></div>
  <div class="sec new"><h2>셀리더 없는 부모님</h2><span id="nocnt"></span></div><div id="nocell"></div>
- <div class="sec"><h2 style="background:var(--sun)">아이별 출석률</h2><select id="order" aria-label="순서" style="margin-left:auto"><option value="on">출석률 낮은 순</option><option value="pre">정시 비율 낮은 순</option><option value="name">교적 순</option></select></div><div id="strows"></div>
+ <div class="sec"><h2 style="background:var(--sun)">아이별 출석률</h2></div><div class="seg" id="ordseg" role="group" aria-label="순서"><button data-ord="name">가나다순</button><button data-ord="hi">출석 많은 순</button><button data-ord="lo">출석 적은 순</button><button data-ord="pre">지각 많은 순</button></div><div id="strows"></div>
  <div class="sec none"><h2>셀리더 연락처</h2></div><div id="leaders"></div>
 </main>
 
-<main id="birth" class="w" hidden><div id="months" role="group" aria-label="달 고르기"></div><div id="births"></div></main>
+<main id="birth" class="w" hidden><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="day">날짜별</button><button data-bby="cls">반별</button></div><div id="months" role="group" aria-label="달 고르기"></div><div id="births"></div></main>
 
 <main id="item" class="w" hidden><div class="sec"><h2 style="background:var(--sun)" id="ittl"></h2><span id="icnt"></span></div>
 <button class="btn go wide" id="iadd">물건 둔 곳 적기</button>
@@ -521,12 +523,17 @@ const AUTO=.38,NEAR=.6; // 이보다 비슷하면 자동 분류 / 후보로 제�
 const mem=id=>doc('members',id),clsOf=m=>C.some(c=>c[0]===m.cls)?m.cls:'none';
 const live=()=>members(date);
 const births=mo=>members(date).filter(m=>/^\d{4}-\d\d-\d\d$/.test(m.birth||'')&&+m.birth.slice(5,7)===mo).sort((a,b)=>a.birth.slice(8).localeCompare(b.birth.slice(8)));
-const bdText=mo=>[`${mo}월 생일 친구`,...births(mo).map(m=>`- ${mo}/${+m.birth.slice(8)} ${m.name} (${cname(clsOf(m))})`)].join('\n');
-let bm=0; // 고른 달. 0이면 다음 주일이 있는 달
+let bm=0,bby='day'; // bm: 고른 달. 0이면 다음 주일이 있는 달, 13이면 1년 전체. bby: 날짜별(day) 또는 반별(cls)
+const bList=mo=>mo===13?Array.from({length:12},(_,i)=>births(i+1)).flat():births(mo);
+const bTeams=(l,mo)=>bby==='cls'?['love','hope','faith','none'].map(c=>[c,cname(c),l.filter(m=>clsOf(m)===c)]).filter(g=>g[2].length):mo===13?Array.from({length:12},(_,i)=>['new',`${i+1}월`,l.filter(m=>+m.birth.slice(5,7)===i+1)]).filter(g=>g[2].length):[['','',l]];
+const bdText=mo=>[mo===13?'생일 명단':`${mo}월 생일 친구`,...bTeams(bList(mo),mo).flatMap(([,t,l])=>[...(t?['',`[${t}] ${l.length}명`]:[]),...l.map(m=>`- ${+m.birth.slice(5,7)}/${+m.birth.slice(8)} ${m.name}${bby==='cls'?'':` (${cname(clsOf(m))})`}`)])].join('\n');
 function birthView(mo){
-  const l=births(mo),y=+date.slice(0,4)+(mo<+date.slice(5,7)?1:0),no=members(date).filter(m=>!m.birth);
-  put($('months'),Array.from({length:12},(_,i)=>`<button data-bd="${i+1}" aria-pressed="${i+1===mo}">${i+1}월<small>${births(i+1).length}명</small></button>`).join(''));
-  put($('births'),`<div class="sec new"><h2>${y}년 ${mo}월 생일</h2><span>${l.length}명</span>${l.length?`<button class="btn" data-bdc="${mo}" style="margin-left:auto">명단 복사</button>`:''}</div>${l.map(m=>{const d=+m.birth.slice(8),n=y- +m.birth.slice(0,4);return`<button class="bdr ${clsOf(m)}" data-e="${esc(m.id)}"><span class="ph">${shot(m)||face}</span><span><b>${esc(m.name)}</b><br><small>${esc([cname(clsOf(m)),n>0?`만 ${n}세`:'',bare(m.parent||'')].filter(Boolean).join(' · '))}</small></span><em>${d}일 (${'일월화수목금토'[new Date(y,mo-1,d).getDay()]})</em></button>`}).join('')||'<p class="hint">이달에는 생일 친구가 없어요.</p>'}${no.length?`<p class="hint">생일이 비어 있는 친구: ${no.map(m=>esc(m.name)).join(', ')}</p>`:''}`)}
+  const all=mo===13,l=bList(mo),yr=k=>+date.slice(0,4)+(k<+date.slice(5,7)?1:0),no=members(date).filter(m=>!m.birth);
+  for(const b of $('bseg').children)b.setAttribute('aria-pressed',b.dataset.bby===bby);
+  put($('months'),Array.from({length:12},(_,i)=>`<button data-bd="${i+1}" aria-pressed="${i+1===mo}">${i+1}월<small>${births(i+1).length}명</small></button>`).join('')+`<button data-bd="13" class="yr" aria-pressed="${all}">1년 전체 ${bList(13).length}명</button>`);
+  const row=m=>{const k=+m.birth.slice(5,7),d=+m.birth.slice(8),n=yr(k)- +m.birth.slice(0,4);return`<button class="bdr ${clsOf(m)}" data-e="${esc(m.id)}"><span class="ph">${shot(m)||face}</span><span><b>${esc(m.name)}</b><br><small>${esc([bby==='cls'?'':cname(clsOf(m)),n>0?`만 ${n}세`:'',bare(m.parent||'')].filter(Boolean).join(' · '))}</small></span><em>${all||bby==='cls'?k+'월 ':''}${d}일 (${'일월화수목금토'[new Date(yr(k),k-1,d).getDay()]})</em></button>`};
+  const cs=['love','hope','faith','none'].map(c=>[c,l.filter(m=>clsOf(m)===c).length]).filter(x=>x[1]||x[0]!=='none');
+  put($('births'),`<div class="sec new"><h2>${all?'1년 전체':`${yr(mo)}년 ${mo}월`} 생일</h2><span>${l.length}명</span>${l.length?`<button class="btn" data-bdc="${mo}" style="margin-left:auto">명단 복사</button>`:''}</div>${l.length?`<div class="bcs">${cs.map(([c,n])=>`<div class="${c}">${cname(c)}<b>${n}명</b></div>`).join('')}</div>`:''}${bTeams(l,mo).map(([c,t,g])=>(t?`<div class="sec ${c}"><h2>${t}</h2><span>${g.length}명</span></div>`:'')+g.map(row).join('')).join('')||'<p class="hint">이달에는 생일 친구가 없어요.</p>'}${no.length?`<p class="hint">생일이 비어 있는 친구: ${no.map(m=>esc(m.name)).join(', ')}</p>`:''}`)}
 const vec=new Map(),V=s=>{if(!vec.has(s))vec.set(s,Faces.dec(s));return vec.get(s)};
 let samp=[],sampV='';
 function samples(){
@@ -714,6 +721,7 @@ document.addEventListener('click',e=>{
   if(d.pl!=null){spot=spot===d.pl?'':d.pl;render()}
   if(d.rmp){const p=pics.splice(+d.rmp,1)[0];if(p.url)URL.revokeObjectURL(p.url);drawPics()}
   if(d.bd){bm=+d.bd;render()}
+  if(d.bby){bby=d.bby;render()}
   if(d.bdc)navigator.clipboard.writeText(bdText(+d.bdc)).then(()=>b.textContent='복사했어요',()=>b.textContent='복사하지 못했어요');
   if(d.wk){weeks+=12;render()}
   if(d.home){alb=null;render();scrollTo(0,0)}
@@ -812,7 +820,7 @@ async function roster(){
   return wb.xlsx.writeBuffer()}
 
 /* ---------- 아이별 통계 · 셀리더 ---------- */
-let per='w4',order='on',leadMsg=null;
+let per='w4',order='name',stCls='',leadMsg=null;
 const FEWLATE=2,VERYLATE=20,ABSENT=2; // 연락 기준: 최근 4주 지각 횟수, 마지막 출석 지각(분), 연속 결석 횟수
 const cellOf=m=>{const c=(m.cell||'').trim();return c==='-'||c==='없음'?'':c};
 const lid=n=>'l'+[...n.replace(/\s/g,'')].map(c=>c.codePointAt(0).toString(16)).join('-');
@@ -830,19 +838,25 @@ function worry(m,L){const t=tally(m,span.w4(L)),why=[],last=t.l.at(-1)?.k,mins=l
 const track=t=>`<div class="track"><s style="width:${t.pre/(t.n||1)*100}%"></s><u style="width:${t.late/(t.n||1)*100}%"></u></div>`;
 function families(list){const g={};for(const m of list)(g[(m.phone||'').replace(/\D/g,'')||(m.parent||'').replace(/\s|\(.\)/g,'')||m.id]??=[]).push(m);return Object.values(g)}
 function statView(s){
-  const L=past(),R=span[per](L),rows=s.all.map(m=>({m,t:tally(m,R)})),sum=k=>rows.reduce((a,x)=>a+x.t[k],0);
+  if(!s.cls.some(c=>c.id===stCls))stCls='';
+  const L=past(),R=span[per](L),every=s.all.map(m=>({m,t:tally(m,R)})),rows=every.filter(x=>!stCls||x.m.cls===stCls),add=(l,k)=>l.reduce((a,x)=>a+x.t[k],0),sum=k=>add(rows,k),mine=s.all.filter(m=>!stCls||m.cls===stCls);
+  put($('jump3'),`<button data-sc="" aria-pressed="${!stCls}">전체<small>${s.all.length}명</small></button>`+s.cls.map(c=>`<button class="${c.id}" data-sc="${c.id}" aria-pressed="${c.id===stCls}">${c.name}<small>${c.l.length}명</small></button>`).join(''));
+  $('sttl').textContent=(stCls?cname(stCls):'전체')+' 통계';$('sttl').parentElement.className='sec '+stCls;$('sttl').style.background=stCls?'':'var(--sun)';
+  for(const b of $('ordseg').children)b.setAttribute('aria-pressed',b.dataset.ord===order);
+  put($('stcls'),!stCls&&R.length?s.cls.map(c=>{const l=every.filter(x=>x.m.cls===c.id),t={n:add(l,'n'),on:add(l,'on'),pre:add(l,'pre'),late:add(l,'late')};return`<button class="cl ${c.id}" data-sc="${c.id}"><div><span>${c.name}</span><span>${pc(t.on,t.n)}</span></div>${track(t)}<p>정시 ${pc(t.pre,t.on)}, 한 주 평균 ${+(t.on/R.length).toFixed(1)}명</p></button>`}).join(''):'');
   for(const b of $('perseg').children)b.setAttribute('aria-pressed',b.dataset.per===per);
   $('perseg').children[1].textContent=qOf(date)+'분기';$('perseg').children[2].textContent=date.slice(0,4)+'년';
   put($('stsum'),R.length?`<div class="nums"><div><b>${pc(sum('on'),sum('n'))}</b>출석률</div><div><b>${pc(sum('pre'),sum('on'))}</b>정시 출석 비율</div><div><b>${R.length}번</b>기록된 예배</div></div><p class="hint">정시 출석 비율은 출석한 날 가운데 예배 시작(${CUT[0]}:${p2(CUT[1])}) 전에 온 비율이에요.</p>`:'<p class="hint">이 기간에는 출석 기록이 없어요. 출석을 기록하면 여기에 쌓여요.</p>');
-  const W=s.all.map(m=>({m,...worry(m,L)})).filter(x=>x.why.length).sort((a,b)=>b.t.late-a.t.late||b.ab-a.ab);
+  const W=mine.map(m=>({m,...worry(m,L)})).filter(x=>x.why.length).sort((a,b)=>b.t.late-a.t.late||b.ab-a.ab);
   put($('worry'),W.length?W.map(({m,why})=>`<div class="li ${m.cls}"><span><button class="nm jua" data-e="${esc(m.id)}">${esc(m.name)}</button><br><small>${esc(why.join(', '))}<br>셀리더 ${esc(cellOf(m))||'없음'}</small></span><button class="btn" data-msg="${esc(m.id)}">${cellOf(m)?'셀리더 연락':'부모님 연락'}</button></div>`).join(''):`<p class="hint">지금은 없어요. 최근 4주에 ${FEWLATE}번 이상 늦었거나, 마지막에 ${VERYLATE}분 이상 늦었거나, ${ABSENT}번 연속 결석하면 여기에 나와요.</p>`);
-  const key={on:x=>x.t.n?x.t.on/x.t.n:2,pre:x=>x.t.on?x.t.pre/x.t.on:2}[order];
-  put($('strows'),s.cls.map(c=>{const l=rows.filter(x=>x.m.cls===c.id);if(key)l.sort((a,b)=>key(a)-key(b));return`<div class="sec ${c.id}"><h2>${c.name}</h2></div><div class="strow">${l.map(({m,t})=>`<button class="${c.id}" data-e="${esc(m.id)}"><b>${esc(m.name)}</b>${track(t)}<span>출석 ${pc(t.on,t.n)}<br>정시 ${pc(t.pre,t.on)}</span></button>`).join('')}</div>`}).join(''));
+  const abc=(a,b)=>a.m.name.localeCompare(b.m.name,'ko'),rate=x=>x.t.n?x.t.on/x.t.n:-1,late=x=>x.t.on?x.t.late/x.t.on:-1;
+  const by1={name:abc,hi:(a,b)=>rate(b)-rate(a)||b.t.on-a.t.on||abc(a,b),lo:(a,b)=>(rate(a)<0)-(rate(b)<0)||rate(a)-rate(b)||abc(a,b),pre:(a,b)=>late(b)-late(a)||b.t.late-a.t.late||abc(a,b)}[order];
+  put($('strows'),s.cls.filter(c=>!stCls||c.id===stCls).map(c=>{const l=rows.filter(x=>x.m.cls===c.id).sort(by1);return`<div class="sec ${c.id}"><h2>${c.name}</h2></div><div class="strow">${l.map(({m,t})=>`<button class="${c.id}" data-e="${esc(m.id)}"><b>${esc(m.name)}</b>${track(t)}<span>출석 ${pc(t.on,t.n)}<br>정시 ${pc(t.pre,t.on)}</span></button>`).join('')}</div>`}).join(''));
   /* 셀리더 없는 가정 */
-  const none=families(s.all.filter(m=>!cellOf(m))),lines=cellList(date);
+  const none=families(mine.filter(m=>!cellOf(m))),lines=cellList(date);
   $('nocnt').textContent=none.length+'가정';
   put($('nocell'),none.map(g=>{const ph=g.find(m=>m.phone)?.phone,inRep=lines.some(c=>g.some(m=>c.text.includes(m.name)));return`<div class="li"><span><b class="jua" style="font-weight:400;font-size:19px">${g.map(m=>esc(m.name)).join(', ')}</b><br><small>${esc(g[0].parent)||'부모 이름 없음'}${ph?' · '+esc(ph):''}${inRep?' · 보고 글에 있음':''}</small></span>${inRep?'':`<button class="btn" data-rep="${esc(g.map(m=>m.id).join('|'))}">보고에 넣기</button>`}<button class="btn" data-setcell="${esc(g.map(m=>m.id).join('|'))}">셀리더 정하기</button></div>`}).join('')||'<p class="hint">모든 가정에 셀리더가 있어요.</p>');
-  const by={};for(const m of s.all)if(cellOf(m))(by[cellOf(m)]??=[]).push(m);
+  const by={};for(const m of mine)if(cellOf(m))(by[cellOf(m)]??=[]).push(m);
   put($('leaders'),Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0],'ko')).map(([n,l])=>`<div class="li"><span><b class="jua" style="font-weight:400;font-size:19px">${esc(n)}</b> ${esc(leader(n).phone||'')}<br><small>${l.map(m=>esc(m.name)).join(', ')}</small></span><button class="btn" data-lead="${esc(n)}">${leader(n).phone?'번호 고치기':'번호 넣기'}</button></div>`).join(''));
 }
 function kidStat(id){const m={id,...mem(id)},L=past(),row=(t,x)=>`<tr><th>${t}</th><td>${x.n?`${x.on} / ${x.n}번`:'-'}</td><td>${pc(x.on,x.n)}</td><td>${pc(x.pre,x.on)}</td></tr>`,y=tally(m,span.y(L)),w=tally(m,span.w4(L));
@@ -860,6 +874,8 @@ document.addEventListener('click',async e=>{
   const a=e.target.closest('#sms');if(a)a.href=`sms:${a.dataset.num}?body=${encodeURIComponent($('f-msg').value)}`;
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.per){per=d.per;render()}
+  if(d.ord){order=d.ord;render()}
+  if(d.sc!=null){stCls=d.sc;render();const y=$('stat').getBoundingClientRect().top+scrollY;if(scrollY>y)scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})}
   if(d.msg)open('msg',d.msg);if(d.lead)open('lead',d.lead);if(d.setcell)open('cell',d.setcell);
   if(d.same)$('f-lphone').value=d.same;
   if(d.lsave){const n=d.lsave,v=$('f-lphone').value.trim();if(!v){if($('err'))$('err').textContent='번호를 적어 주세요.';return}save('leaders/'+lid(n),{name:n,phone:v});d.then?open('msg',d.then):$('dlg').close();toast(n+' 셀리더 번호를 저장했어요')}
@@ -870,7 +886,6 @@ document.addEventListener('click',async e=>{
     $('dlg').close();toast(n+' 셀로 정했어요')}
   if(b.id==='mcopy'){const x=$('f-msg');try{await navigator.clipboard.writeText(x.value);b.textContent='복사했어요'}catch{x.select();b.textContent=document.execCommand('copy')?'복사했어요':'길게 눌러 복사해 주세요'}}
 });
-$('order').onchange=e=>{order=e.target.value;render()};
 
 /* ---------- 엑셀 ---------- */
 let lib;const loadX=()=>lib??=new Promise((ok,no)=>{if(window.ExcelJS)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=()=>{lib=null;s.remove();no({code:'lib'})};document.head.append(s)});
