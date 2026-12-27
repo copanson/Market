@@ -18,6 +18,15 @@ window.Faces=(()=>{
       const r=await faceapi.detectAllFaces(cv,new faceapi.SsdMobilenetv1Options({minConfidence:.4,maxResults:40})).withFaceLandmarks().withFaceDescriptors();
       return r.map(x=>{const b=x.detection.box;return{b:[b.x/cv.width,b.y/cv.height,b.width/cv.width,b.height/cv.height].map(n=>+Math.max(0,n).toFixed(4)),v:x.descriptor}})
     },
+    // 얼마나 또렷한지. 얼굴 자리(b)를 64px로 줄여 이웃 점과의 차이를 명암 차이로 나눈다. b가 없으면 사진 전체
+    sharp(cv,b=[0,0,1,1],N=64){
+      const w=b[2]*cv.width,h=b[3]*cv.height,k=Math.min(1,N/Math.min(w,h)),W=Math.max(8,Math.round(w*k)),H=Math.max(8,Math.round(h*k)),c=document.createElement('canvas');c.width=W;c.height=H;
+      const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(cv,b[0]*cv.width,b[1]*cv.height,w,h,0,0,W,H);
+      const d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);let m=0;for(let i=0;i<g.length;i++)m+=g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;m/=g.length;
+      let v=0,l=0,n=0;for(const q of g)v+=(q-m)**2;v/=g.length;
+      for(let y=1;y<H-1;y++)for(let X=1;X<W-1;X++){const i=y*W+X,t=4*g[i]-g[i-1]-g[i+1]-g[i-W]-g[i+W];l+=t*t;n++}
+      return l/n/(v+20)
+    },
     // 가장 큰 얼굴 하나를 머리 모양대로 오려 흰 테두리 스티커(480px)로 만든다. 얼굴이 없으면 null
     async cut(cv){
       await load();
