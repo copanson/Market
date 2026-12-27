@@ -47,7 +47,7 @@ h1{font-size:18px;flex:1 0 auto}
 .btn{border-radius:16px;padding:10px 16px;font-size:18px;background:var(--card);border:2px solid var(--line)}
 .btn.go{background:var(--go);color:var(--goink);border-color:transparent}
 .btn.new{background:var(--new);color:var(--dark);border-color:transparent}.btn.visit{background:var(--visit);color:var(--dark);border-color:transparent}
-.add{display:flex;gap:8px;flex:1 1 260px}.add .btn{flex:1}
+.add{display:flex;gap:8px;flex:1 1 260px}.add .btn{flex:1 1 auto;padding-inline:8px;white-space:nowrap}.add .rep{background:var(--sky2);border-color:transparent}#tocheck{margin-top:14px}
 .love{--c:var(--love)}.hope{--c:var(--hope)}.faith{--c:var(--faith)}.none{--c:var(--none)}.new{--c:var(--new)}.visit{--c:var(--visit)}
 .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .sec h2{font-size:23px;background:var(--c);color:var(--dark);border-radius:14px;padding:7px 14px}
@@ -213,12 +213,12 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 
 <main id="check">
  <div class="bar"><div class="w row"><div class="seg" id="mode" role="group" aria-label="출석 시간 구분"><button data-m="auto">자동</button><button data-m="pre">예배 전</button><button data-m="post">예배 후</button></div>
- <div class="add"><button class="btn new" id="addnew">새가족 추가</button><button class="btn visit" id="addvisit">방문자 추가</button></div></div></div>
+ <div class="add"><button class="btn new" id="addnew">새가족 추가</button><button class="btn visit" id="addvisit">방문자 추가</button><button class="btn rep" data-v="sum">보고</button></div></div></div>
  <div class="jump" id="jump" role="group" aria-label="반 바로가기"></div>
  <div class="w" id="kids"><p class="hint">명단을 불러오고 있어요.</p></div>
 </main>
 
-<main id="sum" class="w" hidden><div class="cols">
+<main id="sum" class="w" hidden><button class="btn" id="tocheck">‹ 출석으로</button><div class="cols">
  <section><h2>보고에 넣을 내용</h2>
  <div class="step"><span>교사 출석</span><span><button data-st="teachers" data-n="-1" aria-label="교사 한 명 빼기">−</button><output id="tN"></output><button data-st="teachers" data-n="1" aria-label="교사 한 명 더하기">+</button></span></div>
  <div class="step"><span>부모 출석<small id="pHint"></small></span><span><button data-st="parents" data-n="-1" aria-label="부모 한 명 빼기">−</button><output id="pN"></output><button data-st="parents" data-n="1" aria-label="부모 한 명 더하기">+</button></span></div>
@@ -263,7 +263,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 </main>
 
 <div id="dock" role="search" hidden><div class="more"><div><div id="found" aria-live="polite"></div><div id="cho" role="group" aria-label="초성으로 찾기"></div></div></div><div class="dk"><input id="nfind" type="text" enterkeyhint="search" autocomplete="off" placeholder="이름이나 초성으로 찾기" aria-label="이름이나 초성으로 찾기" tabindex="-1"><button id="sopen" aria-label="이름 찾기 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 20 20"/><path class="s2" d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-<nav><button data-v="check">출석</button><button data-v="sum">보고</button><button data-v="list">교적</button><button data-v="stat">통계</button><button data-v="birth">생일</button><button data-v="item">물건</button><button data-v="photo">사진첩</button></nav>
+<nav><button data-v="check">출석</button><button data-v="list">교적</button><button data-v="stat">통계</button><button data-v="birth">생일</button><button data-v="item">물건</button><button data-v="photo">사진첩</button></nav>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
 <dialog id="qr" aria-label="새가족 등록 QR"><div id="qrbody"></div></dialog>
@@ -385,7 +385,7 @@ function render(){
   $('cnt').innerHTML=`${s.on.length}<small> / ${s.all.length}명${s.news.length?` · 새가족 ${s.news.length}`:''}${s.visits.length?` · 방문 ${s.visits.length}`:''}</small>`;
   clock();
   for(const v of['check','sum','list','stat','birth','item','photo'])$(v).hidden=v!==view;
-  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(view==='sum'?'check':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready)return;
   const gs=[...s.news,...s.visits];
   const nm=+plus(date,7).slice(5,7),soon=nm!==+date.slice(5,7)?births(nm).length:0; // 그달 마지막 주일이면 다음 달 생일 수를 탭에 표시
@@ -531,6 +531,7 @@ function go(d){if(!d)return;saveNote();$('note').blur();date=d;autoDate=false;mo
 $('prev').onclick=()=>go(plus(date,-7));$('next').onclick=()=>go(plus(date,7));$('dpick').onchange=e=>go(e.target.value);
 $('dpick').onclick=e=>{try{e.target.showPicker()}catch{}};
 $('cform').onsubmit=e=>{e.preventDefault();const t=$('ctext').value.trim();if(!t)return;$('ctext').value='';save('cells/'+uid(),{text:t,from:date,ord:Date.now()})};
+$('tocheck').onclick=()=>document.querySelector('nav [data-v=check]').click();
 $('copy').onclick=async()=>{saveNote();const t=report(date);try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요!')}catch{const r=document.createRange();r.selectNodeContents($('rep'));getSelection().removeAllRanges();getSelection().addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}toast(ok?'복사했어요. 카톡에 붙여 넣으세요!':'글을 선택해 뒀어요. 길게 눌러 복사해 주세요.')}};
 
 /* ---------- 얼굴 학습과 사진 분류 ---------- */
