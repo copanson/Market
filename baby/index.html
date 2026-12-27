@@ -27,6 +27,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:mani
 .w{max-width:1100px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 /* 제목 */
 header{position:relative;background:var(--sky2);padding-top:env(safe-area-inset-top,0px)}
+header[hidden]~main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 header .w{position:relative;z-index:2;padding-block:6px 7px}
 .top{display:flex;align-items:center;gap:8px}
 h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -104,7 +105,7 @@ button.cl{display:block;width:100%;text-align:left;font:inherit}
 .bdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:2px solid var(--line)}.bdr .ph{width:56px;height:56px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}.bdr img{width:100%;height:100%;object-fit:cover}.bdr img.cut{object-fit:contain;padding:5px}.bdr .ph svg{width:42px}.bdr b{font-weight:400;font-size:20px}.bdr small{font:400 14px/1.3 PTM,system-ui,sans-serif;color:var(--soft)}.bdr em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
 /* 물건 */
 #item .btn.go{margin-top:0}#iplaces{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0}#iplaces button{flex:none;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:17px;padding:4px 12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#iplaces small{margin-left:6px;color:var(--soft)}#iplaces [aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:transparent}#iplaces [aria-pressed=true] small{color:inherit}
-#imom{display:flex;justify-content:flex-end;margin-top:22px}#imom .call:not(.btn){width:min(290px,88%);padding:0;background:none;border:0}#imom img{display:block;width:100%;height:auto}#imom .btn{flex:none;width:auto;white-space:nowrap;display:flex;align-items:center;min-height:52px;text-decoration:none}
+#item{padding-bottom:64px}#imom{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:8px}#imom .q{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--sun);color:var(--dark);font:400 22px/44px PTB,sans-serif;text-align:center;box-shadow:0 3px 10px #0003}#imom .call{display:none;padding:0;background:none;border:0;width:210px;filter:drop-shadow(0 3px 6px #0003)}#imom.open .call{display:block}#imom img{display:block;width:100%;height:auto}#imom .btn{width:auto;white-space:nowrap;min-height:44px;padding:9px 16px;text-decoration:none;background:var(--go)}
 #ilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px;margin-top:10px}
 .thing{display:flex;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px;align-items:center}.tp{flex:0 0 96px;height:96px;border-radius:15px;overflow:hidden;background:var(--sky2);display:grid;place-items:center}.tp img{width:100%;height:100%;object-fit:cover}.tp i{font:400 13px PTM,system-ui,sans-serif;color:var(--soft)}
 .tx{flex:1;overflow-wrap:anywhere}.tx b{display:block;font-weight:400;font-size:20px}.tx strong{display:block;font-weight:400;font-size:17px;color:var(--go);line-height:1.25;margin:2px 0}.tx small{display:block;font:400 14px/1.25 PTM,system-ui,sans-serif;color:var(--soft)}
@@ -209,7 +210,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <script src="face.js"></script>
 </head>
 <body>
-<header>
+<header id="dbar">
  <div class="w"><div class="top"><h1>베이비워십 출석부</h1><div class="date"><button id="prev" aria-label="이전 예배">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 예배">›</button></div></div>
   <div class="big jua"><div id="cnt" aria-live="polite"></div><div id="clock"></div></div></div>
 </header>
@@ -271,7 +272,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 </main>
 
 <div id="dock" role="search" hidden><div class="more"><div><div id="found" aria-live="polite"></div><div id="cho" role="group" aria-label="초성으로 찾기"></div></div></div><div class="dk"><input id="nfind" type="text" enterkeyhint="search" autocomplete="off" placeholder="이름이나 초성으로 찾기" aria-label="이름이나 초성으로 찾기" tabindex="-1"><button id="sopen" aria-label="이름 찾기 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 20 20"/><path class="s2" d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
-<nav><button data-v="check">출석</button><button data-v="list">교적</button><button data-v="stat">통계</button><button data-v="birth">생일</button><button data-v="item">물건</button><button data-v="photo">사진첩</button></nav>
+<nav><button data-v="check">출석</button><button data-v="stat">통계</button><button data-v="list">교적</button><button data-v="birth">생일</button><button data-v="item">물건</button><button data-v="photo">사진첩</button></nav>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
 <dialog id="from" aria-label="사진 넣는 방법"><p id="nocam" role="alert" hidden>Claude 앱에서는 카메라를 바로 열 수 없어요. 휴대폰 카메라로 먼저 찍고 <b>사진추가</b>에서 골라 주세요. 크롬에서 이 출석부를 열면 카메라가 바로 열려요.</p><div class="two"><button class="btn go" data-from="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13.500" r="3.500"/></svg>카메라</button><button class="btn new" data-from="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M3.500 17.500 9 13l3.500 3 3-2.500 5 4"/></svg>사진추가</button></div><button class="btn wide" data-from="">닫기</button></dialog>
@@ -394,7 +395,15 @@ function clock(){
   for(const b of $('mode').children){b.disabled=b.dataset.m==='auto'&&!today;b.setAttribute('aria-pressed',b.dataset.m===mode);if(b.dataset.m==='auto')b.textContent=today&&mode==='auto'?`자동 (${sname(nowMode())})`:'자동'}
 }
 function put(el,h){if(el._h===h)return;const f=document.activeElement?.id;el._h=h;el.innerHTML=h;if(f&&el.contains($(f)))$(f).focus({preventScroll:true})}
+// 날짜 줄은 출석(보고)과 통계에만 있다. 교적·생일·물건은 날짜가 안 보이므로 늘 이번 예배 기준으로 보여 주고, 돌아오면 보던 날짜를 되살린다
+let kept=null;
+function dateBar(){
+  const flat=['list','birth','item'].includes(view);$('dbar').hidden=flat||view==='photo';
+  if(flat&&!kept){kept={date,autoDate,mode};if(!autoDate){date=home();mode='auto'}autoDate=true}
+  else if(!flat&&kept){const k=kept;kept=null;if(!k.autoDate)({date,autoDate,mode}=k)}
+}
 function render(){
+  dateBar();
   if(date!==iso(new Date())&&mode==='auto')mode='pre';
   const s=stats(date),wd=['주일',...'월화수목금토'][D(date).getDay()];
   $('dlabel').textContent=`${md(date)}(${wd})`;if(document.activeElement!==$('dpick'))$('dpick').value=date;
@@ -552,6 +561,8 @@ $('cho').addEventListener('click',e=>{const c=e.target.dataset.cho,i=$('nfind');
 $('addnew').onclick=()=>ready&&open('new');$('addvisit').onclick=()=>ready&&open('visit');$('addmem').onclick=()=>ready&&open('member');$('find').oninput=()=>render();
 let noteT,noteD;const saveNote=()=>{if(!noteD)return;clearTimeout(noteT);const d=noteD;noteD=null;save('days/'+d,{date:d,note:$('note').value})};
 $('note').addEventListener('input',()=>{noteD=date;clearTimeout(noteT);noteT=setTimeout(saveNote,600)});$('note').addEventListener('blur',saveNote);addEventListener('pagehide',saveNote);
+// 물음표를 누르면 전화 그림이 나오고, 다른 곳을 누르면 다시 숨는다
+document.addEventListener('click',e=>$('imom').classList.toggle('open',!!e.target.closest?.('#imq')&&!$('imom').classList.contains('open')));
 function go(d){if(!d)return;saveNote();$('note').blur();date=d;autoDate=false;mode=d===iso(new Date())?'auto':'pre';render()}
 $('prev').onclick=()=>go(step(-1));$('next').onclick=()=>go(step(1));$('dpick').onchange=e=>go(e.target.value);
 $('dpick').onclick=e=>{try{e.target.showPicker()}catch{}};
@@ -682,7 +693,7 @@ function itemView(){
   {const t=doc('config','app').lost||'어딨어요?',g=$('ittl').querySelector('img');if(g)g.alt=t;else $('ittl').textContent=t}$('icnt').textContent=all.length+'개';
   put($('iplaces'),places.length>1?places.map(p=>`<button data-pl="${esc(p)}" aria-pressed="${p===spot}">${esc(p)}<small>${all.filter(x=>x.place===p).length}</small></button>`).join(''):'');
   // 끝까지 못 찾았을 때 거는 전화. 이름은 config/app의 mom, 번호는 셀리더 번호와 같이 쓴다
-  {const n=doc('config','app').mom,ph=n&&(leader(n).phone||'').replace(/[^\d+]/g,''),t='<img src="title-call.webp" alt="없다면? 엄마에게 전화" width="800" height="182" onerror="this.parentNode.classList.add(\'btn\',\'go\');this.replaceWith(this.alt)">';put($('imom'),!n?'':ph?`<a class="call" href="tel:${esc(ph)}">${t}</a>`:`<button class="call" data-lead="${esc(n)}">${t}</button>`)}
+  {const n=doc('config','app').mom,ph=n&&(leader(n).phone||'').replace(/[^\d+]/g,''),t='<img src="title-call.webp" alt="없다면? 엄마에게 전화" width="800" height="182" onerror="this.parentNode.classList.add(\'btn\',\'go\');this.replaceWith(this.alt)">';put($('imom'),!n?'':(ph?`<a class="call" href="tel:${esc(ph)}">${t}</a>`:`<button class="call" data-lead="${esc(n)}">${t}</button>`)+'<button class="q" id="imq" aria-label="그래도 못 찾았을 때">?</button>')}
   put($('ilist'),L.map(x=>{const w=words(x.what);return`<button class="thing" data-it="${esc(x.id)}"><span class="tp">${pic(x.imgs?.[0])||'<i>사진 없음</i>'}</span><span class="tx"><b>${esc(w[0])}</b><strong>${esc(x.place)}</strong><small>${esc([x.qty,w.slice(1).join(', ')].filter(Boolean).join(' · '))}</small><small>${esc([x.ev,when(x.at)].filter(Boolean).join(' · '))}</small></span></button>`}).join('')||`<p class="hint">${all.length?'찾는 물건이 없어요. 다른 낱말로 찾아보세요.':'아직 적어 둔 물건이 없어요. 행사가 끝나고 물건을 넣어 둘 때 사진을 찍어 적어 두세요.'}</p>`)}
 function drawPics(){const e=$('ipics');if(e)e.innerHTML=pics.map((p,i)=>`<span>${p.url?`<img src="${p.url}" alt="">`:pic(p.id)}<button type="button" data-rmp="${i}" aria-label="${i+1}번째 사진 빼기">×</button></span>`).join('')}
 async function addPics(L){
