@@ -74,7 +74,7 @@
     (async()=>{for(;;){await wait(Date.now()-active<6e5?10000:60000);if(!document.hidden)await pull().catch(()=>{})}})()})();
   window.claude={use:async n=>{if(n==='downloads')return downloads;await begin();return n==='db'?db:n==='assets'?assets:null}};
 
-  addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.className='btn';b.textContent='로그아웃';b.style.cssText='font-size:15px;padding:4px 12px';
+  addEventListener('DOMContentLoaded',()=>{const b=document.createElement('button');b.className='btn';b.textContent='로그아웃';
     b.onclick=async()=>{if(!b._s){b._s=1;b.textContent='한 번 더 누르기';setTimeout(()=>{b._s=0;b.textContent='로그아웃'},3000);return}
       try{localStorage.removeItem(KEY);localStorage.removeItem('baby-pend')}catch{}await self.caches?.delete(CACHE).catch(()=>{});location.reload()};
     document.querySelector('claude-share').replaceWith(b)});
