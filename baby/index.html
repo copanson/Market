@@ -46,7 +46,6 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text
 .seg button:disabled{opacity:.4}
 .btn{border-radius:16px;padding:10px 16px;font-size:18px;background:var(--card);border:2px solid var(--line)}
 .plus{display:inline-block;width:22px;height:22px;border:2px solid;border-radius:50%;vertical-align:-4px;margin-right:6px;background:linear-gradient(currentColor,currentColor) 50%/10px 2px no-repeat,linear-gradient(currentColor,currentColor) 50%/2px 10px no-repeat}
-#list .row{align-items:stretch}#list .row>.btn{flex:1 0 auto;padding-inline:8px;display:grid;place-items:center}
 .btn.go{background:var(--go);color:var(--goink);border-color:transparent}
 .btn.new{background:var(--new);color:var(--dark);border-color:transparent}.btn.visit{background:var(--visit);color:var(--dark);border-color:transparent}
 .add{display:flex;gap:8px;flex:1 1 260px}.add .btn{flex:1 1 auto;padding-inline:8px;white-space:nowrap}.add .rep{background:var(--sky2);border-color:transparent}#tocheck{margin-top:14px}
@@ -227,26 +226,26 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
  <label class="f">특이사항<textarea id="note" rows="3" placeholder="예) 환절기 이슈 - 감기조심하세요!"></textarea></label>
  <h3 style="font-size:17px;margin-top:18px">셀 미배정 부모님</h3><div id="cells"></div>
  <form id="cform" class="row" style="margin-top:8px"><label class="f" style="flex:1;margin:0"><input id="ctext" aria-label="셀 미배정 부모님" placeholder="아이 이름 부모님(부모 이름)"></label><button class="btn">추가</button></form></section>
- <section><h2>출석 보고</h2><button class="btn go wide" id="copy">보고 복사</button><pre id="rep"></pre></section>
- <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">통계 엑셀</button><button class="btn wide" id="xform">기존 양식 엑셀</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p>
+ <section><h2>출석 보고</h2><button class="btn go wide" id="copy">보고 글 복사</button><pre id="rep"></pre></section>
+ <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><button class="btn wide" id="xform">기존 양식 엑셀로 저장</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p>
  <h2 style="margin-top:24px">결석한 친구 연락처</h2><div id="calls"></div></section>
 </div></main>
 
-<main id="list" class="w" hidden><div class="sec"><h2 style="background:var(--sun)">교적</h2><span id="total"></span><button class="btn" id="addmem" aria-label="친구 추가" style="margin-left:auto"><i class="plus" aria-hidden="true"></i>친구</button></div>
-<div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p>
+<main id="list" class="w" hidden><div class="sec"><h2 style="background:var(--sun)">교적</h2><span id="total"></span><button class="btn" id="addmem" style="margin-left:auto">친구 추가</button></div>
+<div class="row"><label class="btn up">교적 엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">교적 엑셀 저장</button><button class="btn" id="bak">전체 백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p>
 <input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div></main>
 
 <main id="stat" class="w" hidden>
  <div class="jump" id="jump3" role="group" aria-label="통계 볼 반"></div>
  <div class="seg" id="stvseg" role="group" aria-label="보는 방법"><button data-stv="sum">통계</button><button data-stv="tab">4주 출석표</button></div>
- <div id="sttab" hidden><div id="stw"></div><button class="btn wide" id="xform2">기존 양식 엑셀</button><p class="hint" id="fmsg2">고른 날짜가 든 분기의 주일이 한 장에 담겨요.</p></div>
+ <div id="sttab" hidden><div id="stw"></div><button class="btn wide" id="xform2">기존 양식 엑셀로 저장</button><p class="hint" id="fmsg2">고른 날짜가 든 분기의 주일이 한 장에 담겨요.</p></div>
  <div id="stbody">
  <div class="sec"><h2 id="sttl"></h2></div>
  <div class="seg" id="perseg" role="group" aria-label="기간"><button data-per="w4">최근 4주</button><button data-per="q"></button><button data-per="y"></button></div>
  <div id="stsum"></div><div id="stcls"></div>
  <div class="sec visit"><h2>연락이 필요한 친구</h2></div><div id="worry"></div>
  <div class="sec new"><h2>셀리더 없는 부모님</h2><span id="nocnt"></span></div><div id="nocell"></div>
- <div class="sec"><h2 style="background:var(--sun)">아이별 출석률</h2></div><div class="seg" id="ordseg" role="group" aria-label="순서"><button data-ord="name">가나다순</button><button data-ord="hi">출석 많은</button><button data-ord="lo">출석 적은</button><button data-ord="pre">지각 많은</button></div><div id="strows"></div>
+ <div class="sec"><h2 style="background:var(--sun)">아이별 출석률</h2></div><div class="seg" id="ordseg" role="group" aria-label="순서"><button data-ord="name">가나다순</button><button data-ord="hi">출석 많은 순</button><button data-ord="lo">출석 적은 순</button><button data-ord="pre">지각 많은 순</button></div><div id="strows"></div>
  <div class="sec none"><h2>셀리더 연락처</h2></div><div id="leaders"></div>
  </div>
 </main>
@@ -254,7 +253,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <main id="birth" class="w" hidden><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="day">날짜별</button><button data-bby="cls">반별</button></div><div id="months" role="group" aria-label="달 고르기"></div><div id="births"></div></main>
 
 <main id="item" class="w" hidden><div class="sec"><h2 style="background:var(--sun)" id="ittl"></h2><span id="icnt"></span></div>
-<button class="btn go wide" id="iadd" aria-label="물건 둔 곳 적기"><i class="plus" aria-hidden="true"></i>물건</button>
+<button class="btn go wide" id="iadd">물건 둔 곳 적기</button>
 <input class="find" id="ifind" type="search" placeholder="물건, 행사, 장소로 찾기 (초성도 돼요)" aria-label="물건 찾기" autocomplete="off"><div id="iplaces" role="group" aria-label="장소로 모아 보기"></div><div id="ilist"></div></main>
 
 <main id="photo" class="w" hidden>
@@ -405,7 +404,7 @@ function render(){
   if(view==='birth')birthView(bm||nm);if(view==='item')itemView();
   const one=only==='new'&&gs.length||s.cls.some(c=>c.id===only)?only:''; // 고른 반만 보기
   const btn=faceOn?kid:tag,cl=faceOn?'grid':'tags';
-  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>btn(m,c.id)).join(''),cl)).join('')+'<p class="hint">누르면 출석·취소, 꾹 누르면 고치기</p><button class="btn wide" id="fon" aria-pressed="'+faceOn+'">'+(faceOn?'이름만 보기':'얼굴 보기')+'</button>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
+  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>btn(m,c.id)).join(''),cl)).join('')+'<p class="hint">한 번 누르면 출석, 다시 누르면 취소예요. 꾹 누르면 예배 전·후를 고칠 수 있어요.</p><button class="btn wide" id="fon" aria-pressed="'+faceOn+'">'+(faceOn?'이름만 보기':'얼굴과 함께 보기')+'</button>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
   document.body.dataset.v=view;$('dock').hidden=view!=='check';if(view!=='check'){$('nfind').value='';dock(false)}if(view==='check')seek(s);
   const chips=l=>l.length?`<button data-jump="all" aria-pressed="${!l.some(x=>x[0]===only)}">전체</button>`+l.map(([k,n,t])=>`<button class="${k}" data-jump="${k}" aria-pressed="${k===only}">${n}<small>${t}</small></button>`).join(''):'';
   put($('jump'),chips([...(gs.length?[['new','새가족',gs.length+'명']]:[]),...s.cls.map(c=>[c.id,c.name,`${c.on.length} / ${c.l.length}`])]));
