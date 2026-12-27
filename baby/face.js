@@ -1,11 +1,12 @@
 // 얼굴 찾기와 얼굴 특징값 계산. 모두 이 기기 안에서만 계산하고 사진을 밖으로 보내지 않습니다.
 window.Faces=(()=>{
   const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no({code:'lib'})};document.head.append(s)});
+  const LIB='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
   const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-  let going,person;
+  let going,person,things;
   const load=say=>going??=(async()=>{
     say?.('얼굴 인식을 준비하고 있어요. 처음 한 번은 조금 걸려요.');
-    if(!window.faceapi)await script('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js');
+    if(!window.faceapi)await script(LIB);
     await faceapi.tf.ready();
     await Promise.all(Object.entries({ssdMobilenetv1:'ssd_mobilenetv1_model',faceLandmark68Net:'face_landmark_68_model',faceRecognitionNet:'face_recognition_model'}).map(async([net,n])=>{
       const r=await fetch(`models/${n}.json`);if(!r.ok)throw{code:'lib'};const j=await r.json();
@@ -46,6 +47,22 @@ window.Faces=(()=>{
       for(let i=0;i<36;i++)ox.drawImage(e,rim*Math.cos(i*Math.PI/18),rim*Math.sin(i*Math.PI/18));
       ox.drawImage(hc,dx,dy,N*q,N*q);return o
     },
+    // 물건 사진의 생김새 특징값(길이 1). 가운데를 정사각형으로 잘라 본다. MobileNet v1을 직접 계산
+    async look(cv){
+      if(!window.faceapi)await script(LIB);const tf=faceapi.tf;await tf.ready();
+      things??=(async()=>{const q=await fetch('models/things.json');if(!q.ok)throw{code:'lib'};const j=await q.json();return tf.io.decodeWeights(bytes(j.bin).buffer,j.weights)})().catch(e=>{things=null;throw e});
+      const W=await things,n=Math.min(cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,(cv.width-n)/2,(cv.height-n)/2,n,n,0,0,224,224);
+      const out=tf.tidy(()=>{
+        const bn=(t,k)=>tf.batchNorm(t,W[k+'/moving_mean'],W[k+'/moving_variance'],W[k+'/beta'],W[k+'/gamma'],.001).clipByValue(0,6);
+        let t=bn(tf.conv2d(tf.browser.fromPixels(c).toFloat().div(127.5).sub(1).expandDims(0),W['conv1/kernel'],2,'same'),'conv1_bn');
+        for(let i=1;i<14;i++){t=bn(tf.depthwiseConv2d(t,W[`conv_dw_${i}/depthwise_kernel`],[2,4,6,12].includes(i)?2:1,'same'),`conv_dw_${i}_bn`);t=bn(tf.conv2d(t,W[`conv_pw_${i}/kernel`],1,'same'),`conv_pw_${i}_bn`)}
+        return t.mean([1,2]).flatten()}),v=await out.data();out.dispose();
+      const l=Math.hypot(...v)||1;return v.map(y=>y/l)
+    },
+    // 두 특징값이 얼마나 닮았는지(1이면 똑같음). 짧은 글자로 줄인 값도 길이를 다시 맞춰 잰다
+    alike(a,b){let s=0,p=0,q=0;for(let i=0;i<a.length;i++){s+=a[i]*b[i];p+=a[i]*a[i];q+=b[i]*b[i]}return s/(Math.sqrt(p*q)||1)},
+    pack(v){const m=Math.max(...v.map(Math.abs))||1;return btoa(String.fromCharCode(...Array.from(v,x=>(Math.round(x/m*127)+256)%256)))},
+    unpack:s=>Float32Array.from(atob(s),c=>{const n=c.charCodeAt(0);return n>127?n-256:n}),
     // 특징값을 짧은 글자로 저장
     enc:v=>btoa(String.fromCharCode(...Array.from(v,x=>(Math.max(-127,Math.min(127,Math.round(x*200)))+256)%256))),
     dec:s=>Float32Array.from(atob(s),c=>{const n=c.charCodeAt(0);return(n>127?n-256:n)/200})}

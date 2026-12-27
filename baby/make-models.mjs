@@ -9,3 +9,9 @@ for(const n of ['ssd_mobilenetv1_model','face_landmark_68_model','face_recogniti
 // 사람과 배경을 가르는 모델 (얼굴 오리기)
 const j=JSON.parse(readFileSync(`${human}/selfie.json`));
 writeFileSync(`${out}/selfie.json`,JSON.stringify({topology:j.modelTopology,weights:j.weightsManifest.flatMap(g=>g.weights),bin:readFileSync(`${human}/selfie.bin`).toString('base64')}));
+
+// 물건 사진을 비교하는 모델 (MobileNet v1 0.50, 마지막 분류 층은 뺀다)
+const at='https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_0.50_224/',mm=await(await fetch(at+'model.json')).json(),keep=[],bins=[];
+for(const g of mm.weightsManifest){const b=Buffer.concat(await Promise.all(g.paths.map(async p=>Buffer.from(await(await fetch(at+p)).arrayBuffer()))));let o=0;
+  for(const w of g.weights){const n=4*w.shape.reduce((a,b)=>a*b,1);if(!w.name.startsWith('conv_preds')){keep.push(w);bins.push(b.subarray(o,o+n))}o+=n}}
+writeFileSync(`${out}/things.json`,JSON.stringify({weights:keep,bin:Buffer.concat(bins).toString('base64')}));
