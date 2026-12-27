@@ -10,7 +10,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fffdf5,#161c3a);--ink:light-dark(#2b2a4c,#f4f1ff);--soft:light-dark(#66648a,#b9bbe0);
 --card:light-dark(#fff,#242c56);--line:light-dark(#e3dfcf,#3d4678);--sky:light-dark(#8fd6ff,#26356f);--sky2:light-dark(#d9f3ff,#4a5a9c);
---hill:light-dark(#8fd06a,#3c7a56);--hill2:light-dark(#b5e38c,#2f6550);--sun:light-dark(#ffd84d,#fff3c4);
+--grass:light-dark(#a3be7b,#4d6350);--hill:light-dark(#8fd06a,#3c7a56);--hill2:light-dark(#b5e38c,#2f6550);--sun:light-dark(#ffd84d,#fff3c4);
 --go:light-dark(#e5486d,#ff7d9b);--goink:light-dark(#fff,#2b0c18);--dark:#2b2a4c;
 --love:#ffb067;--hope:#a9d86e;--faith:#7cc4f5;--none:#d3c6f2;--new:#ffd84d;--visit:#f9acca}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,7 +24,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:mani
 .w{max-width:1100px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 /* 언덕 그림 */
 header{position:relative;background:linear-gradient(var(--sky),var(--sky2));overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
-header .w{position:relative;padding-block:12px 0}
+header .w{position:relative;z-index:2;padding-block:12px 0}
 .top{display:flex;align-items:center;gap:8px}
 h1{font-size:22px;flex:1}
 .date{display:flex;align-items:center;background:var(--card);border-radius:99px;width:max-content;margin-top:8px}
@@ -34,7 +34,10 @@ h1{font-size:22px;flex:1}
 .big{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-top:8px}
 #cnt{font-size:52px;line-height:1}#cnt small{font-size:25px}
 #clock{font-size:17px;padding-bottom:5px}
-#field{display:block;width:100%;height:116px}
+#art{position:relative;margin-top:-18px;padding-bottom:30px;background:linear-gradient(transparent 60%,var(--grass) 88%)}
+#art img{display:block;width:100%;height:auto;max-height:230px;object-fit:cover;object-position:50% 80%;-webkit-mask:linear-gradient(transparent,#000 30%,#000 82%,transparent);mask:linear-gradient(transparent,#000 30%,#000 82%,transparent)}
+#art::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent,light-dark(transparent,#161c3a8c) 30%,light-dark(transparent,#161c3a8c) 60%,transparent)}
+#field{z-index:1;position:absolute;left:0;bottom:0;width:100%;height:116px}
 /* 도구줄 */
 .bar{position:sticky;top:0;z-index:3;background:var(--bg);padding-block:10px;border-bottom:2px solid var(--line)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -59,7 +62,7 @@ h1{font-size:22px;flex:1}
 .kid.on{background:var(--c);border:3px solid transparent;color:var(--dark);box-shadow:0 4px 0 #0002}
 .kid.on i{color:var(--dark)}
 .kid .a,.kid.on .z{display:none}.kid.on .a{display:inline}
-@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}.kid{min-height:146px}.kid b{font-size:25px}.kid svg{width:70px;height:62px}#field{height:150px}h1{font-size:28px}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}.kid{min-height:146px}.kid b{font-size:25px}.kid svg{width:70px;height:62px}#field{height:150px}#art{margin-top:-34px}h1{font-size:28px}}
 /* 아래 메뉴 */
 nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--card);border-top:2px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
 nav button{flex:1;max-width:220px;min-height:56px;border-radius:18px;font-size:20px}
@@ -153,7 +156,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
  <div class="w"><div class="top"><h1>베이비워십 출석부</h1><claude-share></claude-share></div>
   <div class="date"><button id="prev" aria-label="지난주">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 주">›</button></div>
   <div class="big jua"><div id="cnt" aria-live="polite"></div><div id="clock"></div></div></div>
- <svg id="field" aria-hidden="true"></svg>
+ <div id="art"><img src="banner.webp" width="1728" height="576" alt=""><svg id="field" aria-hidden="true"></svg></div>
 </header>
 <div id="net" role="status" hidden></div>
 
@@ -284,10 +287,10 @@ const sec=(c,t,n,body,cl='grid')=>`<div class="sec ${c}"><h2>${t}</h2><span>${n}
 function flock(s){
   const W=$('field').clientWidth||360,H=$('field').clientHeight||116,n=s.present.length,col={love:'--love',hope:'--hope',faith:'--faith',none:'--none',new:'--new',visit:'--visit'};
   const sz=W>700?46:32,per=Math.max(6,Math.floor((W-24)/(sz*.8))),rows=Math.max(1,Math.ceil(n/per));
-  const L=s.present.map((x,i)=>{const r=Math.floor(i/per),j=i%per,px=12+j*sz*.8+(r%2?sz*.35:0),py=H-sz-4-(rows>1?r*Math.min(18,(H-sz-34)/(rows-1)):6)-(j*7%5);const c=x.type||x.cls;
+  const L=s.present.map((x,i)=>{const r=Math.floor(i/per),j=i%per,px=12+j*sz*.8+(r%2?sz*.35:0),py=H-sz-4-(rows>1?r*Math.min(9,(H-sz-34)/(rows-1)):6)-(j*7%5);const c=x.type||x.cls;
     const isNew=!seen.has(date+x.id);seen.add(date+x.id);
     return{py,h:`<g transform="translate(${px.toFixed(1)} ${py.toFixed(1)})"><g ${isNew&&ready?'class="lamb"':''}><use href="#body" width="${sz}" height="${sz*.82}"/><path d="M${sz*.66} ${sz*.5}l${sz*.24} ${sz*.03}l${-sz*.12} ${sz*.13}z" style="fill:var(${col[c]||'--none'})"/></g></g>`}}).sort((a,b)=>a.py-b.py);
-  $('field').innerHTML=`<circle cx="${W-54}" cy="24" r="22" style="fill:var(--sun)"/><path d="M0 ${H*.5}Q${W*.25} ${H*.1} ${W*.55} ${H*.45}T${W} ${H*.35}V${H}H0Z" style="fill:var(--hill2)"/><path d="M0 ${H*.62}Q${W*.4} ${H*.34} ${W*.7} ${H*.56}T${W} ${H*.6}V${H}H0Z" style="fill:var(--hill)"/>`+L.map(x=>x.h).join('')
+  $('field').innerHTML=L.map(x=>x.h).join('')
 }
 function clock(){
   const today=date===iso(new Date()),n=new Date(),m=CUT[0]*60+CUT[1]-n.getHours()*60-n.getMinutes();
@@ -397,7 +400,7 @@ $('cform').onsubmit=e=>{e.preventDefault();const t=$('ctext').value.trim();if(!t
 $('copy').onclick=async()=>{saveNote();const t=report(date);try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요!')}catch{const r=document.createRange();r.selectNodeContents($('rep'));getSelection().removeAllRanges();getSelection().addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}toast(ok?'복사했어요. 카톡에 붙여 넣으세요!':'글을 선택해 뒀어요. 길게 눌러 복사해 주세요.')}};
 
 /* ---------- 얼굴 학습과 사진 분류 ---------- */
-let fv='kid',assets=null,ver=0,alb=null,shown=12;
+let fv='kid',assets=null,ver=0,alb=null,shown=12,weeks=6;const kd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
 const AUTO=.38,NEAR=.6; // 이보다 비슷하면 자동 분류 / 후보로 제안
 const mem=id=>doc('members',id),clsOf=m=>C.some(c=>c[0]===m.cls)?m.cls:'none';
 const live=()=>members(date);
@@ -492,6 +495,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.al){alb=d.al;view='photo';if($('dlg').open)$('dlg').close();render();scrollTo(0,0)}
   if(d.fv){fv=d.fv;render()}
+  if(d.wk){weeks+=12;render()}
   if(d.home){alb=null;render();scrollTo(0,0)}
   if(d.v)alb=null;
   if(d.ph)open('photo',d.ph);
@@ -517,11 +521,12 @@ function album(s){
   const shots=l=>`<div class="shots">${l.map(p=>`<button data-ph="${esc(p.id)}" aria-label="${esc(md(p.date))} 사진">${pic(p.asset)}</button>`).join('')}</div>`;
   const months=l=>{const g={};for(const p of l)(g[p.date.slice(0,7)]??=[]).push(p);return Object.entries(g).map(([k,v])=>`<div class="sec none"><h2>${+k.slice(0,4)}년 ${+k.slice(5)}월</h2><span>${v.length}장</span></div>${shots(v)}`).join('')};
   if(alb){
-    const all=alb==='*',m=all?{name:'모든 사진'}:mem(alb),l=all?L:by[alb]||[];
+    const day=alb.startsWith('d:')?alb.slice(2):'',all=alb==='*'||!!day,m=day?{name:kd(day)}:all?{name:'모든 사진'}:mem(alb),l=day?P.filter(p=>p.date===day):all?L:by[alb]||[];
     put($('albhead'),`<div class="sec ${all?'none':clsOf(m)}"><h2>${esc(m.name)}</h2><span>${l.length}장</span><button class="btn" data-home="1" style="margin-left:auto">뒤로</button></div>${!all&&l.length?'<button class="btn go wide" id="mkpdf">추억 사진첩 만들기 (PDF)</button><p class="hint" id="pdfmsg" role="status">아래 기간의 사진을 달마다 묶어 한 권으로 만들어요.</p>':''}`);
     if($('mkpdf'))$('mkpdf').onclick=()=>give($('mkpdf'),$('pdfmsg'),`${m.name} 추억 사진첩.pdf`,()=>book(m,(by[alb]||[]).slice().reverse()));
-    put($('albs'),l.length?months(l):'<p class="hint">이 기간에는 사진이 없어요.</p>');return}
-  put($('albhead'),'<div class="sec faith"><h2>아이별 사진첩</h2></div>');
+    put($('albs'),day&&l.length?`<p class="hint">나온 친구: ${esc([...new Set(l.flatMap(p=>[...inPhoto(p)]))].map(k=>mem(k)?.name).filter(Boolean).join(', ')||'아직 없어요')}</p>${shots(l)}`:l.length?months(l):'<p class="hint">이 기간에는 사진이 없어요.</p>');return}
+  const wk={};for(const p of L)(wk[p.date]??=[]).push(p);const ds=Object.keys(wk);
+  put($('albhead'),`${ds.length?`<div class="sec love"><h2>주별 사진첩</h2><span>${ds.length}번</span></div><div class="grid">${ds.slice(0,weeks).map(d=>`<button class="pc none" data-al="d:${d}"><span class="ph">${pic(wk[d][0].asset)}</span><b>${kd(d)}</b><small>${wk[d].length}장</small></button>`).join('')}</div>${ds.length>weeks?'<button class="btn wide" data-wk="1" style="margin-top:12px">지난 사진 더 보기</button>':''}`:''}<div class="sec faith"><h2>아이별 사진첩</h2></div>`);
   const wait=[];for(const p of P)for(const[f,x]of facesOf(p))if(!who(x))wait.push([p,f,x]);
   put($('asks'),wait.length?`<div class="sec visit"><h2>누구인지 알려 주세요</h2><span>${wait.length}명</span></div><p class="hint">알려 줄수록 다음부터 더 잘 찾아요.</p><div class="asks">${wait.slice(0,shown).map(([p,f,x])=>{const n=near(x.v).filter(c=>c.d<NEAR).slice(0,3),k=esc(p.id)+'|'+f;return`<div class="ask"><button class="crop" data-ph="${esc(p.id)}" aria-label="사진 크게 보기" style="${crop(p,x)}"></button><div class="chips">${n.map(c=>`<button class="${clsOf(mem(c.m))}" data-ok="${k}|${esc(c.m)}|${c.w}">${esc(mem(c.m).name)}${c.w==='par'?' 부모':''}</button>`).join('')}<button class="o" data-pf="${k}">${n.length?'다른 친구':'이름 고르기'}</button><button class="o" data-ok="${k}|-|kid">건너뛰기</button></div></div>`}).join('')}</div>${wait.length>shown?'<button class="btn wide" data-more="1" style="margin-top:12px">더 보기</button>':''}`:'');
   put($('albs'),`<div class="grid"><button class="pc none" data-al="*"><span class="ph">${pic(L[0]?.asset)||face}</span><b>모든 사진</b><small>${L.length}장</small></button>${s.all.slice().sort((a,b)=>(by[b.id]?.length||0)-(by[a.id]?.length||0)).map(m=>`<button class="pc ${m.cls}" data-al="${esc(m.id)}"><span class="ph">${pic(m.img||by[m.id]?.[0]?.asset)||face}</span><b>${esc(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>`);
