@@ -356,9 +356,21 @@ const han=c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?n:-1},cho=c=>{c
 const same=(a,c)=>{if(a===c)return true;if(CHO.includes(c))return cho(a)===(ONE[c]||c);const n=han(c),m=han(a);return n>=0&&m>=0&&n%28===0&&n===m-m%28}; // a 이름 글자, c 찾는 글자
 const findAt=(name,q)=>{const N=plain(name),Q=plain(q);for(let i=0;i+Q.length<=N.length;i++)if(Q.every((c,j)=>same(N[i+j],c)))return i;return-1};
 const sec=(c,t,n,body,cl='grid')=>`<div class="sec ${c}"><h2>${t}</h2><span>${n}</span></div><div class="${cl}">${body}</div>`;
+/* 주일 10:30~11:00에 이 앱이 화면에 떠 있을 때만 화면을 켜 둔다 */
+const AWAKE=[[10,30],[11,0]];let wl=null,wlAsk=false,reel=null; // wl: 켜 둠 잠금, reel: 잠금을 못 쓰는 곳에서 대신 트는 소리 없는 영상
+const awakeTime=()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes(),[a,b]=AWAKE.map(x=>x[0]*60+x[1]);return!document.hidden&&n.getDay()===0&&m>=a&&m<b};
+const awakeOn=()=>!!wl||!!reel&&!reel.paused;
+async function awake(){
+  if(!awakeTime()){wl?.release().catch(()=>{});wl=null;reel?.pause();return}
+  if(awakeOn()||wlAsk)return;wlAsk=true;
+  try{const l=await navigator.wakeLock.request('screen');wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null;clock()})}
+  catch{if(!reel){reel=document.createElement('video');reel.src='awake.mp4';reel.loop=true;reel.playsInline=true;reel.setAttribute('aria-hidden','true');reel.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none';reel.onplaying=reel.onpause=()=>clock();document.body.append(reel)}
+    await reel.play().catch(()=>{})} // 한 번도 누르지 않았으면 막히고, 다음에 누를 때 다시 켠다
+  wlAsk=false;if(!awakeTime())return awake();clock()}
 function clock(){
   const today=date===iso(new Date()),n=new Date(),m=CUT[0]*60+CUT[1]-n.getHours()*60-n.getMinutes();
   $('clock').textContent=!today?'지난 날짜는 예배 전·후를 직접 골라요':m>0?(m<=60?`예배 시작까지 ${m}분`:'지금 누르면 예배 전 출석'):'지금 누르면 예배 후 출석';
+  if(awakeOn())$('clock').textContent+=' · 화면 켜 두는 중';
   for(const b of $('mode').children){b.disabled=b.dataset.m==='auto'&&!today;b.setAttribute('aria-pressed',b.dataset.m===mode);if(b.dataset.m==='auto')b.textContent=today&&mode==='auto'?`자동 (${sname(nowMode())})`:'자동'}
 }
 function put(el,h){if(el._h===h)return;const f=document.activeElement?.id;el._h=h;el.innerHTML=h;if(f&&el.contains($(f)))$(f).focus({preventScroll:true})}
@@ -961,7 +973,8 @@ async function backup(){
 $('bak').onclick=()=>give($('bak'),$('mmsg'),`베이비워십 백업 ${iso(new Date())}.json`,backup);
 
 /* ---------- 시작 ---------- */
-setInterval(clock,10000);
+setInterval(()=>{clock();awake()},10000);awake();
+document.addEventListener('visibilitychange',awake);document.addEventListener('click',awake);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&&date!==lastSun()&&!cur){saveNote();date=lastSun();mode='auto'}if(!document.hidden)render()});
 
 render();
