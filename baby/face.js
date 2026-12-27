@@ -2,7 +2,7 @@
 window.Faces=(()=>{
   const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no({code:'lib'})};document.head.append(s)});
   const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-  let going;
+  let going,person;
   const load=say=>going??=(async()=>{
     say?.('얼굴 인식을 준비하고 있어요. 처음 한 번은 조금 걸려요.');
     if(!window.faceapi)await script('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js');
@@ -16,6 +16,35 @@ window.Faces=(()=>{
     async detect(cv){
       const r=await faceapi.detectAllFaces(cv,new faceapi.SsdMobilenetv1Options({minConfidence:.4,maxResults:40})).withFaceLandmarks().withFaceDescriptors();
       return r.map(x=>{const b=x.detection.box;return{b:[b.x/cv.width,b.y/cv.height,b.width/cv.width,b.height/cv.height].map(n=>+Math.max(0,n).toFixed(4)),v:x.descriptor}})
+    },
+    // 가장 큰 얼굴 하나를 머리 모양대로 오려 흰 테두리 스티커(480px)로 만든다. 얼굴이 없으면 null
+    async cut(cv){
+      await load();
+      const tf=faceapi.tf,r=(await faceapi.detectAllFaces(cv,new faceapi.SsdMobilenetv1Options({minConfidence:.4})).withFaceLandmarks()).sort((a,b)=>b.detection.box.area-a.detection.box.area)[0];
+      if(!r)return null;
+      person??=(async()=>{const q=await fetch('models/selfie.json');if(!q.ok)throw{code:'lib'};const j=await q.json();return tf.loadGraphModel({load:async()=>({modelTopology:j.topology,weightSpecs:j.weights,weightData:bytes(j.bin).buffer})})})().catch(e=>{person=null;throw e});
+      const net=await person,N=512,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;return[c,c.getContext('2d')]};
+      // 턱선(0~16번 점)으로 얼굴 폭과 기울기를 잰다
+      const P=r.landmarks.positions,a=P[0],b=P[16],w=Math.hypot(b.x-a.x,b.y-a.y),t=Math.atan2(b.y-a.y,b.x-a.x),u=N/3.2,k=u/w,mx=N/2,my=N*.55;
+      // 얼굴을 똑바로 세워 가운데에 놓는다. 얼굴 폭이 u
+      const[pc,px]=make();px.fillStyle='#fff';px.fillRect(0,0,N,N);px.translate(mx,my);px.rotate(-t);px.scale(k,k);px.drawImage(cv,-(a.x+b.x)/2,-(a.y+b.y)/2);px.resetTransform();
+      const out=tf.tidy(()=>net.execute(tf.image.resizeBilinear(tf.browser.fromPixels(pc).toFloat().div(255).expandDims(0),[256,256]))),m=await out.data();out.dispose();
+      const small=document.createElement('canvas');small.width=small.height=256;const sx=small.getContext('2d'),im=sx.createImageData(256,256);
+      for(let i=0;i<m.length;i++){const v=Math.max(0,Math.min(1,(m[i]-.35)/.4));im.data[i*4+3]=255*v*v*(3-2*v)}
+      sx.putImageData(im,0,0);
+      // 머리 모양: 아래는 턱선, 위와 옆은 머리카락이 들어가는 둥근 곡선
+      const cos=Math.cos(t),sin=Math.sin(t),jaw=P.slice(3,14).map(p=>{const x=(p.x-(a.x+b.x)/2)*k,y=(p.y-(a.y+b.y)/2)*k;return[(x*cos+y*sin)*1.06,(y*cos-x*sin)*1.06]});
+      const side=[[.62,.05],[.76,-.35],[.76,-.8],[.48,-1.2]].map(([x,y])=>[x*u,y*u]),Q=[...jaw,...side,[0,-1.34*u],...side.map(([x,y])=>[-x,y]).reverse()].map(([x,y])=>[mx+x,my+y]);
+      const[hc,hx]=make(),mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];hx.beginPath();hx.moveTo(...mid(Q.at(-1),Q[0]));Q.forEach((p,i)=>hx.quadraticCurveTo(...p,...mid(p,Q[(i+1)%Q.length])));hx.fill();
+      const area=(c,x)=>{const d=x.getImageData(0,0,N,N).data;let n=0,x0=N,x1=0,y0=N,y1=0;for(let i=3,j=0;i<d.length;i+=4,j++)if(d[i]>100){n++;const q=j%N,p=j/N|0;x0=Math.min(x0,q);x1=Math.max(x1,q);y0=Math.min(y0,p);y1=Math.max(y1,p)}return{n,x0,x1,y0,y1}};
+      const all=area(hc,hx);hx.globalCompositeOperation='destination-in';hx.imageSmoothingQuality='high';hx.drawImage(small,0,0,N,N);let g=area(hc,hx);
+      if(g.n<all.n*.4)return null; // 사람과 배경을 가르지 못한 사진
+      hx.globalCompositeOperation='source-in';hx.drawImage(pc,0,0);
+      const S=480,rim=11,q=(S-rim*2-4)/Math.max(g.x1-g.x0,g.y1-g.y0),dx=S/2-(g.x0+g.x1)/2*q,dy=S/2-(g.y0+g.y1)/2*q;
+      const o=document.createElement('canvas'),e=document.createElement('canvas');o.width=o.height=e.width=e.height=S;const ox=o.getContext('2d'),ex=e.getContext('2d');
+      ex.drawImage(hc,dx,dy,N*q,N*q);ex.globalCompositeOperation='source-in';ex.fillStyle='#fff';ex.fillRect(0,0,S,S);
+      for(let i=0;i<36;i++)ox.drawImage(e,rim*Math.cos(i*Math.PI/18),rim*Math.sin(i*Math.PI/18));
+      ox.drawImage(hc,dx,dy,N*q,N*q);return o
     },
     // 특징값을 짧은 글자로 저장
     enc:v=>btoa(String.fromCharCode(...Array.from(v,x=>(Math.max(-127,Math.min(127,Math.round(x*200)))+256)%256))),
