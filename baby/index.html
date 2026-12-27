@@ -209,7 +209,7 @@ nav button{padding:0 4px}@media(max-width:430px){nav{gap:1px;padding-inline:4px}
 a.lk{flex:1;text-align:center;text-decoration:none;color:inherit;min-height:54px;padding-top:15px}
 #order{border:2px solid var(--line);border-radius:14px;background:var(--card);min-height:46px;padding:0 10px}
 #qr{text-align:center}.qr{display:block;width:100%;max-height:62dvh;object-fit:contain;background:#fff;border-radius:20px;padding:10px}.qrt{font:400 21px PTB,sans-serif;margin:12px 0 0}#qrmsg{margin:8px 0 0;color:var(--go)}
-dialog.big{width:min(900px,calc(100vw - 16px))}
+dialog.photo{width:min(900px,calc(100vw - 16px))}
 </style>
 <script src="face.js"></script>
 </head>
@@ -228,8 +228,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 
 <main id="sum" class="w" hidden><button class="btn" id="tocheck">‹ 출석으로</button><div class="cols">
  <section><h2>보고에 넣을 내용</h2>
- <div class="step"><span>부모 출석<small id="pHint"></small></span><span><button data-st="parents" data-n="-1" aria-label="부모 한 명 빼기">−</button><output id="pN"></output><button data-st="parents" data-n="1" aria-label="부모 한 명 더하기">+</button></span></div>
- <button class="btn" id="pAuto" hidden>부모 수를 자동 계산으로</button>
+ <div class="step"><span>부모 추가 인원<small id="pHint"></small></span><span><button data-st="extra" data-n="-1" aria-label="추가 부모 한 명 빼기">−</button><output id="pN"></output><button data-st="extra" data-n="1" aria-label="추가 부모 한 명 더하기">+</button></span></div>
  <label class="f">특이사항<textarea id="note" rows="3" placeholder="예) 환절기 이슈 - 감기조심하세요!"></textarea></label>
  <h3 style="font-size:17px;margin-top:18px">셀 미배정 부모님</h3><div id="cells"></div>
  <form id="cform" class="row" style="margin-top:8px"><label class="f" style="flex:1;margin:0"><input id="ctext" aria-label="셀 미배정 부모님" placeholder="아이 이름 부모님(부모 이름)"></label><button class="btn">추가</button></form></section>
@@ -342,8 +341,10 @@ function stats(d){
   const day=doc('days',d),mk=day.marks||{},all=members(d).map(m=>({...m,k:mk[m.id]||null}));
   const cls=C.map(([id,name,age])=>{const l=all.filter(m=>m.cls===id),on=l.filter(m=>m.k);return{id,name,age,l,on,off:l.filter(m=>!m.k),pre:on.filter(m=>m.k.s==='pre').length}}).filter(c=>c.id!=='none'||c.l.length);
   const gs=Object.entries(day.guests||{}).filter(([,g])=>g&&g.name).map(([id,g])=>({id,...g,k:g})).sort((a,b)=>(a.at||0)-(b.at||0));
-  const on=all.filter(m=>m.k),present=[...on,...gs],sumP=present.reduce((n,x)=>n+(x.k.p??1),0);
-  return{day,all,cls,news:gs.filter(g=>g.type==='new'),visits:gs.filter(g=>g.type==='visit'),on,present,pre:present.filter(x=>x.k.s==='pre').length,sumP,parents:day.parents??sumP}
+  const on=all.filter(m=>m.k),present=[...on,...gs],two=present.filter(x=>x.k.p>1).length,
+    // 아이는 늘 부모와 같이 오므로 부모는 아이 수부터 센다. extra는 그보다 더 온 부모, parents는 총원을 직접 적던 때의 기록
+    more=day.extra??(day.parents!=null?Math.max(0,day.parents-present.length-two):0);
+  return{day,all,cls,news:gs.filter(g=>g.type==='new'),visits:gs.filter(g=>g.type==='visit'),on,present,pre:present.filter(x=>x.k.s==='pre').length,more,two,parents:present.length+two+more}
 }
 // 주중 예배(성탄절 등): days/날짜에 svc(예배 이름)와 start(시작 시각)를 적는다. 주일은 언제나 예배가 있다
 const svc=d=>doc('days',d).svc||'',svcs=()=>ids('days').filter(svc).sort(),cutOf=d=>{const t=svc(d)&&doc('days',d).start;return t?+t.slice(0,2)*60+ +t.slice(3):CUT[0]*60+CUT[1]};
@@ -433,8 +434,8 @@ function render(){
   put($('jump'),chips([...(gs.length?[['new','새가족',gs.length+'명']]:[]),...s.cls.map(c=>[c.id,c.name,`${c.on.length} / ${c.l.length}`]),...(ts.length?[['staff','선생님',`${tOn} / ${ts.length}`]]:[])]));
   put($('cls'),s.cls.map(c=>`<button class="cl ${c.id}" data-jump="${c.id}" aria-label="${c.name} 출석으로 가기"><div><span>${c.name}</span><span>${c.on.length} / ${c.l.length}명</span></div><div class="track"><s style="width:${c.pre/(c.l.length||1)*100}%"></s><u style="width:${(c.on.length-c.pre)/(c.l.length||1)*100}%"></u></div><p>예배 전 ${c.pre}명, 예배 후 ${c.on.length-c.pre}명, 결석 ${c.off.length}명</p></button>`).join(''));
   put($('calls'),s.cls.map(c=>c.off.map(m=>`<div class="li"><span><b>${nf(m.name)}</b> ${esc(m.parent)}</span>${m.phone?`<a href="tel:${esc(m.phone.replace(/[^\d+]/g,''))}" style="color:inherit;padding:10px 0">${esc(m.phone)}</a>`:'번호 없음'}</div>`).join('')).join('')||'<p class="hint">모두 출석했어요.</p>');
-  $('pN').textContent=s.parents;
-  const man=s.day.parents!=null;$('pHint').textContent=man?`직접 입력함 (자동 계산 ${s.sumP}명)`:'아이 한 명당 한 분으로 계산';$('pAuto').hidden=!man;
+  $('pN').textContent=s.more;
+  $('pHint').textContent=`아이 ${s.present.length} + 추가 ${s.more+s.two} = 부모 ${s.parents}명`;
   if(document.activeElement!==$('note'))$('note').value=s.day.note||'';
   put($('cells'),cellList(date).map(c=>`<div class="li"><span>${esc(c.text)}</span><button data-cx="${esc(c.id)}" aria-label="${esc(c.text)} 빼기">배정됨</button></div>`).join('')||'<p class="hint">없어요.</p>');
   $('rep').textContent=report(date);
@@ -484,21 +485,21 @@ let tt;function toast(msg,act,fn){const t=$('toast');clearTimeout(tt);t.children
 let cur=null;
 const inp=(n,l,v,a='')=>`<label class="f">${l}<input id="f-${n}" name="${n}" value="${esc(v)}" autocomplete="off" ${a}></label>`;
 const pick=(n,l,o,v)=>`<div class="jua">${l}</div><div class="pick">${o.map(([k,t,c])=>`<label class="${c||''}"><input type="radio" id="f-${n}-${k}" name="${n}" value="${k}" ${String(v)===String(k)?'checked':''}>${t}</label>`).join('')}</div>`;
-const pCls=v=>pick('cls','반',C.map(c=>[c[0],c[1],c[0]]).filter(c=>c[0]!=='none'||v==='none'),v),pPar=v=>pick('p','함께 온 부모',[[0,'0명'],[1,'1명'],[2,'2명']],v),pS=v=>pick('s','출석 시간',[['pre','예배 전'],['post','예배 후']],v);
+const pCls=v=>pick('cls','반',C.map(c=>[c[0],c[1],c[0]]).filter(c=>c[0]!=='none'||v==='none'),v),pPar=v=>pick('p','함께 온 부모',[[1,'1명'],[2,'2명']],v>1?2:1),pS=v=>pick('s','출석 시간',[['pre','예배 전'],['post','예배 후']],v);
 const act=(a,b)=>`<p id="err" role="alert"></p><div class="act">${b?`<button type="button" class="btn" id="bad">${b}</button>`:'<button type="button" class="btn" id="close">닫기</button>'}<button class="btn go">${a}</button></div>`;
 const info=m=>`${pick('sex','성별',[['남','남'],['여','여']],m.sex)}${inp('parent','부모 이름',m.parent,'placeholder="예) 홍길동(모)"')}${inp('phone','전화번호',m.phone,'type="tel"')}<div class="two">${inp('birth','생일',m.birth,'type="date"')}${inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"')}</div>${inp('addr','주소',m.addr)}${inp('memo','특이사항',m.memo,'placeholder="예) 알레르기, 낯가림"')}`;
 function open(kind,id,vals){
   cur={kind,id};const f=$('form'),s=stats(date);let h='';
   if(kind==='mark'){const m=s.all.find(x=>x.id===id);if(!m?.k)return;h=`<h2>${nf(m.name)}</h2>${pS(m.k.s)}${pPar(m.k.p??1)}<button type="button" class="btn wide" data-e="${esc(id)}">교적 카드 보기</button>${act('저장','출석 취소')}`}
   if(kind==='tmark'){const m=staff(date).find(x=>x.id===id);if(!m?.k)return;h=`<h2>${esc(m.name)} 선생님</h2>${pS(m.k.s)}${act('저장','출석 취소')}`}
-  if(kind==='staff'){const m=id?doc('staff',id):{};h=`<h2>${id?esc(m.name)+' 선생님':'선생님 추가'}</h2>${inp('name','이름',m.name)}${inp('role','직분',m.role,'placeholder="예) 간사 (적으면 맨 위에 나와요)" maxlength="6"')}${inp('phone','전화번호',m.phone,'type="tel"')}${act('저장',id?'명단에서 빼기':'')}`}
+  if(kind==='staff'){const m=id?doc('staff',id):{};h=`<h2>${id?esc(m.name)+' 선생님':'선생님 추가'}</h2>${inp('name','이름',m.name)}${inp('role','직분',m.role,'placeholder="예) 간사 (적으면 맨 위에 나와요)" maxlength="6"')}${inp('phone','전화번호',m.phone,'type="tel"')}${id?`<button type="button" class="btn wide" data-al="${esc(id)}" style="margin-top:10px">사진첩 보기</button>`:''}${act('저장',id?'명단에서 빼기':'')}`}
   if(PV[kind]){h=PV[kind](id);if(!h)return $('dlg').close()}
   if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
   if(kind==='svc'){const x=id?doc('days',id):{},L=svcs().filter(d=>d!==id&&d>=plus(date,-60));h=`<h2>주중 예배 ${id?'고치기':'추가'}</h2>${inp('name','예배 이름',x.svc,'placeholder="예) 성탄절 예배" maxlength="20"')}${id?`<p class="jua">${kd(id)}</p>`:inp('day','날짜',D(date).getDay()?date:'','type="date"')}${inp('start','시작 시간',x.start||CUT.map(p2).join(':'),'type="time"')}${act(id?'저장':'추가',id?'예배 삭제':'')}${id?'<button type="button" class="btn wide" data-svnew="1">다른 주중 예배 추가</button>':''}${L.length?`<h3>추가한 주중 예배</h3>${L.map(d=>`<button type="button" class="btn wide" data-svgo="${d}">${md(d)} ${esc(svc(d))}</button>`).join('')}`:''}`}
   if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pPar(1)}${act('출석하기')}`;
   if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
-  f.innerHTML=h;$('dlg').classList.toggle('big',kind==='photo');$('dlg').scrollTop=0;
+  f.innerHTML=h;$('dlg').classList.toggle('photo',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
   if(!$('dlg').open)$('dlg').showModal();
   if($('close'))$('close').onclick=()=>$('dlg').close();
@@ -511,7 +512,7 @@ function bad(kind,id){
   if(kind==='tmark')save('days/'+date,{staff:{[id]:null}});
   if(kind==='staff'){const n=doc('staff',id).name;save('staff/'+id,{until:date});toast(n+' 선생님을 명단에서 뺐어요','되돌리기',()=>save('staff/'+id,{until:null}))}
   if(kind==='mark')save('days/'+date,{date,marks:{[id]:null}});
-  if(kind==='svc'){const x=structuredClone(doc('days',id)),nul=o=>Object.fromEntries(Object.keys(o||{}).map(k=>[k,null])),keep=['svc','start','note','teachers','parents'].filter(k=>x[k]!=null);
+  if(kind==='svc'){const x=structuredClone(doc('days',id)),nul=o=>Object.fromEntries(Object.keys(o||{}).map(k=>[k,null])),keep=['svc','start','note','teachers','parents','extra'].filter(k=>x[k]!=null);
     save('days/'+id,{...Object.fromEntries(keep.map(k=>[k,null])),marks:nul(x.marks),guests:nul(x.guests),staff:nul(x.staff)});go(home());autoDate=true;
     toast(x.svc+' 삭제했어요','되돌리기',()=>{save('days/'+id,{...Object.fromEntries(keep.map(k=>[k,x[k]])),marks:x.marks||{},guests:x.guests||{}});go(id)})}
   if(kind==='guest'){save('days/'+date,{guests:{[id]:null}});for(const c of['members','cells'])if(ids(c).includes('g'+id))save(c+'/g'+id,{until:doc(c,'g'+id).from})}
@@ -560,9 +561,8 @@ document.addEventListener('click',e=>{
   if(d.ed)open('member',d.ed);
   if(d.svnew)open('svc','');if(d.svgo){$('dlg').close();go(d.svgo)}
   if(d.cx){const id=d.cx,t=doc('cells',id).text;save('cells/'+id,{until:date});toast('목록에서 뺐어요','되돌리기',()=>save('cells/'+id,{until:null}))}
-  if(d.st){const s=stats(date),now=s.parents;save('days/'+date,{date,[d.st]:Math.max(0,now+ +d.n)})}
+  if(d.st){save('days/'+date,{date,parents:null,extra:Math.max(0,stats(date).more+ +d.n)})}
 });
-$('pAuto').onclick=()=>save('days/'+date,{parents:null});
 // 이름을 1초 꾹 누르면: 출석한 친구는 시간·부모 고치기, 아직이면 교적 카드
 let hold=0,held=false,hx=0,hy=0;const HOLD=1000,letGo=()=>{clearTimeout(hold);hold=0;document.querySelector('.hold')?.classList.remove('hold')};
 document.addEventListener('pointerdown',e=>{letGo();held=false;const dl=e.target.closest?.('.date label');
@@ -593,7 +593,9 @@ $('copy').onclick=async()=>{saveNote();const t=report(date);try{await navigator.
 /* ---------- 얼굴 학습과 사진 분류 ---------- */
 let fv='kid',assets=null,ver=0,alb=null,shown=12,weeks=6,only='';const kd=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
 const AUTO=.38,NEAR=.6; // 이보다 비슷하면 자동 분류 / 후보로 제안
-const mem=id=>doc('members',id),clsOf=m=>classAt(m,date);
+// 사진첩에서는 선생님도 아이처럼 다룬다(st:1). 얼굴 구분 w: kid 아이, par 부모, tch 선생님
+const mem=id=>{const m=doc('members',id);if(m.name)return m;const t=doc('staff',id);return t.name?{...t,st:1}:m},clsOf=m=>m.st?'staff':classAt(m,date);
+const nm=m=>m.st?esc(m.name):nf(m.name),whose=(m,w)=>m.st?' 선생님':w==='par'?' 부모':'';
 const live=()=>members(date);
 const births=mo=>members(date).filter(m=>/^\d{4}-\d\d-\d\d$/.test(m.birth||'')&&+m.birth.slice(5,7)===mo).sort((a,b)=>a.birth.slice(8).localeCompare(b.birth.slice(8)));
 let bm=0,bby='cls'; // bm: 고른 달. 0이면 다음 주일이 있는 달, 13이면 1년 전체. bby: 날짜별(day) 또는 반별(cls)
@@ -629,6 +631,7 @@ const photos=()=>ids('photos').map(id=>({id,...doc('photos',id)})).filter(p=>p.a
 const inPeriod=p=>(!$('pfrom').value||p.date>=$('pfrom').value)&&(!$('pto').value||p.date<=$('pto').value);
 const learnSave=(m,key,w,v)=>{const d=doc('faces',m).d||{};if(v&&!d[key]&&Object.values(d).filter(Boolean).length>=24)return;save('faces/'+m,{d:{[key]:v?{w,v}:null}})};
 function assign(pid,fid,m,w='kid',nm=null){ // 확인할 때마다 그 얼굴을 학습
+  w=mem(m).st?'tch':w==='tch'?'kid':w;
   const f=doc('photos',pid).faces[fid],key=pid+'_'+fid;
   if(f.m&&f.m!=='-'&&f.m!==m)learnSave(f.m,key);
   save('photos/'+pid,{faces:{[fid]:{m,w,nm,ck:{[ME]:m}}},...(m!=='-'?{tags:{[m]:true}}:{})});
@@ -660,12 +663,12 @@ function nextAsk(){
     ctx={p,f,flow:1,w:(w||near(x.v)[0])?.w||'kid',m:w?.m};return open('ask',p)}
   $('dlg').close();render();toast(F.skip?`${F.skip}명은 다음에 물어볼게요. 다른 분이 알려 주셔도 돼요`:'모두 확인했어요. 고마워요!')}
 const step1=()=>{flow.i++;nextAsk()};
-function nameList(p,q,v){ // 그날 출석한 친구가 먼저
-  const mk=doc('days',p.date).marks||{},L=members(p.date).filter(m=>!plain(q).length||findAt(m.name,q)>=0).sort((a,b)=>!!mk[b.id]-!!mk[a.id]),t=q.trim();
-  return L.map(m=>`<button type="button" class="${m.cls}" data-pm="${esc(m.id)}">${nf(m.name)}</button>`).join('')+(t&&!L.some(m=>m.name===t)?`<button type="button" class="o" data-nm="${esc(t)}">${esc(t)} (명단에 없음)</button>`:'')}
-const nameBox=p=>`<input class="find" id="nq" type="text" autocomplete="off" placeholder="이름이나 초성을 적어 주세요" aria-label="이름 적기"><p class="hint">그날 출석한 친구가 먼저 나와요.</p><div class="chips" id="nl">${nameList(p,'')}</div>`;
-const kidPar=w=>`<div class="pick"><label><input type="radio" id="f-w-kid" name="w" value="kid" ${w!=='par'?'checked':''}>아이</label><label><input type="radio" id="f-w-par" name="w" value="par" ${w==='par'?'checked':''}>부모</label></div>`;
-$('form').addEventListener('input',e=>{if(e.target.id==='nq')$('nl').innerHTML=nameList(doc('photos',ctx.p),e.target.value)});
+function nameList(p,q,w=$('form').elements.w?.value){ // 그날 출석한 친구가 먼저. 선생님은 '선생님'을 고르거나 이름을 적으면 나온다
+  const mk=doc('days',p.date).marks||{},hit=m=>!plain(q).length||findAt(m.name,q)>=0,t=q.trim(),T=!w||w==='tch'||t?staff(p.date).filter(hit).sort((a,b)=>!!b.k-!!a.k).map(m=>({...m,cls:'staff',st:1})):[],L=[...(w==='tch'&&!t?[]:members(p.date).filter(hit).sort((a,b)=>!!mk[b.id]-!!mk[a.id])),...T];
+  return L.map(m=>`<button type="button" class="${m.cls}" data-pm="${esc(m.id)}">${nm(m)}</button>`).join('')+(t&&!L.some(m=>m.name===t)?`<button type="button" class="o" data-nm="${esc(t)}">${esc(t)} (명단에 없음)</button>`:'')}
+const nameBox=(p,w)=>`<input class="find" id="nq" type="text" autocomplete="off" placeholder="이름이나 초성을 적어 주세요" aria-label="이름 적기"><p class="hint">그날 출석한 친구가 먼저 나와요.</p><div class="chips" id="nl">${nameList(p,'',w||'')}</div>`;
+const kidPar=w=>`<div class="pick"><label><input type="radio" id="f-w-kid" name="w" value="kid" ${w!=='par'&&w!=='tch'?'checked':''}>아이</label><label><input type="radio" id="f-w-par" name="w" value="par" ${w==='par'?'checked':''}>부모</label><label><input type="radio" id="f-w-tch" name="w" value="tch" ${w==='tch'?'checked':''}>선생님</label></div>`;
+$('form').addEventListener('input',e=>{if($('nq')&&(e.target.id==='nq'||e.target.name==='w'))$('nl').innerHTML=nameList(doc('photos',ctx.p),$('nq').value)});
 $('form').addEventListener('keydown',e=>{if(e.target.id==='nq'&&e.key==='Enter')e.preventDefault()});
 
 /* 얼굴 퀴즈 */
@@ -854,14 +857,14 @@ const PV={
     <dl>${row('부모',esc(m.parent))}${row('전화번호',m.phone?`<a style="color:inherit" href="tel:${esc(m.phone.replace(/[^\d+]/g,''))}">${esc(m.phone)}</a>`:'')}${row('부모 셀',esc(m.cell))}${row('주소',esc(m.addr))}${row('생일',esc((m.birth||'').replaceAll('-','.')))}${row('형제자매',sib.map(x=>nf(x.name)).join(', '))}${row('특이사항',esc(m.memo))}</dl>${kidStat(id)}<button type="button" class="btn wide" data-msg="${esc(id)}" style="margin-top:14px">${cellOf(m)?'셀리더에게 연락':'부모님께 연락'}</button>
     <div class="act"><button type="button" class="btn" data-ed="${esc(id)}">정보 고치기</button><button type="button" class="btn" data-al="${esc(id)}">사진첩 보기</button></div><div class="act">${n?`<button type="button" class="btn" data-forget="${esc(id)}">얼굴 기억 지우기</button>`:''}<button type="button" class="btn go" id="close">닫기</button></div></div>`},
   photo(id){const p=doc('photos',id);if(!p.asset||p.gone)return'';const kids=[...inPhoto(p)].filter(k=>mem(k).name);
-    return`<h2>${md(p.date)} 사진</h2><div class="pv"><img src="${esc(src(p.asset))}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+(w.w==='par'?' 부모':'')+(seen(x,w.m).length>=NEED?' ✓':''):w?.no?x.nm||'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div>
-    <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${nf(mem(k).name)} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div>
+    return`<h2>${md(p.date)} 사진</h2><div class="pv"><img src="${esc(src(p.asset))}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+whose(mem(w.m),w.w)+(seen(x,w.m).length>=NEED?' ✓':''):w?.no?x.nm||'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div>
+    <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${nm(mem(k))} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div>
     <div class="act"><button type="button" class="btn" id="bad">사진 삭제</button><button type="button" class="btn go" id="close">닫기</button></div>`},
   pick(){const p=doc('photos',ctx.p),f=ctx.f&&p.faces[ctx.f];
-    return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p)}<div class="act">${f?'<button type="button" class="btn" data-pm="-">명단에 없는 사람</button>':''}<button type="button" class="btn" data-back="1">뒤로</button></div>`},
+    return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p,f&&(ctx.w||'kid'))}<div class="act">${f?'<button type="button" class="btn" data-pm="-">명단에 없는 사람</button>':''}<button type="button" class="btn" data-back="1">뒤로</button></div>`},
   ask(){const p=doc('photos',ctx.p),x=p.faces[ctx.f],m=ctx.m&&mem(ctx.m),n=near(x.v).filter(c=>c.d<NEAR&&c.m!==ctx.not).slice(0,3),k=esc(ctx.p)+'|'+ctx.f;
-    return`<h2>${m?`${nf(m.name)}${ctx.w==='par'?' 부모님이':''} 맞나요?`:'이 사람은 누구인가요?'}</h2><p class="hint">${flow.i+1} / ${flow.L.length}${m&&x.m?' · 다른 분이 적은 이름이에요':m?' · 앱이 얼굴을 보고 찾은 이름이에요':''}</p><div class="crop bigc" style="${crop(p,x,160)}"></div><details><summary>사진 전체 보기</summary><div class="pv">${pic(p.asset)}</div></details>
-    ${m?`<div class="act"><button type="button" class="btn" data-no="1">아니에요</button><button type="button" class="btn go" data-yes="1">맞아요</button></div>`:`${n.length?`<p class="jua">혹시 이 친구인가요?</p><div class="chips">${n.map(c=>`<button type="button" class="${clsOf(mem(c.m))}" data-gu="${esc(c.m)}|${c.w}">${nf(mem(c.m).name)}${c.w==='par'?' 부모':''}</button>`).join('')}</div>`:''}${kidPar(ctx.w)}${nameBox(p)}<button type="button" class="btn wide" data-pm="-" style="margin-top:12px">명단에 없는 사람</button>`}
+    return`<h2>${m?`${nm(m)}${m.st?' 선생님':ctx.w==='par'?' 부모님이':''} 맞나요?`:'이 사람은 누구인가요?'}</h2><p class="hint">${flow.i+1} / ${flow.L.length}${m&&x.m?' · 다른 분이 적은 이름이에요':m?' · 앱이 얼굴을 보고 찾은 이름이에요':''}</p><div class="crop bigc" style="${crop(p,x,160)}"></div><details><summary>사진 전체 보기</summary><div class="pv">${pic(p.asset)}</div></details>
+    ${m?`<div class="act"><button type="button" class="btn" data-no="1">아니에요</button><button type="button" class="btn go" data-yes="1">맞아요</button></div>`:`${n.length?`<p class="jua">혹시 이 친구인가요?</p><div class="chips">${n.map(c=>`<button type="button" class="${clsOf(mem(c.m))}" data-gu="${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}</div>`:''}${kidPar(ctx.w)}${nameBox(p,ctx.w||'kid')}<button type="button" class="btn wide" data-pm="-" style="margin-top:12px">명단에 없는 사람</button>`}
     <div class="act low"><button type="button" class="btn" id="close">그만하기</button><button type="button" class="btn new" data-later="1">다음에 하기</button></div>`},
   quiz(){
     if(!qz){const K=faceBook('kid').length,P=faceBook('par').length,N={kid:K,par:P,all:K+P};return`<h2>얼굴 퀴즈</h2><p class="hint">얼굴 사진이 있는 친구로 문제를 내요. 아이 ${K}명, 부모 ${P}명의 얼굴이 모였어요. 자주 틀린 친구가 더 자주 나와요.${K+P<MINQ?` ${MINQ}명이 모이면 시작할 수 있어요.`:''}</p>${Object.entries(QT).map(([t,l])=>`<button type="button" class="btn wide" data-qt="${t}" ${N[t]<MINQ?'disabled':''} style="margin-top:8px">${l}</button>`).join('')}<div class="act"><button type="button" class="btn" id="close">닫기</button></div>`}
@@ -932,15 +935,15 @@ function album(s){
   const months=l=>{const g={};for(const p of l)(g[p.date.slice(0,7)]??=[]).push(p);return Object.entries(g).map(([k,v])=>`<div class="sec none"><h2>${+k.slice(0,4)}년 ${+k.slice(5)}월</h2><span>${v.length}장</span></div>${shots(v)}`).join('')};
   if(alb){
     const day=alb.startsWith('d:')?alb.slice(2):'',all=alb==='*'||!!day,m=day?{name:kd(day)}:all?{name:'모든 사진'}:mem(alb),l=day?P.filter(p=>p.date===day):all?L:by[alb]||[];
-    put($('albhead'),`<div class="sec ${all?'none':clsOf(m)}"><h2>${nf(m.name)}</h2><span>${l.length}장</span><button class="btn" data-home="1" style="margin-left:auto">뒤로</button></div>${!all&&l.length?'<button class="btn go wide" id="mkpdf">추억 사진첩 만들기 (PDF)</button><p class="hint" id="pdfmsg" role="status">아래 기간의 사진을 달마다 묶어 한 권으로 만들어요.</p>':''}`);
+    put($('albhead'),`<div class="sec ${all?'none':clsOf(m)}"><h2>${nm(m)}${whose(m)}</h2><span>${l.length}장</span><button class="btn" data-home="1" style="margin-left:auto">뒤로</button></div>${!all&&l.length?'<button class="btn go wide" id="mkpdf">추억 사진첩 만들기 (PDF)</button><p class="hint" id="pdfmsg" role="status">아래 기간의 사진을 달마다 묶어 한 권으로 만들어요.</p>':''}`);
     if($('mkpdf'))$('mkpdf').onclick=()=>give($('mkpdf'),$('pdfmsg'),`${m.name} 추억 사진첩.pdf`,()=>book(m,(by[alb]||[]).slice().reverse()));
     put($('albs'),day&&l.length?`<p class="hint">나온 친구: ${esc([...new Set(l.flatMap(p=>[...inPhoto(p)]))].map(k=>mem(k)?.name).filter(Boolean).join(', ')||'아직 없어요')}</p>${shots(l)}`:l.length?months(l):'<p class="hint">이 기간에는 사진이 없어요.</p>');return}
-  const wk={};for(const p of L)(wk[p.date]??=[]).push(p);const ds=Object.keys(wk);
+  const ts=staff(date),wk={};for(const p of L)(wk[p.date]??=[]).push(p);const ds=Object.keys(wk);
   put($('albhead'),`${ds.length?`<div class="sec love"><h2>주별 사진첩</h2><span>${ds.length}번</span></div><div class="grid">${ds.slice(0,weeks).map(d=>`<button class="pc none" data-al="d:${d}"><span class="ph">${pic(wk[d][0].asset)}</span><b>${kd(d)}</b><small>${wk[d].length}장</small></button>`).join('')}</div>${ds.length>weeks?'<button class="btn wide" data-wk="1" style="margin-top:12px">지난 사진 더 보기</button>':''}`:''}<div class="sec faith"><h2>아이별 사진첩</h2></div>`);
   const wait=[];for(const p of P)for(const[f,x]of facesOf(p))if(!who(x)&&!later.has(p.id+'|'+f))wait.push([p,f,x]);
   const qn=queue(),left=qn.a.length+qn.b.length,ask1=left?`<button class="btn new wide" id="askgo">${qn.a.length?`이름 알려 주기 ${qn.a.length}명`:''}${qn.a.length&&qn.b.length?' · ':''}${qn.b.length?`이름 확인하기 ${qn.b.length}명`:''}</button>`:'';
-  put($('asks'),ask1+(wait.length?`<div class="sec visit"><h2>누구인지 알려 주세요</h2><span>${wait.length}명</span></div><p class="hint">알려 줄수록 다음부터 더 잘 찾아요.</p><div class="asks">${wait.slice(0,shown).map(([p,f,x])=>{const n=near(x.v).filter(c=>c.d<NEAR).slice(0,3),k=esc(p.id)+'|'+f;return`<div class="ask"><button class="crop" data-ph="${esc(p.id)}" aria-label="사진 크게 보기" style="${crop(p,x)}"></button><div class="chips">${n.map(c=>`<button class="${clsOf(mem(c.m))}" data-ok="${k}|${esc(c.m)}|${c.w}">${nf(mem(c.m).name)}${c.w==='par'?' 부모':''}</button>`).join('')}<button class="o" data-pf="${k}">${n.length?'다른 친구':'이름 고르기'}</button><button class="o" data-lt="${k}">다음에 하기</button></div></div>`}).join('')}</div>${wait.length>shown?'<button class="btn wide" data-more="1" style="margin-top:12px">더 보기</button>':''}`:''));
-  put($('albs'),`<div class="grid"><button class="pc none" data-al="*"><span class="ph">${pic(L[0]?.asset)||face}</span><b>모든 사진</b><small>${L.length}장</small></button>${s.all.slice().sort((a,b)=>(by[b.id]?.length||0)-(by[a.id]?.length||0)).map(m=>`<button class="pc ${m.cls}" data-al="${esc(m.id)}"><span class="ph">${shot(m)||pic(by[m.id]?.[0]?.asset)||lamb(m)}</span><b>${nf(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>`);
+  put($('asks'),ask1+(wait.length?`<div class="sec visit"><h2>누구인지 알려 주세요</h2><span>${wait.length}명</span></div><p class="hint">알려 줄수록 다음부터 더 잘 찾아요.</p><div class="asks">${wait.slice(0,shown).map(([p,f,x])=>{const n=near(x.v).filter(c=>c.d<NEAR).slice(0,3),k=esc(p.id)+'|'+f;return`<div class="ask"><button class="crop" data-ph="${esc(p.id)}" aria-label="사진 크게 보기" style="${crop(p,x)}"></button><div class="chips">${n.map(c=>`<button class="${clsOf(mem(c.m))}" data-ok="${k}|${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}<button class="o" data-pf="${k}">${n.length?'다른 친구':'이름 고르기'}</button><button class="o" data-lt="${k}">다음에 하기</button></div></div>`}).join('')}</div>${wait.length>shown?'<button class="btn wide" data-more="1" style="margin-top:12px">더 보기</button>':''}`:''));
+  put($('albs'),`<div class="grid"><button class="pc none" data-al="*"><span class="ph">${pic(L[0]?.asset)||face}</span><b>모든 사진</b><small>${L.length}장</small></button>${s.all.slice().sort((a,b)=>(by[b.id]?.length||0)-(by[a.id]?.length||0)).map(m=>`<button class="pc ${m.cls}" data-al="${esc(m.id)}"><span class="ph">${shot(m)||pic(by[m.id]?.[0]?.asset)||lamb(m)}</span><b>${nf(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>${ts.length?`<div class="sec staff"><h2>선생님 사진첩</h2></div><div class="grid">${ts.map(m=>`<button class="pc staff" data-al="${esc(m.id)}"><span class="ph">${pic(by[m.id]?.[0]?.asset)||face}</span><b>${esc(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>`:''}`);
 }
 /* 추억 사진첩 PDF */
 const pull=id=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;window.Blobs?Blobs.load(id).then(u=>i.src=u,no):i.src='/_blob/'+id});
