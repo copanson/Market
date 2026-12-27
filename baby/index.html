@@ -221,8 +221,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <div id="net" role="status" hidden></div>
 
 <main id="check">
- <div class="bar"><div class="w row"><div class="seg" id="mode" role="group" aria-label="출석 시간 구분"><button data-m="auto">자동</button><button data-m="pre">예배 전</button><button data-m="post">예배 후</button></div>
- <div class="add"><button class="btn new" id="addnew" aria-label="새가족 추가"><i class="plus" aria-hidden="true"></i>새가족</button><button class="btn visit" id="addvisit" aria-label="방문자 추가"><i class="plus" aria-hidden="true"></i>방문자</button><button class="btn rep" data-v="sum">보고</button></div></div></div>
+ <div class="bar"><div class="w row"><div class="add"><button class="btn new" id="addnew" aria-label="새가족 추가"><i class="plus" aria-hidden="true"></i>새가족</button><button class="btn visit" id="addvisit" aria-label="방문자 추가"><i class="plus" aria-hidden="true"></i>방문자</button><button class="btn rep" data-v="sum">보고</button></div></div></div>
  <div class="jump" id="jump" role="group" aria-label="반 바로가기"></div>
  <div class="w" id="kids"><p class="hint">명단을 불러오고 있어요.</p></div>
 </main>
@@ -296,7 +295,7 @@ const lastSun=()=>{const t=iso(new Date());return plus(t,-D(t).getDay())};
 const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=isObj(b[k])?merge(isObj(o[k])?o[k]:{},b[k]):b[k];return o};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let db=null,date=lastSun(),autoDate=true,mode='auto',view='check',ready=false;
+let db=null,date=lastSun(),autoDate=true,view='check',ready=false;
 
 /* ---------- 저장: 누르는 즉시 화면에 반영하고, 인터넷이 끊기면 모아 뒀다가 다시 보냄 ---------- */
 let pver=0; // 사진이나 얼굴 기억이 바뀔 때마다 오른다
@@ -348,7 +347,8 @@ function stats(d){
 const svc=d=>doc('days',d).svc||'',svcs=()=>ids('days').filter(svc).sort(),cutOf=d=>{const t=svc(d)&&doc('days',d).start;return t?+t.slice(0,2)*60+ +t.slice(3):CUT[0]*60+CUT[1]};
 const step=n=>{const w=D(date).getDay(),sun=plus(date,n>0?7-w:-(w||7)),L=svcs().filter(d=>n>0?d>date&&d<sun:d<date&&d>sun);return(n>0?L[0]:L.at(-1))||sun};
 const home=()=>{const t=iso(new Date());return svc(t)?t:lastSun()};
-const nowMode=()=>{if(mode!=='auto')return mode;const n=new Date();return n.getHours()*60+n.getMinutes()<cutOf(date)?'pre':'post'};
+// 오늘은 지금 시각으로 예배 전·후를 정하고, 다른 날은 예배 전으로 적는다. 고치기는 꾹 누르기
+const nowMode=()=>{const n=new Date();if(date!==iso(n))return'pre';return n.getHours()*60+n.getMinutes()<cutOf(date)?'pre':'post'};
 const stamp=()=>{const n=new Date();return{s:nowMode(),t:date===iso(n)?p2(n.getHours())+':'+p2(n.getMinutes()):''}};
 const bare=x=>x.replace(/\((모|부)\)/g,'');
 const sname=s=>s==='pre'?'예배 전':'예배 후';
@@ -396,21 +396,19 @@ async function awake(){
   wlAsk=false;if(!awakeTime())return awake();clock()}
 function clock(){
   const today=date===iso(new Date()),n=new Date(),m=cutOf(date)-n.getHours()*60-n.getMinutes();
-  $('clock').textContent=(svc(date)?svc(date)+' · ':'')+(!today?'예배 전·후를 골라 주세요':m>0?(m<=60?`예배 시작까지 ${m}분`:'지금 누르면 예배 전 출석'):'지금 누르면 예배 후 출석');
+  $('clock').textContent=(svc(date)?svc(date)+' · ':'')+(!today?'누르면 예배 전으로 기록돼요':m>0?(m<=60?`예배 시작까지 ${m}분`:'지금 누르면 예배 전 출석'):'지금 누르면 예배 후 출석');
   if(awakeOn())$('clock').textContent+=' · 화면 켜 두는 중';
-  for(const b of $('mode').children){b.disabled=b.dataset.m==='auto'&&!today;b.setAttribute('aria-pressed',b.dataset.m===mode);if(b.dataset.m==='auto')b.textContent=today&&mode==='auto'?`자동 (${sname(nowMode())})`:'자동'}
 }
 function put(el,h){if(el._h===h)return;const f=document.activeElement?.id;el._h=h;el.innerHTML=h;if(f&&el.contains($(f)))$(f).focus({preventScroll:true})}
 // 날짜 줄은 출석(보고)과 통계에만 있다. 교적·생일·물건은 날짜가 안 보이므로 늘 이번 예배 기준으로 보여 주고, 돌아오면 보던 날짜를 되살린다
 let kept=null;
 function dateBar(){
   const flat=['list','birth','item'].includes(view);$('dbar').hidden=flat||view==='photo';
-  if(flat&&!kept){kept={date,autoDate,mode};if(!autoDate){date=home();mode='auto'}autoDate=true}
-  else if(!flat&&kept){const k=kept;kept=null;if(!k.autoDate)({date,autoDate,mode}=k)}
+  if(flat&&!kept){kept={date,autoDate};if(!autoDate)date=home();autoDate=true}
+  else if(!flat&&kept){const k=kept;kept=null;if(!k.autoDate)({date,autoDate}=k)}
 }
 function render(){
   dateBar();
-  if(date!==iso(new Date())&&mode==='auto')mode='pre';
   const s=stats(date),wd=['주일',...'월화수목금토'][D(date).getDay()];
   $('dlabel').textContent=`${md(date)}(${wd})`;if(document.activeElement!==$('dpick'))$('dpick').value=date;
   $('cnt').innerHTML=`${s.on.length}<small> / ${s.all.length}명${s.news.length?` · 새가족 ${s.news.length}`:''}${s.visits.length?` · 방문 ${s.visits.length}`:''}</small>`;
@@ -538,7 +536,6 @@ $('form').addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.v){if(view!==d.v){stv='tab';bby='cls'}view=d.v;only='';bm=0;render();scrollTo(0,0)}
-  if(d.m){mode=d.m;clock()}
   if((d.k||d.g)&&b.closest('#found')){$('nfind').value='';$('nfind').blur();render()} // 찾아서 누르면 다음 친구를 바로 찾게 비움
   if(d.k){const m=stats(date).all.find(x=>x.id===d.k);const on=date;if(m.k){const was={...m.k};save('days/'+on,{marks:{[d.k]:null}});return toast(`${m.name} 출석을 취소했어요`,'되돌리기',()=>save('days/'+on,{marks:{[d.k]:was}}))}const st=stamp();save('days/'+on,{date:on,marks:{[d.k]:{...st,p:1}}});toast(`${m.name} 출석! ${sname(st.s)}${st.t?' '+st.t:''}`,'취소',()=>save('days/'+on,{marks:{[d.k]:null}}))}
   if(d.g)open('guest',d.g);
@@ -569,7 +566,7 @@ let noteT,noteD;const saveNote=()=>{if(!noteD)return;clearTimeout(noteT);const d
 $('note').addEventListener('input',()=>{noteD=date;clearTimeout(noteT);noteT=setTimeout(saveNote,600)});$('note').addEventListener('blur',saveNote);addEventListener('pagehide',saveNote);
 // 물음표를 누르면 전화 그림이 나오고, 다른 곳을 누르면 다시 숨는다
 document.addEventListener('click',e=>$('imom').classList.toggle('open',!!e.target.closest?.('#imq')&&!$('imom').classList.contains('open')));
-function go(d){if(!d)return;saveNote();$('note').blur();date=d;autoDate=false;mode=d===iso(new Date())?'auto':'pre';render()}
+function go(d){if(!d)return;saveNote();$('note').blur();date=d;autoDate=false;render()}
 $('prev').onclick=()=>go(step(-1));$('next').onclick=()=>go(step(1));$('dpick').onchange=e=>go(e.target.value);
 $('dpick').onclick=e=>{try{e.target.showPicker()}catch{}};
 $('cform').onsubmit=e=>{e.preventDefault();const t=$('ctext').value.trim();if(!t)return;$('ctext').value='';save('cells/'+uid(),{text:t,from:date,ord:Date.now()})};
@@ -1165,7 +1162,7 @@ $('bak').onclick=()=>give($('bak'),$('mmsg'),`베이비워십 백업 ${iso(new D
 /* ---------- 시작 ---------- */
 setInterval(()=>{clock();awake();if(ready)tell()},10000);awake();
 document.addEventListener('visibilitychange',awake);document.addEventListener('click',awake);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&&date!==home()&&!cur){saveNote();date=home();mode='auto'}if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&&date!==home()&&!cur){saveNote();date=home()}if(!document.hidden)render()});
 
 // 제목 그림이 없는 곳(선생님용 링크)에서는 글자로 보여 준다
 for(const g of document.querySelectorAll('.pt img')){const f=()=>{const h=g.parentNode;if(h){h.classList.remove('pt');h.textContent=g.alt}};g.complete&&!g.naturalWidth?f():g.onerror=f}
@@ -1179,7 +1176,7 @@ async function start(){
     server[c]=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));loaded[c]=1;if(c==='faces')ver++;
     if(!q.metadata.fromCache){fresh.add(c);if(fresh.size===names.length){clearTimeout(timer);late='';net()}}
     if(loaded.members&&loaded.days&&(fresh.has('members')||q.docs.length||ready))ready=true;
-    if(ready&&autoDate&&!cur&&date!==home()){date=home();mode='auto'}
+    if(ready&&autoDate&&!cur&&date!==home())date=home();
     render();
     if(ready)for(const y of new Set([iso(new Date()),plus(iso(new Date()),-60)].map(d=>+d.slice(0,4))))watch(y); // 연말연시에는 지난해 사진도 묻는다
     if(ready&&!reopened){reopened=true;$('pfrom').value=date.slice(0,4)+'-01-01';$('pto').value=iso(new Date());const h=window.claude?.hot?.data;if(h?.kind&&!PV[h.kind]){date=h.date;view=h.view;render();open(h.kind,h.id,h.v)}Object.keys(pend).forEach(flush)}
