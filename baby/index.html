@@ -191,7 +191,7 @@ dl{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;margin:0;font-size:1
 .chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{border-radius:99px;padding:4px 15px;font-size:17px;background:var(--c,var(--line));color:var(--dark)}.chips .o{background:none;border:2px solid var(--line);color:inherit}
 .bigc{width:160px;height:160px;margin:0 auto 4px}details summary{cursor:pointer;padding:8px 0;text-align:center;color:var(--soft)}.act .btn:disabled,[data-qt]:disabled{opacity:.4}.act.low{position:sticky;bottom:-22px;margin:12px -22px -22px;padding:12px 22px 18px;background:var(--card);border-top:2px solid var(--line)}#askgo,#quiz{margin-top:10px}#asks .new{background:var(--sun);color:var(--dark);border-color:transparent}.act .new{background:var(--sun);color:var(--dark);border-color:transparent}
 .qface{width:200px;height:200px;margin:0 auto 14px;border-radius:26px;overflow:hidden;background:var(--line)}.qface .crop{width:200px;height:200px;border-radius:0}.qface img,.qbad img{display:block;width:100%;height:100%;object-fit:cover}.qface img.cut,.qbad img.cut{object-fit:contain}
-.qo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qo .btn{font-size:22px;min-height:60px;opacity:1}.qo .yes{background:#a9d86e;color:var(--dark);border-color:transparent}.qo .nope{background:#ffb3b3;color:var(--dark);border-color:transparent}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qo .btn{font-size:22px;min-height:54px;padding-block:6px;opacity:1}.qo .btn:last-child:nth-child(odd){grid-column:1/-1}.qo .yes{background:#a9d86e;color:var(--dark);border-color:transparent}.qo .nope{background:#ffb3b3;color:var(--dark);border-color:transparent}
 .qbad{display:flex;flex-wrap:wrap;gap:12px}.qbad>div{width:96px;text-align:center}.qbad>div>:first-child{width:96px;height:96px;border-radius:22px;overflow:hidden}.qbad .crop{zoom:.48;width:200px!important;height:200px!important;border-radius:40px!important}
 .asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px}
 .per{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.per input{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 10px;min-height:46px;flex:1 1 130px;max-width:180px}
@@ -661,12 +661,37 @@ function faceBook(w){ // 얼굴 사진이 있는 친구: [{m,h:[얼굴 그림들
   return members(date).map(m=>({m,h:[...((w==='kid'?shot(m):pic(m.pimg))?[w==='kid'?shot(m):pic(m.pimg)]:[]),...(by[m.id]||[])]})).filter(x=>x.h.length)}
 const MINQ=4,QT={kid:'아이 이름 맞히기',par:'엄마 아빠 맞히기',all:'섞어서 풀기'};
 const parWord=t=>/\(모\)/.test(t||'')&&!/\(부\)/.test(t)?'엄마':/\(부\)/.test(t||'')&&!/\(모\)/.test(t)?'아빠':'엄마 아빠';
-function startQuiz(t){
+// 푸는 사람(이 기기)마다 기억한다: s가 클수록 자주 틀린 친구, c는 누구와 헷갈렸는지
+let qm={};try{qm=JSON.parse(localStorage.getItem('baby-quiz'))||{}}catch{}
+function qLearn(q){const k=q.w+q.m,x=qm[k]??={s:0,c:{}};if(q.a===q.m)x.s=Math.max(-2,x.s-1);else{x.s=Math.min(5,Math.max(0,x.s)+3);x.c[q.a]=(x.c[q.a]||0)+1}try{localStorage.setItem('baby-quiz',JSON.stringify(qm))}catch{}}
+// 이름이 얼마나 비슷한지(0~1): 같은 자리 글자의 첫소리·가운뎃소리·끝소리를 견준다
+const parts=c=>{const n=han(c);return n<0?[c,c,c]:[n/588|0,(n%588/28|0)+100,n%28+200]};
+const nameLike=(a,b)=>{const A=plain(a),B=plain(b),n=Math.max(A.length,B.length)||1;let t=0;for(let i=0;i<Math.min(A.length,B.length);i++){const p=parts(A[i]),q=parts(B[i]);t+=A[i]===B[i]?1:p.filter((v,j)=>v===q[j]).length/5}return t/n};
+function faceLike(id,w){ // 사진으로 본 얼굴이 가까운 친구 {아이:0~1}
+  const S=samples().filter(x=>x.w===w),mine=S.filter(x=>x.m===id),o={};
+  for(const x of S)if(x.m!==id)for(const y of mine){let t=0;for(let i=0;i<128;i++){const d=x.v[i]-y.v[i];t+=d*d}o[x.m]=Math.max(o[x.m]||0,Math.min(1,Math.max(0,(.8-Math.sqrt(t))/.4)))}
+  return o}
+// 새로 온 친구(8주 안)와 요즘 가끔 나오는 친구(최근 8번 가운데 40% 이하)
+function rarely(){const P=past(),all=members(date),cut=plus(date,-56),N=new Set,R=new Set;
+  for(const m of all){const l=P.filter(x=>!m.from||x.d>=m.from),i=l.findIndex(x=>x.marks[m.id]),e=l.slice(-8);
+    if(m.from>cut||i>3&&l[i].d>cut)N.add(m.id);else if(e.length>3&&e.filter(x=>x.marks[m.id]).length<=e.length*.4)R.add(m.id)}
+  if(N.size>all.length/3)N.clear(); // 명단을 한꺼번에 넣은 때
+  return{N,R}}
+function hard(m,w,L,{N,R:R2}){ // 헷갈릴 보기 4개. 넷째 자리에는 이따금 새 친구나 가끔 나오는 친구를 넣는다. 늘 똑같지 않게 위에서 다섯 명 가운데 고르고, 전에 헷갈린 친구는 꼭 넣는다
+  const f=faceLike(m.id,w),c=qm[w+m.id]?.c||{},R=L.map(x=>({x,mixed:c[x.id]||0,v:nameLike(m.name,x.name)+(f[x.id]||0)*.5+(x.sex&&x.sex===m.sex?.2:0)+(x.cls===m.cls?.1:0)})).sort((a,b)=>b.v-a.v);
+  const was=R.filter(r=>r.mixed).sort((a,b)=>b.mixed-a.mixed).slice(0,2),rest=R.filter(r=>!was.includes(r)),top=rest.slice(0,1);
+  const pick=[...was,...top,...mix(rest.slice(1,6))].slice(0,4),odd=l=>mix(rest.filter(r=>l.has(r.x.id)&&!pick.slice(0,3).includes(r))).slice(0,3).sort((a,b)=>b.v-a.v)[0];
+  const g=Math.random()<.65&&(Math.random()<.65?odd(N)||odd(R2):odd(R2)||odd(N));if(g)pick[3]=g;return pick.map(r=>r.x)}
+// 자주 틀린 친구일수록 뽑힐 확률이 높다
+const often=B=>B.map(b=>({b,k:Math.random()**(1/2**(qm[b.w+b.m.id]?.s||0))})).sort((x,y)=>y.k-x.k).map(x=>x.b);
+// 열 문제 가운데 두 문제쯤은 새 친구, 한 문제쯤은 가끔 나오는 친구
+function choose(B,{N,R}){const O=often(B),z=[...O.filter(b=>N.has(b.m.id)).slice(0,2),...O.filter(b=>R.has(b.m.id)).slice(0,1)];return[...z,...O.filter(b=>!z.includes(b))].slice(0,10)}
+function startQuiz(t){const rare=rarely();
   const B=[...(t!=='par'?faceBook('kid').map(x=>({...x,w:'kid'})):[]),...(t!=='kid'?faceBook('par').map(x=>({...x,w:'par'})):[])],all=members(date);if(B.length<MINQ)return;
-  qz={t,i:0,ok:0,bad:[],L:mix(B).slice(0,10).map(({m,w,h})=>{
-    // 보기는 같은 반, 같은 성별에서 먼저 고른다. 부모 문제에는 형제자매를 같이 넣지 않는다
-    const sib=x=>w==='par'&&(m.phone&&x.phone===m.phone||m.parent&&x.parent===m.parent),rank=x=>(x.cls===m.cls?0:2)+(w==='kid'&&x.sex!==m.sex?1:0);
-    const o=mix(all.filter(x=>x.id!==m.id&&x.name!==m.name&&!sib(x))).sort((a,b)=>rank(a)-rank(b)).slice(0,3);
+  qz={t,i:0,ok:0,bad:[],L:mix(choose(B,rare)).map(({m,w,h})=>{
+    // 부모 문제에는 형제자매를 같이 넣지 않는다
+    const sib=x=>w==='par'&&(m.phone&&x.phone===m.phone||m.parent&&x.parent===m.parent);
+    const o=hard(m,w,all.filter(x=>x.id!==m.id&&x.name!==m.name&&!sib(x)),rare);
     return{m:m.id,w,h:mix(h)[0],o:mix([m,...o]).map(x=>x.id),q:w==='kid'?'이 아이는 누구인가요?':`이 분은 누구의 ${parWord(m.parent)}인가요?`}})};open('quiz')}
 
 /* 매주 사진 올리기 */
@@ -825,7 +850,7 @@ const PV={
     ${m?`<div class="act"><button type="button" class="btn" data-no="1">아니에요</button><button type="button" class="btn go" data-yes="1">맞아요</button></div>`:`${n.length?`<p class="jua">혹시 이 친구인가요?</p><div class="chips">${n.map(c=>`<button type="button" class="${clsOf(mem(c.m))}" data-gu="${esc(c.m)}|${c.w}">${nf(mem(c.m).name)}${c.w==='par'?' 부모':''}</button>`).join('')}</div>`:''}${kidPar(ctx.w)}${nameBox(p)}<button type="button" class="btn wide" data-pm="-" style="margin-top:12px">명단에 없는 사람</button>`}
     <div class="act low"><button type="button" class="btn" id="close">그만하기</button><button type="button" class="btn new" data-later="1">다음에 하기</button></div>`},
   quiz(){
-    if(!qz){const K=faceBook('kid').length,P=faceBook('par').length,N={kid:K,par:P,all:K+P};return`<h2>얼굴 퀴즈</h2><p class="hint">얼굴 사진이 있는 친구로 문제를 내요. 아이 ${K}명, 부모 ${P}명의 얼굴이 모였어요.${K+P<MINQ?` ${MINQ}명이 모이면 시작할 수 있어요.`:''}</p>${Object.entries(QT).map(([t,l])=>`<button type="button" class="btn wide" data-qt="${t}" ${N[t]<MINQ?'disabled':''} style="margin-top:8px">${l}</button>`).join('')}<div class="act"><button type="button" class="btn" id="close">닫기</button></div>`}
+    if(!qz){const K=faceBook('kid').length,P=faceBook('par').length,N={kid:K,par:P,all:K+P};return`<h2>얼굴 퀴즈</h2><p class="hint">얼굴 사진이 있는 친구로 문제를 내요. 아이 ${K}명, 부모 ${P}명의 얼굴이 모였어요. 자주 틀린 친구가 더 자주 나와요.${K+P<MINQ?` ${MINQ}명이 모이면 시작할 수 있어요.`:''}</p>${Object.entries(QT).map(([t,l])=>`<button type="button" class="btn wide" data-qt="${t}" ${N[t]<MINQ?'disabled':''} style="margin-top:8px">${l}</button>`).join('')}<div class="act"><button type="button" class="btn" id="close">닫기</button></div>`}
     const q=qz.L[qz.i],nm=x=>nf(mem(x).name);
     if(!q)return`<h2>${qz.L.length}문제 중 ${qz.ok}개 맞혔어요!</h2>${qz.bad.length?`<p class="jua">다시 볼 친구</p><div class="qbad">${qz.bad.map(b=>`<div>${b.h}<b>${nm(b.m)}${b.w==='par'?' 부모':''}</b></div>`).join('')}</div>`:'<p>모두 맞혔어요. 정말 잘 아시네요!</p>'}<div class="act"><button type="button" class="btn" id="close">닫기</button><button type="button" class="btn go" data-qt="${qz.t}">다시 하기</button></div>`;
     return`<p class="hint">${qz.i+1} / ${qz.L.length}</p><h2>${q.q}</h2><div class="qface">${q.h}</div><div class="qo">${q.o.map(x=>`<button type="button" class="btn ${q.a?x===q.m?'yes':x===q.a?'nope':'':''}" data-qa="${esc(x)}" ${q.a?'disabled':''}>${nm(x)}</button>`).join('')}</div><p class="jua" role="status">${q.a?q.a===q.m?'정답이에요!':`아쉬워요. 정답은 ${nm(q.m)}예요.`:''}</p><div class="act"><button type="button" class="btn" id="close">그만하기</button><button type="button" class="btn go" data-qn="1" ${q.a?'':'disabled'}>${qz.i+1<qz.L.length?'다음':'결과 보기'}</button></div>`},
@@ -861,7 +886,7 @@ document.addEventListener('click',e=>{
   if(b.id==='askgo')return startAsk();
   if(b.id==='quiz'){qz=null;return open('quiz')}
   if(d.qt)return startQuiz(d.qt);
-  if(d.qa){const q=qz.L[qz.i];if(q.a)return;q.a=d.qa;q.a===q.m?qz.ok++:qz.bad.push(q);return open('quiz')}
+  if(d.qa){const q=qz.L[qz.i];if(q.a)return;q.a=d.qa;qLearn(q);q.a===q.m?qz.ok++:qz.bad.push(q);return open('quiz')}
   if(d.qn){qz.i++;return open('quiz')}
   if(d.back)ctx.from?open('photo',ctx.p):$('dlg').close();
   if(d.untag){const[p,m]=d.untag.split('|');save('photos/'+p,{tags:{[m]:false}});open('photo',p)}
