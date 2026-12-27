@@ -4,7 +4,7 @@
    비밀번호를 바꾸면 모든 기기가 다시 로그인해야 합니다. 바꾼 뒤에는 배포 관리에서 새 버전으로 배포하세요. */
 const PASSWORD = '여기에비밀번호';
 
-const COLS = ['members', 'days', 'cells', 'config', 'faces', 'photos', 'leaders'];
+const COLS = ['members', 'days', 'cells', 'config', 'faces', 'photos', 'leaders', 'items'];
 const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 function setup() {

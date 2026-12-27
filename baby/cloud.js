@@ -59,7 +59,7 @@
     d.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;d.querySelector('button').disabled=true;
       try{let t=await f.text();const j=JSON.parse(t);if(j.kind!=='baby-backup')throw 0;const B=Object.entries(j.blobs),map={};let n=0;
         for(const[id,u]of B){msg.textContent=`사진 ${B.length}장 중 ${++n}번째를 옮기고 있어요. 화면을 끄지 마세요.`;const b=await(await fetch(u)).blob();for(let i=0;;i++)try{map[id]=(await assets.upload(b)).id;break}catch(x){if(i>2)throw x;await wait(3000)}}
-        msg.textContent='교적과 출석 기록을 옮기고 있어요.';const P=Object.entries(j.docs);for(const[,o]of P)for(const k of['img','pimg','cut','asset'])if(o[k])o[k]=map[o[k]]||null;
+        msg.textContent='교적과 출석 기록을 옮기고 있어요.';const P=Object.entries(j.docs);for(const[,o]of P){for(const k of['img','pimg','cut','asset'])if(o[k])o[k]=map[o[k]]||null;if(o.imgs)o.imgs=o.imgs.map(x=>map[x]).filter(Boolean)}
         // 명단은 맨 마지막에: 중간에 끊기면 다음에 이 화면이 다시 나옴
         P.sort((a,b)=>a[0].startsWith('members/')-b[0].startsWith('members/'));
         for(let i=0;i<P.length;i+=40)take((await call('write',{ops:P.slice(i,i+40)},60000)).docs);end()}
