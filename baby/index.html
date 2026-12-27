@@ -229,7 +229,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
  <h3 style="font-size:17px;margin-top:18px">셀 미배정 부모님</h3><div id="cells"></div>
  <form id="cform" class="row" style="margin-top:8px"><label class="f" style="flex:1;margin:0"><input id="ctext" aria-label="셀 미배정 부모님" placeholder="아이 이름 부모님(부모 이름)"></label><button class="btn">추가</button></form></section>
  <section><h2>출석 보고</h2><button class="btn go wide" id="copy">보고 글 복사</button><pre id="rep"></pre></section>
- <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p>
+ <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><button class="btn wide" id="xform">기존 양식 엑셀로 저장</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p>
  <h2 style="margin-top:24px">결석한 친구 연락처</h2><div id="calls"></div></section>
 </div></main>
 
@@ -240,7 +240,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <main id="stat" class="w" hidden>
  <div class="jump" id="jump3" role="group" aria-label="통계 볼 반"></div>
  <div class="seg" id="stvseg" role="group" aria-label="보는 방법"><button data-stv="sum">통계</button><button data-stv="tab">4주 출석표</button></div>
- <div id="sttab" hidden></div>
+ <div id="sttab" hidden><div id="stw"></div><button class="btn wide" id="xform2">기존 양식 엑셀로 저장</button><p class="hint" id="fmsg2">고른 날짜가 든 분기의 14주가 한 장에 담겨요.</p></div>
  <div id="stbody">
  <div class="sec"><h2 id="sttl"></h2></div>
  <div class="seg" id="perseg" role="group" aria-label="기간"><button data-per="w4">최근 4주</button><button data-per="q"></button><button data-per="y"></button></div>
@@ -871,7 +871,7 @@ function statView(s){
   const L=past(),R=span[per](L),every=s.all.map(m=>({m,t:tally(m,R)})),rows=every.filter(x=>!stCls||x.m.cls===stCls),add=(l,k)=>l.reduce((a,x)=>a+x.t[k],0),sum=k=>add(rows,k),mine=s.all.filter(m=>!stCls||m.cls===stCls);
   put($('jump3'),`<button data-sc="" aria-pressed="${!stCls}">전체<small>${s.all.length}명</small></button>`+s.cls.map(c=>`<button class="${c.id}" data-sc="${c.id}" aria-pressed="${c.id===stCls}">${c.name}<small>${c.l.length}명</small></button>`).join(''));
   for(const b of $('stvseg').children)b.setAttribute('aria-pressed',b.dataset.stv===stv);
-  $('stbody').hidden=stv!=='sum';$('sttab').hidden=stv!=='tab';if(stv==='tab')return put($('sttab'),weekTable(s));
+  $('stbody').hidden=stv!=='sum';$('sttab').hidden=stv!=='tab';if(stv==='tab')return put($('stw'),weekTable(s));
   $('sttl').textContent=(stCls?cname(stCls):'전체')+' 통계';$('sttl').parentElement.className='sec '+stCls;$('sttl').style.background=stCls?'':'var(--sun)';
   for(const b of $('ordseg').children)b.setAttribute('aria-pressed',b.dataset.ord===order);
   put($('stcls'),!stCls&&R.length?s.cls.map(c=>{const l=every.filter(x=>x.m.cls===c.id),t={n:add(l,'n'),on:add(l,'on'),pre:add(l,'pre'),late:add(l,'late')};return`<button class="cl ${c.id}" data-sc="${c.id}"><div><span>${c.name}</span><span>${pc(t.on,t.n)}</span></div>${track(t)}<p>정시 ${pc(t.pre,t.on)}, 한 주 평균 ${+(t.on/R.length).toFixed(1)}명</p></button>`}).join(''):'');
@@ -971,12 +971,44 @@ async function workbook(){
   for(const m of s.all){const r=line(w3,[cname(m.cls),m.name,cellOf(m),...cols.flatMap(([,l])=>{const t=tally(m,l);return[t.n?`${t.on}/${t.n}`:'',t.n?t.on/t.n:'',t.on?t.pre/t.on:'']})],22);cell(r.getCell(1),{bg:tone[m.cls][0]});cols.forEach((_,i)=>{for(const k of[5,6])r.getCell(i*3+k).numFmt='0%'})}
   return wb.xlsx.writeBuffer()
 }
+// 종이 출석부와 같은 모양: A4 세로 한 장, 14주, 결석은 흐린 이름, 출석은 X(예배 전)와 /(예배 후)
+async function paperForm(){
+  await loadX();const wb=new ExcelJS.Workbook(),y=date.slice(0,4),a=`${y}-${p2((qOf(date)-1)*3+1)}-01`,first=plus(a,(7-D(a).getDay())%7),sun=Array.from({length:14},(_,i)=>plus(first,i*7)),end=sun[13];
+  const used=d=>{const x=doc('days',d);return Object.values(x.marks||{}).some(Boolean)||Object.values(x.guests||{}).some(Boolean)};
+  const days=[...new Set([...sun,...ids('days').filter(d=>d>=a&&d<=end&&used(d))])].sort(),S=Object.fromEntries(days.map(d=>[d,stats(d)])),n=days.length,nc=9+n,L=i=>wb.worksheets[0].getColumn(i).letter;
+  const thin={style:'thin',color:{argb:'FF000000'}},box={top:thin,left:thin,bottom:thin,right:thin},mid={horizontal:'center',vertical:'middle',shrinkToFit:true};
+  const ws=wb.addWorksheet('출석부',{views:[{state:'frozen',xSplit:2,ySplit:3}]});
+  ws.columns=[5.1,7.9,5.1,9.9,5.1,10.5,8,14.5,...days.map(()=>6.6),8.4].map(width=>({width}));
+  Object.assign(ws.pageSetup,{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,margins:{left:.2,right:.2,top:.2,bottom:.2,header:0,footer:0}});
+  const cell=(c,o={})=>{c.font={name:'맑은 고딕',size:o.sz||11,bold:!!o.b,color:{argb:o.c||'FF000000'}};c.alignment=mid;c.border=box;if(o.bg)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.bg}}};
+  const line=(v,h,o)=>{const r=ws.addRow(v);r.height=h;for(let i=1;i<=nc;i++)cell(r.getCell(i),o);return r},gap=()=>ws.addRow([]).height=6,blank=()=>Array(nc).fill(null);
+  ws.addRow([y+' '+(doc('config','app').title||'베이비워십 출석부')]).height=26;ws.mergeCells(1,1,1,nc);Object.assign(ws.getCell(1,1),{font:{name:'맑은 고딕',size:18,bold:true,underline:true},alignment:mid});gap();
+  const top=ws.addRow([]);top.height=21.6;for(let i=6;i<=8+n;i++)cell(top.getCell(i),i===6||i===8?{b:1,c:'FFFFFFFF',bg:'FF404040'}:{b:1});
+  const all=ids('members').map(id=>({id,...doc('members',id)})),now=days.filter(d=>d<=date).pop()||days[0],sums=[];
+  top.getCell(6).value='재적';top.getCell(7).value=S[now].all.length;top.getCell(8).value='총 출석인원';
+  const total=(r,from,to)=>days.forEach((d,i)=>{const c=r.getCell(9+i),k=L(9+i),z=ws.getRows(from,to-from+1).filter(q=>['X','/'].includes(q.getCell(9+i).value)).length,R=`${k}${from}:${k}${to}`;if(used(d))c.value={formula:`COUNTIF(${R},"X")+COUNTIF(${R},"/")`,result:z}});
+  for(const[k]of C){
+    const l=all.filter(m=>m.name&&(C.some(c=>c[0]===m.cls)?m.cls:'none')===k&&days.some(d=>S[d].all.some(x=>x.id===m.id))).sort((p,q)=>(p.ord??999)-(q.ord??999)||p.name.localeCompare(q.name,'ko'));if(!l.length)continue;
+    if(sums.length)gap();
+    const h=line(['번호','이름','성별','생일','나이','부모이름','부모셀','전화번호',...days.map(d=>+d.slice(5,7)+'/'+ +d.slice(8)),'보석'],30,{b:1,sz:13,c:'FFFFFFFF',bg:{love:'FFE46C0A',hope:'FF4F6228',faith:'FF244062',none:'FF60497A'}[k]}).number;
+    l.forEach((m,i)=>{const r=line([i+1,m.name,m.sex||'',(m.birth||'').slice(2),m.birth?+y- +m.birth.slice(0,4)+1:'',m.parent||'',cellOf(m)||'-',m.phone||'',...days.map(d=>{const x=S[d].all.find(x=>x.id===m.id);return!x?'':x.k?(x.k.s==='pre'?'X':'/'):m.name}),''],20.1);
+      r.getCell(2).font={...r.getCell(2).font,bold:true};days.forEach((_,j)=>{const c=r.getCell(9+j);c.font=c.value==='X'||c.value==='/'?{name:'맑은 고딕',size:15,bold:true}:{name:'맑은 고딕',size:10,color:{argb:'FFBFBFBF'}}})});
+    line(blank(),20.1);const r=line(blank(),20.1,{b:1});ws.mergeCells(r.number,1,r.number,8);r.getCell(1).value='출석인원';total(r,h+1,h+l.length);sums.push(r.number)}
+  const G=days.map(d=>[...S[d].news,...S[d].visits]);gap();
+  const g0=ws.rowCount+1,rows=Math.max(2,...G.map(g=>g.length));for(let i=0;i<rows;i++){const r=line(blank(),20.1);G.forEach((g,j)=>{if(g[i])r.getCell(9+j).value=g[i].name})}
+  ws.mergeCells(g0,1,g0+rows-1,8);ws.getCell(g0,1).value='새가족 · 방문';ws.getCell(g0,1).font={name:'맑은 고딕',size:11,bold:true};
+  days.forEach((d,i)=>{const k=L(9+i);if(used(d))top.getCell(9+i).value={formula:[...sums.map(x=>k+x),`COUNTA(${k}${g0}:${k}${g0+rows-1})`].join('+'),result:S[d].present.length}});
+  const note=days.filter(d=>doc('days',d).note).map(d=>`${+d.slice(5,7)}/${+d.slice(8)} ${doc('days',d).note}`).join('\n'),b=ws.rowCount+2;ws.getRow(b-1).height=6;
+  ws.getRow(b).height=Math.max(60,note.split('\n').length*18+12);ws.mergeCells(b,1,b,nc);const c=ws.getCell(b,1);c.value='*특이사항'+(note?'\n'+note:'');c.font={name:'맑은 고딕',size:11};c.alignment={vertical:'top',wrapText:true};c.border=box;
+  ws.pageSetup.printArea=`A1:${L(nc)}${b}`;
+  return wb.xlsx.writeBuffer()}
 async function give(btn,msg,name,make){
   btn.disabled=true;msg.textContent='파일을 만들고 있어요.';let m='';
   try{const dl=await claude.use('downloads');if(!dl)throw{code:'host_unavailable'};const data=await make();msg.textContent='저장 확인 창이 뜨면 눌러 주세요.';await dl.save({filename:name,data});m='파일을 저장했어요.'}
   catch(e){m=e?.code==='declined'?'저장을 취소했어요.':e?.code==='lib'?'인터넷 연결을 확인하고 다시 눌러 주세요.':e?.code==='rate_limited'?'잠시 뒤에 다시 눌러 주세요.':e?.code==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 크롬이나 컴퓨터에서 이 페이지를 열어 저장해 주세요.':'파일을 저장하지 못했어요. 크롬이나 컴퓨터에서 다시 해 주세요.'}
   msg.textContent=m;btn.disabled=false}
 $('xls').onclick=()=>{saveNote();give($('xls'),$('xmsg'),`베이비워십 출석부 ${date}.xlsx`,workbook)};
+for(const[b,m]of[['xform','xmsg'],['xform2','fmsg2']])$(b).onclick=()=>{saveNote();give($(b),$(m),`베이비워십 출석부 ${date.slice(0,4)}년 ${qOf(date)}분기.xlsx`,paperForm)};
 $('xexp').onclick=()=>give($('xexp'),$('mmsg'),`베이비워십 교적 ${iso(new Date())}.xlsx`,roster);
 
 // 전체 백업: 모든 기록과 사진을 파일 하나로
