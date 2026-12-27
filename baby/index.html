@@ -55,7 +55,7 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text
 .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .sec h2{font-size:23px;background:var(--c);color:var(--dark);border-radius:14px;padding:7px 14px}
 .sec>span{font-family:PTB,sans-serif;font-size:18px;color:var(--soft)}
-.sec>*{white-space:nowrap}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
+.sec>*{white-space:nowrap}.sec h2.pt{background:none!important;padding:0;border-radius:0;flex:none}.pt img{display:block;width:auto;height:66px}#ittl img{height:88px}#phome .pt img{height:60px}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .kid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;border-radius:24px;background:var(--card);border:3px dashed var(--line);padding:8px 4px;transition:transform .12s}
 .kid:active{transform:scale(.94)}
@@ -233,7 +233,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
  <h2 style="margin-top:24px">결석한 친구 연락처</h2><div id="calls"></div></section>
 </div></main>
 
-<main id="list" class="w" hidden><div class="sec"><h2 style="background:var(--sun)">교적</h2><span id="total"></span><button class="btn" id="addmem" style="margin-left:auto">친구 추가</button></div>
+<main id="list" class="w" hidden><div class="sec"><h2 class="pt" style="background:var(--sun)"><img src="title-list.webp" alt="교적" width="443" height="273"></h2><span id="total"></span><button class="btn" id="addmem" aria-label="친구 추가" style="margin-left:auto"><i class="plus" aria-hidden="true"></i>친구추가</button></div>
 <div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p>
 <input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div></main>
 
@@ -254,12 +254,12 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 
 <main id="birth" class="w" hidden><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="cls">반별</button><button data-bby="day">날짜별</button></div><div id="months" role="group" aria-label="달 고르기"></div><div id="births"></div></main>
 
-<main id="item" class="w" hidden><div class="sec"><h2 style="background:var(--sun)" id="ittl"></h2><span id="icnt"></span></div>
+<main id="item" class="w" hidden><div class="sec"><h2 class="pt" style="background:var(--sun)" id="ittl"><img src="title-item.webp" alt="어딨어요?" width="640" height="283"></h2><span id="icnt"></span></div>
 <button class="btn go wide" id="iadd" aria-label="물건 위치 적기"><i class="plus" aria-hidden="true"></i>위치</button>
 <input class="find" id="ifind" type="search" placeholder="물건, 행사, 장소로 찾기 (초성도 돼요)" aria-label="물건 찾기" autocomplete="off"><div id="iplaces" role="group" aria-label="장소로 모아 보기"></div><div id="ilist"></div></main>
 
 <main id="photo" class="w" hidden>
- <div id="phome"><div class="sec"><h2 style="background:var(--sun)">사진첩</h2><span id="pcount"></span></div>
+ <div id="phome"><div class="sec"><h2 class="pt" style="background:var(--sun)"><img src="title-photo.webp" alt="사진첩" width="529" height="232"></h2><span id="pcount"></span></div>
  <label class="btn go wide up" id="pupl" style="display:block;padding-top:16px"><span id="puplt"></span><input type="file" id="pfile" accept="image/*" multiple></label>
  <div id="pprog" role="status" hidden><progress id="pbar" max="1" value="0"></progress></div><p class="hint" id="pmsg"></p>
  <div id="asks"></div></div>
@@ -670,7 +670,7 @@ function itemView(){
   const all=things(),q=$('ifind').value.trim().split(/[\s,/]+/).filter(Boolean),places=[...new Set(all.map(x=>x.place))].sort((a,b)=>a.localeCompare(b,'ko'));
   if(!places.includes(spot))spot='';
   const L=all.filter(x=>(!spot||x.place===spot)&&q.every(w=>[...words(x.what),x.ev,x.place].some(t=>findAt(t,w)>=0)));
-  $('ittl').textContent=doc('config','app').lost||'어딨어요?';$('icnt').textContent=all.length+'개';
+  {const t=doc('config','app').lost||'어딨어요?',g=$('ittl').querySelector('img');if(g)g.alt=t;else $('ittl').textContent=t}$('icnt').textContent=all.length+'개';
   put($('iplaces'),places.length>1?places.map(p=>`<button data-pl="${esc(p)}" aria-pressed="${p===spot}">${esc(p)}<small>${all.filter(x=>x.place===p).length}</small></button>`).join(''):'');
   put($('ilist'),L.map(x=>{const w=words(x.what);return`<button class="thing" data-it="${esc(x.id)}"><span class="tp">${pic(x.imgs?.[0])||'<i>사진 없음</i>'}</span><span class="tx"><b>${esc(w[0])}</b><strong>${esc(x.place)}</strong><small>${esc([x.qty,w.slice(1).join(', ')].filter(Boolean).join(' · '))}</small><small>${esc([x.ev,when(x.at)].filter(Boolean).join(' · '))}</small></span></button>`}).join('')||`<p class="hint">${all.length?'찾는 물건이 없어요. 다른 낱말로 찾아보세요.':'아직 적어 둔 물건이 없어요. 행사가 끝나고 물건을 넣어 둘 때 사진을 찍어 적어 두세요.'}</p>`)}
 function drawPics(){const e=$('ipics');if(e)e.innerHTML=pics.map((p,i)=>`<span>${p.url?`<img src="${p.url}" alt="">`:pic(p.id)}<button type="button" data-rmp="${i}" aria-label="${i+1}번째 사진 빼기">×</button></span>`).join('')}
@@ -1046,6 +1046,8 @@ setInterval(()=>{clock();awake()},10000);awake();
 document.addEventListener('visibilitychange',awake);document.addEventListener('click',awake);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&&date!==home()&&!cur){saveNote();date=home();mode='auto'}if(!document.hidden)render()});
 
+// 제목 그림이 없는 곳(선생님용 링크)에서는 글자로 보여 준다
+for(const g of document.querySelectorAll('.pt img')){const f=()=>{const h=g.parentNode;if(h){h.classList.remove('pt');h.textContent=g.alt}};g.complete&&!g.naturalWidth?f():g.onerror=f}
 render();
 async function start(){
   db=window.claude?await claude.use('db'):null;if(db)claude.use('assets').then(a=>{assets=a;render()});
