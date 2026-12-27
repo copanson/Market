@@ -193,6 +193,7 @@ dl{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;margin:0;font-size:1
 .qface{width:200px;height:200px;margin:0 auto 14px;border-radius:26px;overflow:hidden;background:var(--line)}.qface .crop{width:200px;height:200px;border-radius:0}.qface img,.qbad img{display:block;width:100%;height:100%;object-fit:cover}.qface img.cut,.qbad img.cut{object-fit:contain}
 .qo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qo .btn{font-size:22px;min-height:54px;padding-block:6px;opacity:1}.qo .btn:last-child:nth-child(odd){grid-column:1/-1}.qo .yes{background:#a9d86e;color:var(--dark);border-color:transparent}.qo .nope{background:#ffb3b3;color:var(--dark);border-color:transparent}
 .qbad{display:flex;flex-wrap:wrap;gap:12px}.qbad>div{width:96px;text-align:center}.qbad>div>:first-child{width:96px;height:96px;border-radius:22px;overflow:hidden}.qbad .crop{zoom:.48;width:200px!important;height:200px!important;border-radius:40px!important}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.regs button{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:22px;border:3px solid var(--line);background:var(--card);padding:6px 4px;font-size:18px}.regs button[aria-pressed=true]{border-color:var(--c,var(--sun));background:var(--c,var(--sun));color:var(--dark)}.regs button[aria-pressed=false]{opacity:.45}.regs .crop{display:block;zoom:.88}.regs button:only-child{grid-column:1/-1;justify-self:center;padding:10px 24px}
 .asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px}
 .per{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.per input{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:8px 10px;min-height:46px;flex:1 1 130px;max-width:180px}
 .pv{position:relative;border-radius:18px;overflow:hidden;margin-bottom:12px}.pv img{display:block;width:100%}
@@ -666,11 +667,11 @@ function tell(){ // 사진첩 탭의 숫자와 알림
   if(uploading||view==='photo'||view==='sum'||document.querySelector('dialog[open]')||!$('toast').hidden||awakeTime())return;
   const N=[a,b].map(l=>l.filter(k=>!told.has(k)).length);if(!N[0]&&!N[1])return;for(const k of[...a,...b])told.add(k);
   toast([a.length?`이름을 모르는 얼굴 ${a.length}명`:'',b.length?`확인할 이름 ${b.length}명`:''].filter(Boolean).join(', ')+'이 있어요','알려 주기',()=>{view='photo';alb=null;render();scrollTo(0,0);startAsk()})}
-function startAsk(only){const{a,b}=queue(),L=[...a,...b].filter(k=>!only||only.has(k.split('|')[0]));if(!only)later.clear();if(!L.length)return;flow={L,i:0,done:0,skip:0};nextAsk()}
+function startAsk(only){const{a,b}=queue(),L=[...a,...b].filter(k=>!only||only.has(k.split('|')[0]));if(!only)later.clear();if(!L.length)return offerReg(only);flow={L,i:0,done:0,skip:0,only};nextAsk()}
 function nextAsk(){
   const F=flow;for(;F.i<F.L.length;F.i++){const[p,f]=F.L[F.i].split('|'),d=doc('photos',p),x=!d.gone&&d.faces?.[f];if(!x)continue;const w=who(x);if(w&&(w.no||!mem(w.m).name||seen(x,w.m).includes(ME)||sure(x,w)))continue;
     ctx={p,f,flow:1,w:(w||near(x.v)[0])?.w||'kid',m:w?.m};return open('ask',p)}
-  $('dlg').close();render();toast(F.skip?`${F.skip}명은 다음에 물어볼게요. 다른 분이 알려 주셔도 돼요`:'모두 확인했어요. 고마워요!')}
+  $('dlg').close();render();toast(F.skip?`${F.skip}명은 다음에 물어볼게요. 다른 분이 알려 주셔도 돼요`:'모두 확인했어요. 고마워요!');offerReg(F.only)}
 const step1=()=>{flow.i++;nextAsk()};
 function nameList(p,q,w=$('form').elements.w?.value){ // 그날 출석한 친구가 먼저. 선생님은 '선생님'을 고르거나 이름을 적으면 나온다
   const mk=doc('days',p.date).marks||{},hit=m=>!plain(q).length||findAt(m.name,q)>=0,t=q.trim(),T=!w||w==='tch'||t?staff(p.date).filter(hit).sort((a,b)=>!!b.k-!!a.k).map(m=>({...m,cls:'staff',st:1})):[],L=[...(w==='tch'&&!t?[]:members(p.date).filter(hit).sort((a,b)=>!!mk[b.id]-!!mk[a.id])),...T];
@@ -767,13 +768,34 @@ $('pfile').onchange=async e=>{
   if(view==='photo'&&!document.querySelector('dialog[open]'))startAsk(mine)}; // 올린 사람에게 먼저 물어본다
 
 /* 교적 얼굴 사진 */
-async function cutFace(c){const o=await Faces.cut(c);return o&&send(await new Promise(r=>o.toBlob(r,'image/webp',.9)))}
+async function cutFace(c,mid){const o=await Faces.cut(c,mid);return o&&send(await new Promise(r=>o.toBlob(r,'image/webp',.9)))}
 async function recut(id,b){
   const m=mem(id),say=t=>{if($('ppmsg'))$('ppmsg').textContent=t};
   if(m.cut){save('members/'+id,{sq:!m.sq});return open('profile',id)}
   b.disabled=true;say('얼굴만 예쁘게 오리고 있어요.');
   try{const cut=await cutFace(canvas(await pull(m.img),1200));if(!cut){b.disabled=false;return say('얼굴을 찾지 못했어요. 얼굴이 잘 보이는 사진으로 바꿔 주세요.')}
     save('members/'+id,{cut,sq:false});if(cur?.kind==='profile'&&cur.id===id)open('profile',id)}catch(x){b.disabled=false;say(why(x))}}
+// 사진첩에서 누구인지 알게 된 아이 가운데 교적 사진이 없는 아이를 모아 '등록할까요?' 하고 묻는다. 얼굴이 가장 크게 나온 사진을 고른다
+let regs=null,regBusy=false;const fpx=(p,x)=>x.b[2]*1500*Math.min(1,p.r||1);
+function regList(only){
+  const by={},now=new Map(live().filter(m=>!m.img).map(m=>[m.id,m]));if(!now.size)return[];
+  for(const p of photos())if(!only||only.has(p.id))for(const[f,x]of facesOf(p)){if(x.bl||fpx(p,x)<50)continue;const w=who(x);if(!w?.m||w.w!=='kid'||!now.has(w.m)||!(w.ok||sure(x,w)))continue;if(!by[w.m]||fpx(p,x)>by[w.m].z)by[w.m]={m:w.m,p:p.id,f,z:fpx(p,x),on:1}}
+  return Object.values(by).sort((a,b)=>mem(a.m).name.localeCompare(mem(b.m).name,'ko'))}
+function offerReg(only){if(regBusy||!assets)return;const L=regList(only);if(L.length){regs=L;open('reg')}}
+async function regFace({m,p,f}){ // 사진에서 그 얼굴 둘레만 잘라 네모 사진과 오린 얼굴을 만든다. 오리지 못하면 false
+  const P=doc('photos',p),x=P.faces[f],i=await pull(P.asset),w=i.width,h=i.height,X=(x.b[0]+x.b[2]/2)*w,Y=(x.b[1]+x.b[3]/2)*h,z=Math.max(x.b[2]*w,x.b[3]*h);
+  const part=(k,n)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),q=n/(z*k);g.fillStyle='#fff';g.fillRect(0,0,n,n);g.imageSmoothingQuality='high';g.drawImage(i,n/2-X*q,n/2-Y*q,w*q,h*q);return c};
+  let cut=null;for(const k of[3.4,5,2.2])if(!cut)cut=(await cutFace(part(k,1000),true).catch(()=>null))||null; // 옆얼굴·숙인 얼굴은 더 넓게 잘라야 찾을 때가 있다
+  const img=await send(await jpeg(part(1.9,480),.88)),old=mem(m);
+  save('members/'+m,{img,cut,sq:false});for(const a of[old.img,old.cut])if(a)assets.delete(a).catch(()=>{});
+  if(!doc('faces',m).d?.[p+'_'+f])learnSave(m,p+'_'+f,'kid',x.v);return!!cut}
+async function regGo(){
+  const L=regs.filter(r=>r.on);if(!L.length||regBusy)return;regBusy=true;let n=0,sq=0,bad=0,last='';
+  for(const b of $('form').querySelectorAll('button'))if(b.id!=='close')b.disabled=true;$('close').textContent='닫기';
+  for(const r of L){if($('regmsg'))$('regmsg').textContent=`얼굴을 오리고 있어요. ${n+bad+1} / ${L.length}`;try{await regFace(r)?0:sq++;n++}catch(e){bad++;last=why(e);if(e?.code==='quota_or_state')break}}
+  regBusy=false;if(cur?.kind==='reg')$('dlg').close();render();
+  const t=[n?`${n===1?mem(L[0].m).name+' 얼굴 사진을':n+'명의 얼굴 사진을'} 등록했어요.`:'',sq?`${sq}명은 얼굴만 오리지 못해 네모 사진으로 넣었어요.`:'',bad?`${bad}명은 등록하지 못했어요. ${last}`:''].filter(Boolean).join(' ');
+  n?toast(t,'출석부에서 보기',()=>{faceOn=true;try{localStorage.setItem('baby-face','1')}catch{}alb=null;view='check';render();scrollTo(0,0)}):toast(t)}
 async function portrait(id,kind,file,say){
   say('사진을 준비하고 있어요.');let found=[];const c=canvas(await createImageBitmap(file),1200);
   let noface=false;try{await Faces.load(say);found=await Faces.detect(c)}catch{noface=true}
@@ -907,7 +929,9 @@ const PV={
     <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 여러 명이 붙어 있으면 먼저 커지고, 한 번 더 누르면 골라져요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${nm(mem(k))} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div><label class="f pd">사진 날짜<input type="date" id="pdate" value="${esc(p.date)}"></label>
     <div class="act"><button type="button" class="btn" id="bad">사진 삭제</button><button type="button" class="btn go" id="close">닫기</button></div>`},
   pick(){const p=doc('photos',ctx.p),f=ctx.f&&p.faces[ctx.f];
-    return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p,f&&(ctx.w||'kid'))}<div class="act">${f?`<button type="button" class="btn" data-pm="-">명단에 없는 사람</button><button type="button" class="btn" data-bl="${f.bl?'':1}">${f.bl?'다시 인식하기':'인식불가'}</button>`:''}</div><button type="button" class="btn wide" data-back="1" style="margin-top:10px">뒤로</button>`},
+    return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p,f&&(ctx.w||'kid'))}<div class="act">${f?`<button type="button" class="btn" data-pm="-">명단에 없는 사람</button><button type="button" class="btn" data-bl="${f.bl?'':1}">${f.bl?'다시 인식하기':'인식불가'}</button>`:''}</div>${f&&!f.bl&&f.m&&f.w==='kid'&&mem(f.m).name&&!mem(f.m).st?`<button type="button" class="btn new wide" data-r1="1" style="margin-top:10px">${nf(mem(f.m).name)} 교적 사진으로 등록</button>`:''}<button type="button" class="btn wide" data-back="1" style="margin-top:10px">뒤로</button>`},
+  reg(){const n=regs.filter(r=>r.on).length,one=regs.length===1,m=mem(regs[0].m);
+    return`<h2>${one?nf(m.name)+' ':''}얼굴 사진을 등록할까요?</h2><p class="hint">얼굴만 오려서 교적에 넣어요. 출석부에도 바로 나와요.${one?m.img?' 지금 있는 사진은 바뀌어요.':'':' 빼고 싶은 친구는 눌러서 빼 주세요.'}</p><div class="regs">${regs.map((r,i)=>{const p=doc('photos',r.p);return p.faces?.[r.f]?`<button type="button" class="${clsOf(mem(r.m))}" data-rg="${i}" aria-pressed="${!!r.on}"><span class="crop" style="${crop(p,p.faces[r.f])}"></span><b>${nf(mem(r.m).name)}</b></button>`:''}).join('')}</div><p class="hint" id="regmsg" role="status"></p><div class="act low"><button type="button" class="btn" id="close">아니요</button><button type="button" class="btn go" data-rgo="1" ${n?'':'disabled'}>${one?'예, 등록':`예, ${n}명 등록`}</button></div>`},
   ask(){const p=doc('photos',ctx.p),x=p.faces[ctx.f],m=ctx.m&&mem(ctx.m),n=near(x.v).filter(c=>c.d<NEAR&&c.m!==ctx.not).slice(0,3),k=esc(ctx.p)+'|'+ctx.f;
     return`<h2>${m?`${nm(m)}${m.st?' 선생님':ctx.w==='par'?' 부모님이':''} 맞나요?`:'이 사람은 누구인가요?'}</h2><p class="hint">${flow.i+1} / ${flow.L.length}${m&&x.m?' · 다른 분이 적은 이름이에요':m?' · 앱이 얼굴을 보고 찾은 이름이에요':''}</p><div class="crop bigc" style="${crop(p,x,160)}"></div><details><summary>사진 전체 보기</summary><div class="pv">${pic(p.asset)}</div></details>
     ${m?`<div class="act"><button type="button" class="btn" data-no="1">아니에요</button><button type="button" class="btn go" data-yes="1">맞아요</button></div>`:`${n.length?`<p class="jua">혹시 이 친구인가요?</p><div class="chips">${n.map(c=>`<button type="button" class="${clsOf(mem(c.m))}" data-gu="${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}</div>`:''}${kidPar(ctx.w)}${nameBox(p,ctx.w||'kid')}<div class="act"><button type="button" class="btn" data-pm="-">명단에 없는 사람</button><button type="button" class="btn" data-bl="1">인식불가</button></div>`}
@@ -950,6 +974,10 @@ document.addEventListener('click',e=>{
   if(d.later){later.add(ctx.p+'|'+ctx.f);flow.skip++;return step1()}
   if(d.lt){later.add(d.lt);return render()}
   if(b.id==='askgo')return startAsk();
+  if(b.id==='reggo')return offerReg();
+  if(d.r1){if(regBusy)return;regs=[{m:doc('photos',ctx.p).faces[ctx.f].m,p:ctx.p,f:ctx.f,on:1}];return open('reg')}
+  if(d.rg){if(regs.length>1){regs[d.rg].on^=1;const y=$('dlg').scrollTop;open('reg');$('dlg').scrollTop=y}return}
+  if(d.rgo)return void regGo();
   if(b.id==='quiz'){qz=null;return open('quiz')}
   if(d.qt)return startQuiz(d.qt);
   if(d.qa){const q=qz.L[qz.i];if(q.a)return;q.a=d.qa;qLearn(q);q.a===q.m?qz.ok++:qz.bad.push(q);return open('quiz')}
@@ -992,7 +1020,8 @@ function album(s){
   put($('albhead'),`${ds.length?`<div class="sec love"><h2>주별 사진첩</h2><span>${ds.length}번</span></div><div class="grid">${ds.slice(0,weeks).map(d=>`<button class="pc none" data-al="d:${d}"><span class="ph">${pic(wk[d][0].asset)}</span><b>${kd(d)}</b><small>${wk[d].length}장</small></button>`).join('')}</div>${ds.length>weeks?'<button class="btn wide" data-wk="1" style="margin-top:12px">지난 사진 더 보기</button>':''}`:''}<div class="sec faith"><h2>아이별 사진첩</h2></div>`);
   const wait=[];for(const p of P)for(const[f,x]of facesOf(p))if(!who(x)&&!later.has(p.id+'|'+f))wait.push([p,f,x]);
   const qn=queue(),left=qn.a.length+qn.b.length,ask1=left?`<button class="btn new wide" id="askgo">${qn.a.length?`이름 알려 주기 ${qn.a.length}명`:''}${qn.a.length&&qn.b.length?' · ':''}${qn.b.length?`이름 확인하기 ${qn.b.length}명`:''}</button>`:'';
-  put($('asks'),ask1+(wait.length?`<div class="sec visit"><h2>누구인지 알려 주세요</h2><span>${wait.length}명</span></div><p class="hint">알려 줄수록 다음부터 더 잘 찾아요.</p><div class="asks">${wait.slice(0,shown).map(([p,f,x])=>{const n=near(x.v).filter(c=>c.d<NEAR).slice(0,3),k=esc(p.id)+'|'+f;return`<div class="ask"><button class="crop" data-ph="${esc(p.id)}" aria-label="사진 크게 보기" style="${crop(p,x)}"></button><div class="chips">${n.map(c=>`<button class="${clsOf(mem(c.m))}" data-ok="${k}|${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}<button class="o" data-pf="${k}">${n.length?'다른 친구':'이름 고르기'}</button><button class="o" data-lt="${k}">다음에 하기</button></div></div>`}).join('')}</div>${wait.length>shown?'<button class="btn wide" data-more="1" style="margin-top:12px">더 보기</button>':''}`:''));
+  const rn=assets?regList().length:0;
+  put($('asks'),ask1+(rn?`<button class="btn wide" id="reggo" style="margin-top:10px">얼굴 사진 등록하기 ${rn}명</button>`:'')+(wait.length?`<div class="sec visit"><h2>누구인지 알려 주세요</h2><span>${wait.length}명</span></div><p class="hint">알려 줄수록 다음부터 더 잘 찾아요.</p><div class="asks">${wait.slice(0,shown).map(([p,f,x])=>{const n=near(x.v).filter(c=>c.d<NEAR).slice(0,3),k=esc(p.id)+'|'+f;return`<div class="ask"><button class="crop" data-ph="${esc(p.id)}" aria-label="사진 크게 보기" style="${crop(p,x)}"></button><div class="chips">${n.map(c=>`<button class="${clsOf(mem(c.m))}" data-ok="${k}|${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}<button class="o" data-pf="${k}">${n.length?'다른 친구':'이름 고르기'}</button><button class="o" data-lt="${k}">다음에 하기</button></div></div>`}).join('')}</div>${wait.length>shown?'<button class="btn wide" data-more="1" style="margin-top:12px">더 보기</button>':''}`:''));
   put($('albs'),`<div class="grid"><button class="pc none" data-al="*"><span class="ph">${pic(L[0]?.asset)||face}</span><b>모든 사진</b><small>${L.length}장</small></button><button class="pc none" data-al="?"><span class="ph">${pic(L.find(blurry)?.asset)||face}</span><b>인식불가</b><small>${L.filter(blurry).length}장</small></button>${s.all.slice().sort((a,b)=>(by[b.id]?.length||0)-(by[a.id]?.length||0)).map(m=>`<button class="pc ${m.cls}" data-al="${esc(m.id)}"><span class="ph">${shot(m)||pic(by[m.id]?.[0]?.asset)||lamb(m)}</span><b>${nf(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>${ts.length?`<div class="sec staff"><h2>선생님 사진첩</h2></div><div class="grid">${ts.map(m=>`<button class="pc staff" data-al="${esc(m.id)}"><span class="ph">${pic(by[m.id]?.[0]?.asset)||face}</span><b>${esc(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>`:''}`);
 }
 /* 추억 사진첩 PDF */

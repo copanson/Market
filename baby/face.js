@@ -28,10 +28,11 @@ window.Faces=(()=>{
       return l/n/(v+20)
     },
     // 가장 큰 얼굴 하나를 머리 모양대로 오려 흰 테두리 스티커(480px)로 만든다. 얼굴이 없으면 null
-    async cut(cv){
+    async cut(cv,near){ // near면 가운데에 가장 가까운 얼굴을 오린다
       await load();
-      const tf=faceapi.tf,r=(await faceapi.detectAllFaces(cv,new faceapi.SsdMobilenetv1Options({minConfidence:.4})).withFaceLandmarks()).sort((a,b)=>b.detection.box.area-a.detection.box.area)[0];
-      if(!r)return null;
+      const off=r=>{const o=r.detection.box;return Math.hypot(o.x+o.width/2-cv.width/2,o.y+o.height/2-cv.height/2)/o.width};
+      const tf=faceapi.tf,r=(await faceapi.detectAllFaces(cv,new faceapi.SsdMobilenetv1Options({minConfidence:.4})).withFaceLandmarks()).sort((a,b)=>{return near?off(a)-off(b):b.detection.box.area-a.detection.box.area})[0];
+      if(!r||near&&off(r)>.6)return null; // 가운데 얼굴을 못 찾았는데 옆 사람을 오리면 안 된다
       person??=(async()=>{const q=await fetch('models/selfie.json');if(!q.ok)throw{code:'lib'};const j=await q.json();return tf.loadGraphModel({load:async()=>({modelTopology:j.topology,weightSpecs:j.weights,weightData:bytes(j.bin).buffer})})})().catch(e=>{person=null;throw e});
       const net=await person,N=512,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;return[c,c.getContext('2d')]};
       // 턱선(0~16번 점)으로 얼굴 폭과 기울기를 잰다
