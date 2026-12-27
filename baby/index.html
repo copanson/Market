@@ -75,6 +75,24 @@ h1{font-size:18px;flex:1 0 auto}
 #kids,#mem{min-height:calc(100vh - 170px);scroll-margin-top:66px}
 #list .jump{margin:12px -16px 0;top:0}
 button.cl{display:block;width:100%;text-align:left;font:inherit}
+/* 이름 버튼과 검색 */
+.tags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tag{display:flex;flex-direction:column;align-items:center;justify-content:center;height:50px;border-radius:15px;background:var(--card);border:2px solid var(--line);border-bottom-color:var(--c);border-bottom-width:4px;padding:0 1px;overflow:hidden}
+.tag b{font-weight:400;font-size:20px;line-height:1.1;white-space:nowrap;letter-spacing:-.5px}.tag b.long{font-size:16px}
+.tag i{font:700 14px/1 Gaegu,system-ui,sans-serif;letter-spacing:-.6px;white-space:nowrap}
+#kids button,#found button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold{animation:hold 1.2s .3s linear forwards}@keyframes hold{to{box-shadow:inset 0 0 0 5px var(--go);transform:scale(.94)}}
+.tag.on{background:var(--c);border-color:transparent;color:var(--dark)}
+#kids .sec{margin:12px 0 7px}#kids .sec h2{font-size:20px;padding:5px 12px}
+#check{padding-bottom:104px}
+#dock{position:fixed;inset:auto 0 calc(71px + env(safe-area-inset-bottom,0px));z-index:4;background:var(--card);border-top:2px solid var(--line);padding:6px 0}
+#cho{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#cho button{flex:1 0 30px;max-width:64px;min-height:42px;border-radius:12px;background:var(--sky2);font-size:20px;padding:0}
+#found .tags{max-height:172px;overflow-y:auto;margin-bottom:7px}#found .hint{margin:2px 0 6px}
+.dk{display:flex;gap:6px;margin-top:6px;position:relative}.dk input{flex:1;height:44px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:0 44px 0 14px;font-family:Jua,sans-serif;font-size:17px}
+.dk .btn{padding:0 14px;font-size:17px}.dk .btn[aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:transparent}#nclear{position:absolute;right:76px;top:0;width:40px;font-size:24px;color:var(--soft)}
+[data-v=check] #toast{bottom:calc(182px + env(safe-area-inset-bottom,0px))}
+@media(max-width:345px){.tags{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700px){#dock .w{display:flex;flex-wrap:wrap;gap:0 10px}#found{width:100%}#cho{flex:1}.dk{margin:0;flex:0 0 380px}#check{padding-bottom:60px}[data-v=check] #toast{bottom:138px}.tags{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.tag{height:58px}.tag b{font-size:23px}.tag i{font-size:15px}}
 /* 생일 */
 #months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}#months button{border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:18px;padding:5px 0}#months small{display:block;font-size:14px;color:var(--soft)}#months [aria-pressed=true]{background:var(--new);color:var(--dark);border-color:transparent}#months [aria-pressed=true] small{color:inherit}
 .bdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:2px solid var(--line)}.bdr .ph{width:56px;height:56px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}.bdr img{width:100%;height:100%;object-fit:cover}.bdr img.cut{object-fit:contain}.bdr .ph svg{width:42px}.bdr b{font-weight:400;font-size:20px}.bdr small{font:700 16px/1.3 Gaegu,system-ui,sans-serif;color:var(--soft)}.bdr em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
@@ -226,6 +244,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
  <div id="albs"></div>
 </main>
 
+<div id="dock" hidden><div class="w"><div id="found" aria-live="polite"></div><div id="cho" role="group" aria-label="초성으로 찾기"></div><div class="dk"><input id="nfind" type="text" enterkeyhint="search" autocomplete="off" placeholder="이름이나 초성으로 찾기" aria-label="이름이나 초성으로 찾기"><button id="nclear" aria-label="검색 지우기" hidden>×</button><button class="btn" id="fon">얼굴</button></div></div></div>
 <nav><button data-v="check">출석</button><button data-v="sum">보고</button><button data-v="list">교적</button><button data-v="stat">통계</button><button data-v="birth">생일</button><button data-v="photo">사진첩</button></nav>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
@@ -309,6 +328,16 @@ const src=id=>window.Blobs?Blobs.src(id):'/_blob/'+id; // 사진 주소
 const pic=id=>/^[\w-]+$/.test(id||'')?`<img src="${src(id)}" alt="" loading="lazy">`:'';
 const cutOn=m=>m.cut&&!m.sq,shot=m=>cutOn(m)?pic(m.cut).replace('<img','<img class="cut"'):pic(m.img);
 const kid=(x,c,g)=>`<button class="kid ${c}${x.k?' on':''}" id="k-${esc(x.id)}" data-${g?'g':'k'}="${esc(x.id)}" aria-pressed="${!!x.k}">${shot(x)||face}<b>${esc(x.name)}</b><i>${x.k?esc((x.k.t?x.k.t+' ':'')+sname(x.k.s)):'눌러서 출석'}</i></button>`;
+// 출석 화면의 이름 버튼 (얼굴 보기를 켜면 큰 얼굴 버튼)
+let faceOn=false;try{faceOn=localStorage.getItem('baby-face')==='1'}catch{}
+const tag=(x,c,g)=>`<button class="tag ${c}${x.k?' on':''}" data-${g?'g':'k'}="${esc(x.id)}" aria-pressed="${!!x.k}"><b class="${[...x.name].length>4?'long':''}">${esc(x.name)}</b>${x.k?`<i>${esc((x.k.t?x.k.t+' ':'')+sname(x.k.s))}</i>`:''}</button>`;
+const abc=l=>l.slice().sort((a,b)=>a.name.replace(/\s/g,'').localeCompare(b.name.replace(/\s/g,''),'ko'));
+/* 이름 찾기: 글자, 초성, 쓰다 만 글자(기 → 김) 모두 */
+const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'],TWO={ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ'},ONE={ㄲ:'ㄱ',ㄸ:'ㄷ',ㅃ:'ㅂ',ㅆ:'ㅅ',ㅉ:'ㅈ'};
+const plain=t=>[...String(t||'').normalize('NFC').replace(/[\s-]/g,'').replace(/[ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]/g,c=>TWO[c]).toLowerCase()];
+const han=c=>{const n=c.charCodeAt(0)-44032;return n>=0&&n<11172?n:-1},cho=c=>{const n=han(c),i=n<0?c:CHO[n/588|0];return ONE[i]||i};
+const same=(a,c)=>{if(a===c)return true;if(CHO.includes(c))return cho(a)===(ONE[c]||c);const n=han(c),m=han(a);return n>=0&&m>=0&&n%28===0&&n===m-m%28}; // a 이름 글자, c 찾는 글자
+const findAt=(name,q)=>{const N=plain(name),Q=plain(q);for(let i=0;i+Q.length<=N.length;i++)if(Q.every((c,j)=>same(N[i+j],c)))return i;return-1};
 const sec=(c,t,n,body,cl='grid')=>`<div class="sec ${c}"><h2>${t}</h2><span>${n}</span></div><div class="${cl}">${body}</div>`;
 function flock(s){
   const W=$('field').clientWidth||360,H=$('field').clientHeight||116,n=s.present.length,col={love:'--love',hope:'--hope',faith:'--faith',none:'--none',new:'--new',visit:'--visit'};
@@ -338,7 +367,9 @@ function render(){
   put(document.querySelector('nav [data-v=birth]'),'생일'+(soon?`<i aria-label="다음 달 생일 ${soon}명">${soon}</i>`:''));
   if(view==='birth')birthView(bm||nm);
   const one=only==='new'&&gs.length||s.cls.some(c=>c.id===only)?only:''; // 고른 반만 보기
-  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>kid(g,g.type,1)).join('')):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>kid(m,c.id)).join(''))).join(''):'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
+  const btn=faceOn?kid:tag,cl=faceOn?'grid':'tags';
+  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,abc(c.l).map(m=>btn(m,c.id)).join(''),cl)).join('')+'<p class="hint">한 번 누르면 출석, 다시 누르면 취소예요. 꾹 누르면 예배 전·후를 고칠 수 있어요.</p>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
+  document.body.dataset.v=view;$('dock').hidden=view!=='check';if(view!=='check')$('nfind').value='';if(view==='check')seek(s);
   const chips=l=>l.length?`<button data-jump="all" aria-pressed="${!l.some(x=>x[0]===only)}">전체</button>`+l.map(([k,n,t])=>`<button class="${k}" data-jump="${k}" aria-pressed="${k===only}">${n}<small>${t}</small></button>`).join(''):'';
   put($('jump'),chips([...(gs.length?[['new','새가족',gs.length+'명']]:[]),...s.cls.map(c=>[c.id,c.name,`${c.on.length} / ${c.l.length}`])]));
   put($('cls'),s.cls.map(c=>`<button class="cl ${c.id}" data-jump="${c.id}" aria-label="${c.name} 출석으로 가기"><div><span>${c.name}</span><span>${c.on.length} / ${c.l.length}명</span></div><div class="track"><s style="width:${c.pre/(c.l.length||1)*100}%"></s><u style="width:${(c.on.length-c.pre)/(c.l.length||1)*100}%"></u></div><p>예배 전 ${c.pre}명, 예배 후 ${c.on.length-c.pre}명, 결석 ${c.off.length}명</p></button>`).join(''));
@@ -350,7 +381,7 @@ function render(){
   $('rep').textContent=report(date);
   $('total').textContent=`재적 ${s.all.length}명`;
   const gone=ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name&&m.until&&m.until<=date&&m.until!==m.from);
-  const q=$('find').value.replace(/[\s-]/g,''),hit=m=>(fv!=='no'||!m.img||!m.pimg)&&(!q||[m.name,m.parent,m.phone,m.cell].join('|').replace(/[\s-]/g,'').includes(q));
+  const q=$('find').value.replace(/[\s-]/g,''),hit=m=>(fv!=='no'||!m.img||!m.pimg)&&(!q||[m.name,m.parent,m.phone,m.cell].join('|').replace(/[\s-]/g,'').includes(q)||findAt(m.name,q)>=0);
   for(const b of $('fseg').children)b.setAttribute('aria-pressed',b.dataset.fv===fv);const need=s.all.filter(m=>!m.img||!m.pimg).length;$('fseg').children[2].textContent='사진 없음 '+need;
   const mrow=m=>`<button class="pc" data-e="${esc(m.id)}" id="m-${esc(m.id)}"><span class="ph">${(fv==='par'?pic(m.pimg):shot(m))||face}</span><b>${esc(m.name)}</b><small>${fv==='no'?[m.img?'':'아이',m.pimg?'':'부모'].filter(Boolean).join('·')+' 사진 필요':esc(m.parent)||'부모 이름 없음'}</small></button>`;
   const groups=[...s.cls.map(c=>[c.id,c.name,c.l]),['visit','빠진 친구',gone]].map(([k,n,l])=>[k,n,l.filter(hit)]).filter(x=>x[2].length);
@@ -358,6 +389,15 @@ function render(){
   put($('mem'),groups.filter(x=>q||!groups.some(g=>g[0]===only)||x[0]===only).map(([k,n,l])=>sec(k,n,l.length+'명',l.map(mrow).join(''))).join('')||'<p class="hint">찾는 친구가 없어요.</p>');
   if(view==='photo')album(s);if(view==='stat')statView(s);
 }
+function seek(s){ // 이름·초성 검색
+  const q=$('nfind').value,Q=plain(q),all=[...s.all.map(m=>({m,c:m.cls})),...[...s.news,...s.visits].map(m=>({m,c:m.type,g:1}))];
+  const L=Q.length?all.map(x=>({...x,at:findAt(x.m.name,q)})).filter(x=>x.at>=0).sort((a,b)=>!!a.at-!!b.at||a.m.name.localeCompare(b.m.name,'ko')):[];
+  if(Q.length===1&&L[0]?.at===0)L.splice(L.findIndex(x=>x.at)<0?L.length:L.findIndex(x=>x.at)); // 한 글자면 성이 맞는 친구만
+  put($('found'),Q.length?(L.length?`<div class="tags">${L.map(x=>tag(x.m,x.c,x.g)).join('')}</div>`:'<p class="hint">찾는 친구가 없어요.</p>'):'');
+  // 초성 버튼은 다음에 올 수 있는 글자만 보여 준다
+  const next=new Set((Q.length?L.filter(x=>x.at===0):all.map(m=>m)).map(x=>plain(x.m.name)[Q.length]).filter(c=>c&&han(c)>=0).map(cho));
+  put($('cho'),CHO.filter(c=>next.has(c)).map(c=>`<button data-cho="${c}">${c}</button>`).join('')+(Q.length?'<button data-cho="back" aria-label="한 글자 지우기">⌫</button>':''));
+  $('nclear').hidden=!q;$('fon').setAttribute('aria-pressed',faceOn)}
 let tt;function toast(msg,act,fn){const t=$('toast');clearTimeout(tt);t.children[0].textContent=msg;const b=t.children[1];b.hidden=!act;b.textContent=act||'';b.onclick=()=>{t.hidden=true;fn()};t.hidden=false;tt=setTimeout(()=>t.hidden=true,4500)}
 
 /* ---------- 입력 창 ---------- */
@@ -416,7 +456,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.v){view=d.v;only='';bm=0;render();scrollTo(0,0)}
   if(d.m){mode=d.m;clock()}
-  if(d.k){const m=stats(date).all.find(x=>x.id===d.k);if(m.k)return open('mark',d.k);const st=stamp(),on=date;save('days/'+on,{date:on,marks:{[d.k]:{...st,p:1}}});toast(`${m.name} 출석! ${sname(st.s)}${st.t?' '+st.t:''}`,'취소',()=>save('days/'+on,{marks:{[d.k]:null}}))}
+  if((d.k||d.g)&&b.closest('#found')){$('nfind').value='';$('nfind').blur();render()} // 찾아서 누르면 다음 친구를 바로 찾게 비움
+  if(d.k){const m=stats(date).all.find(x=>x.id===d.k);const on=date;if(m.k){const was={...m.k};save('days/'+on,{marks:{[d.k]:null}});return toast(`${m.name} 출석을 취소했어요`,'되돌리기',()=>save('days/'+on,{marks:{[d.k]:was}}))}const st=stamp();save('days/'+on,{date:on,marks:{[d.k]:{...st,p:1}}});toast(`${m.name} 출석! ${sname(st.s)}${st.t?' '+st.t:''}`,'취소',()=>save('days/'+on,{marks:{[d.k]:null}}))}
   if(d.g)open('guest',d.g);
   if(d.e)open('profile',d.e);
   if(d.ed)open('member',d.ed);
@@ -424,6 +465,19 @@ document.addEventListener('click',e=>{
   if(d.st){const s=stats(date),now=d.st==='parents'?s.parents:s.day.teachers||0;save('days/'+date,{date,[d.st]:Math.max(0,now+ +d.n)})}
 });
 $('pAuto').onclick=()=>save('days/'+date,{parents:null});
+// 이름을 1.5초 꾹 누르면: 출석한 친구는 시간·부모 고치기, 아직이면 교적 카드
+let hold=0,held=false,hx=0,hy=0;const HOLD=1500,letGo=()=>{clearTimeout(hold);hold=0;document.querySelector('.hold')?.classList.remove('hold')};
+document.addEventListener('pointerdown',e=>{letGo();held=false;const b=e.target.closest?.('#kids [data-k],#found [data-k],#kids [data-g],#found [data-g]');if(!b||e.button)return;
+  const{k,g}=b.dataset;hx=e.clientX;hy=e.clientY;b.classList.add('hold');
+  hold=setTimeout(()=>{letGo();held=true;navigator.vibrate?.(30);if(g)return open('guest',g);const m=stats(date).all.find(x=>x.id===k);if(m)open(m.k?'mark':'profile',k)},HOLD)});
+document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hx,e.clientY-hy)>12)letGo()});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{letGo();if(held)setTimeout(()=>held=false,350)});
+document.addEventListener('scroll',letGo,true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest?.('#kids,#found'))e.preventDefault()});
+addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopImmediatePropagation()}},true); // 꾹 누른 손을 뗄 때 생기는 누름은 무시
+$('nfind').oninput=()=>render();$('nclear').onclick=()=>{$('nfind').value='';render()};
+$('fon').onclick=()=>{faceOn=!faceOn;try{localStorage.setItem('baby-face',faceOn?'1':'0')}catch{}render()};
+$('cho').addEventListener('click',e=>{const c=e.target.dataset.cho,i=$('nfind');if(!c)return;i.value=c==='back'?plain(i.value).slice(0,-1).join(''):i.value+c;render()});
 $('addnew').onclick=()=>ready&&open('new');$('addvisit').onclick=()=>ready&&open('visit');$('addmem').onclick=()=>ready&&open('member');$('find').oninput=()=>render();
 let noteT,noteD;const saveNote=()=>{if(!noteD)return;clearTimeout(noteT);const d=noteD;noteD=null;save('days/'+d,{date:d,note:$('note').value})};
 $('note').addEventListener('input',()=>{noteD=date;clearTimeout(noteT);noteT=setTimeout(saveNote,600)});$('note').addEventListener('blur',saveNote);addEventListener('pagehide',saveNote);
