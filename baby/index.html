@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <title>베이비워십 출석부</title>
 <meta name="claude:search" content="영유아 예배 전자 출석부. 아이 이름 버튼을 누르면 예배 시작 시각을 기준으로 예배 전·후 출석이 자동 기록되고, 새가족과 방문자를 바로 추가하며, 반별 인원 정리와 엑셀 파일, 복사해서 보내는 출석 보고 글을 만든다. 배경을 지운 얼굴 사진이 있는 교적 카드와, 얼굴을 알아보고 아이별로 나누는 사진첩, 아이별 출석률과 정시 출석 비율 통계, 셀리더 연락 기능도 있다. 하늘과 언덕에 어린 양이 모이는 귀여운 화면. 출결부, attendance check-in tracker.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap" rel="stylesheet" onerror="for(const f of['jua@6.0.0/400','gaegu@6.0.0/700']){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/@fontsource/'+f+'.css';document.head.append(l)}">
@@ -73,6 +75,12 @@ h1{font-size:22px;flex:1}
 #kids,#mem{min-height:calc(100vh - 170px);scroll-margin-top:66px}
 #list .jump{margin:12px -16px 0;top:0}
 button.cl{display:block;width:100%;text-align:left;font:inherit}
+/* 생일 */
+.bday{display:block;width:100%;text-align:left;margin:12px 0 4px;padding:12px 16px;border-radius:20px;background:var(--new);color:var(--dark)}.bday b{display:block;font-weight:400;font-size:20px}.bday span{font:700 18px/1.4 Gaegu,system-ui,sans-serif}
+.bdh{display:flex;align-items:center;justify-content:space-between}.bdh h2{margin:0}.bdh button{width:52px;height:52px;border-radius:16px;background:var(--sky2);font-size:26px}
+.bdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:2px solid var(--line)}.bdr .ph{width:56px;height:56px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}.bdr img{width:100%;height:100%;object-fit:cover}.bdr img.cut{object-fit:contain}.bdr .ph svg{width:42px}.bdr b{font-weight:400;font-size:20px}.bdr small{font:700 16px/1.3 Gaegu,system-ui,sans-serif;color:var(--soft)}.bdr em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
+/* 로그인 */
+.gate{border:0;border-radius:28px;padding:24px;width:min(92vw,400px);background:var(--card);color:var(--ink)}.gate::backdrop{background:linear-gradient(var(--sky),var(--grass))}.gate h2{font-size:26px}.gate button:disabled{opacity:.5}
 /* 아래 메뉴 */
 nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--card);border-top:2px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center}
 nav button{flex:1;max-width:220px;min-height:56px;border-radius:18px;font-size:20px}
@@ -175,6 +183,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <main id="check">
  <div class="bar"><div class="w row"><div class="seg" id="mode" role="group" aria-label="출석 시간 구분"><button data-m="auto">자동</button><button data-m="pre">예배 전</button><button data-m="post">예배 후</button></div>
  <div class="add"><button class="btn new" id="addnew">새가족 추가</button><button class="btn visit" id="addvisit">방문자 추가</button></div></div></div>
+ <div class="w" id="bday"></div>
  <div class="jump" id="jump" role="group" aria-label="반 바로가기"></div>
  <div class="w" id="kids"><p class="hint">명단을 불러오고 있어요.</p></div>
 </main>
@@ -193,7 +202,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 </div></main>
 
 <main id="list" class="w" hidden><div class="sec"><h2 style="background:var(--sun)">교적</h2><span id="total"></span><button class="btn" id="addmem" style="margin-left:auto">친구 추가</button></div>
-<div class="row"><label class="btn up">교적 엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">교적 엑셀 저장</button></div><p class="hint" id="mmsg" role="status"></p>
+<div class="row"><label class="btn up">교적 엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn new" data-bd="now">생일 친구</button><button class="btn" id="xexp">교적 엑셀 저장</button><button class="btn" id="bak">전체 백업</button></div><p class="hint" id="mmsg" role="status"></p>
 <input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div></main>
 
 <main id="stat" class="w" hidden>
@@ -220,6 +229,7 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
 
+<script src="cloud.js"></script>
 <script>
 {
 const CUT=[10,40]; // 예배 시작 시각
@@ -294,7 +304,8 @@ function report(d){
 
 /* ---------- 화면 ---------- */
 const face=`<svg viewBox="0 0 70 62" aria-hidden="true"><use href="#face"/><g fill="none" stroke="#4a4568" stroke-width="2.6" stroke-linecap="round"><g class="z"><path d="M24 37q4 3 7 0M40 37q4 3 7 0"/><path d="M33 47h4"/></g><g class="a"><path d="M24 38q3.500-5 7 0M40 38q3.500-5 7 0"/><path d="M30 45q5 6 10 0"/></g></g><g class="a" fill="#ff9d9d"><circle cx="22" cy="45" r="3.500"/><circle cx="48" cy="45" r="3.500"/></g></svg>`;
-const pic=id=>/^[\w-]+$/.test(id||'')?`<img src="/_blob/${id}" alt="" loading="lazy">`:'';
+const src=id=>window.Blobs?Blobs.src(id):'/_blob/'+id; // 사진 주소
+const pic=id=>/^[\w-]+$/.test(id||'')?`<img src="${src(id)}" alt="" loading="lazy">`:'';
 const cutOn=m=>m.cut&&!m.sq,shot=m=>cutOn(m)?pic(m.cut).replace('<img','<img class="cut"'):pic(m.img);
 const kid=(x,c,g)=>`<button class="kid ${c}${x.k?' on':''}" id="k-${esc(x.id)}" data-${g?'g':'k'}="${esc(x.id)}" aria-pressed="${!!x.k}">${shot(x)||face}<b>${esc(x.name)}</b><i>${x.k?esc((x.k.t?x.k.t+' ':'')+sname(x.k.s)):'눌러서 출석'}</i></button>`;
 const sec=(c,t,n,body,cl='grid')=>`<div class="sec ${c}"><h2>${t}</h2><span>${n}</span></div><div class="${cl}">${body}</div>`;
@@ -322,6 +333,8 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready)return;
   const gs=[...s.news,...s.visits];
+  const nm=plus(date,7).slice(0,7),bl=nm!==date.slice(0,7)?births(nm):[]; // 그달 마지막 주일이면 다음 달 생일을 알림
+  put($('bday'),nm!==date.slice(0,7)?`<button class="bday" data-bd="${nm}"><b>${+nm.slice(5)}월 생일 친구 ${bl.length}명</b><span>${bl.length?bl.map(m=>`${esc(m.name)} ${+m.birth.slice(8)}일`).join(', '):'다음 달에는 생일 친구가 없어요.'}</span></button>`:'');
   const one=only==='new'&&gs.length||s.cls.some(c=>c.id===only)?only:''; // 고른 반만 보기
   put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>kid(g,g.type,1)).join('')):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>kid(m,c.id)).join(''))).join(''):'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
   const chips=l=>l.length?`<button data-jump="all" aria-pressed="${!l.some(x=>x[0]===only)}">전체</button>`+l.map(([k,n,t])=>`<button class="${k}" data-jump="${k}" aria-pressed="${k===only}">${n}<small>${t}</small></button>`).join(''):'';
@@ -423,6 +436,8 @@ let fv='kid',assets=null,ver=0,alb=null,shown=12,weeks=6,only='';const kd=d=>`${
 const AUTO=.38,NEAR=.6; // 이보다 비슷하면 자동 분류 / 후보로 제안
 const mem=id=>doc('members',id),clsOf=m=>C.some(c=>c[0]===m.cls)?m.cls:'none';
 const live=()=>members(date);
+const births=ym=>members(date).filter(m=>/^\d{4}-\d\d-\d\d$/.test(m.birth||'')&&m.birth.slice(5,7)===ym.slice(5)).sort((a,b)=>a.birth.slice(8).localeCompare(b.birth.slice(8)));
+const bdText=ym=>[`${+ym.slice(5)}월 생일 친구`,...births(ym).map(m=>`- ${+ym.slice(5)}/${+m.birth.slice(8)} ${m.name} (${cname(clsOf(m))})`)].join('\n');
 const vec=new Map(),V=s=>{if(!vec.has(s))vec.set(s,Faces.dec(s));return vec.get(s)};
 let samp=[],sampV='';
 function samples(){
@@ -499,9 +514,11 @@ async function portrait(id,kind,file,say){
 
 /* 창에 띄우는 화면 */
 let ctx=null; // 얼굴 고르기: {p,f} 어느 사진의 어느 얼굴
-const crop=(p,f,sz=96)=>{const[x,y,w,h]=f.b,W=sz/Math.min(1,Math.max(w,h/p.r)*1.5),H=W/p.r,cx=(x+w/2)*W-sz/2,cy=(y+h/2)*H-sz/2;return /^[\w-]+$/.test(p.asset)?`background-image:url(/_blob/${p.asset});background-size:${W.toFixed(1)}px ${H.toFixed(1)}px;background-position:${(-cx).toFixed(1)}px ${(-cy).toFixed(1)}px`:''};
+const crop=(p,f,sz=96)=>{const[x,y,w,h]=f.b,W=sz/Math.min(1,Math.max(w,h/p.r)*1.5),H=W/p.r,cx=(x+w/2)*W-sz/2,cy=(y+h/2)*H-sz/2;return /^[\w-]+$/.test(p.asset)?`background-image:url(${src(p.asset)});background-size:${W.toFixed(1)}px ${H.toFixed(1)}px;background-position:${(-cx).toFixed(1)}px ${(-cy).toFixed(1)}px`:''};
 const age=m=>m.birth?+date.slice(0,4)- +m.birth.slice(0,4)+1+'세':'';
 const PV={
+  bday(ym){const l=births(ym),y=+ym.slice(0,4),mo=+ym.slice(5),go=n=>iso(new Date(y,mo-1+n,1)).slice(0,7),no=members(date).filter(m=>!m.birth);
+    return`<div class="bdh"><button type="button" data-bd="${go(-1)}" aria-label="지난달">‹</button><h2>${y}년 ${mo}월 생일</h2><button type="button" data-bd="${go(1)}" aria-label="다음 달">›</button></div>${l.map(m=>{const d=+m.birth.slice(8),n=y- +m.birth.slice(0,4);return`<button type="button" class="bdr ${clsOf(m)}" data-e="${esc(m.id)}"><span class="ph">${shot(m)||face}</span><span><b>${esc(m.name)}</b><br><small>${esc([cname(clsOf(m)),n>0?`만 ${n}세`:'',bare(m.parent||'')].filter(Boolean).join(' · '))}</small></span><em>${d}일 (${'일월화수목금토'[new Date(y,mo-1,d).getDay()]})</em></button>`}).join('')||'<p class="hint">이달에는 생일 친구가 없어요.</p>'}${no.length?`<p class="hint">생일이 비어 있는 친구: ${no.map(m=>esc(m.name)).join(', ')}</p>`:''}<div class="act"><button type="button" class="btn" id="close">닫기</button>${l.length?`<button type="button" class="btn go" data-bdc="${ym}">명단 복사</button>`:''}</div>`},
   profile(id){const m=mem(id);if(!m.name)return'';const sib=m.phone?members(date).filter(x=>x.id!==id&&x.phone===m.phone):[],n=Object.values(doc('faces',id).d||{}).filter(Boolean).length;
     const fig=(k,img,t)=>`<figure><div class="ph">${(k==='kid'?shot(m):pic(img))||face}</div>${assets?`<label class="btn up">${img?t+' 바꾸기':t+' 넣기'}<input type="file" id="pp-${k}" data-pp="${k}" accept="image/*"></label>`:`<div>${t}</div>`}</figure>`;
     const row=(t,v)=>`<dt>${t}</dt><dd>${v||'-'}</dd>`;
@@ -509,7 +526,7 @@ const PV={
     <dl>${row('부모',esc(m.parent))}${row('전화번호',m.phone?`<a style="color:inherit" href="tel:${esc(m.phone.replace(/[^\d+]/g,''))}">${esc(m.phone)}</a>`:'')}${row('부모 셀',esc(m.cell))}${row('주소',esc(m.addr))}${row('생일',esc((m.birth||'').replaceAll('-','.')))}${row('형제자매',sib.map(x=>esc(x.name)).join(', '))}${row('특이사항',esc(m.memo))}</dl>${kidStat(id)}<button type="button" class="btn wide" data-msg="${esc(id)}" style="margin-top:14px">${cellOf(m)?'셀리더에게 연락':'부모님께 연락'}</button>
     <div class="act"><button type="button" class="btn" data-ed="${esc(id)}">정보 고치기</button><button type="button" class="btn" data-al="${esc(id)}">사진첩 보기</button></div><div class="act">${n?`<button type="button" class="btn" data-forget="${esc(id)}">얼굴 기억 지우기</button>`:''}<button type="button" class="btn go" id="close">닫기</button></div></div>`},
   photo(id){const p=doc('photos',id);if(!p.asset||p.gone)return'';const kids=[...inPhoto(p)].filter(k=>mem(k).name);
-    return`<h2>${md(p.date)} 사진</h2><div class="pv"><img src="/_blob/${esc(p.asset)}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+(w.w==='par'?' 부모':''):w?.no?'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div>
+    return`<h2>${md(p.date)} 사진</h2><div class="pv"><img src="${esc(src(p.asset))}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+(w.w==='par'?' 부모':''):w?.no?'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div>
     <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${esc(mem(k).name)} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div>
     <div class="act"><button type="button" class="btn" id="bad">사진 삭제</button><button type="button" class="btn go" id="close">닫기</button></div>`},
   pick(){const p=doc('photos',ctx.p),f=ctx.f&&p.faces[ctx.f],mk=doc('days',p.date).marks||{},L=members(p.date).sort((a,b)=>!!mk[b.id]-!!mk[a.id]);
@@ -523,6 +540,8 @@ document.addEventListener('click',e=>{
   if(d.al){alb=d.al;view='photo';if($('dlg').open)$('dlg').close();render();scrollTo(0,0)}
   if(d.fv){fv=d.fv;render()}
   if(d.jump){only=d.jump==='all'?'':d.jump;if(view==='list')$('find').value='';else view='check';render();$(view==='list'?'mem':'kids').scrollIntoView()}
+  if(d.bd)open('bday',d.bd==='now'?date.slice(0,7):d.bd);
+  if(d.bdc)navigator.clipboard.writeText(bdText(d.bdc)).then(()=>b.textContent='복사했어요',()=>b.textContent='복사하지 못했어요');
   if(d.wk){weeks+=12;render()}
   if(d.home){alb=null;render();scrollTo(0,0)}
   if(d.v)alb=null;
@@ -561,7 +580,7 @@ function album(s){
   put($('albs'),`<div class="grid"><button class="pc none" data-al="*"><span class="ph">${pic(L[0]?.asset)||face}</span><b>모든 사진</b><small>${L.length}장</small></button>${s.all.slice().sort((a,b)=>(by[b.id]?.length||0)-(by[a.id]?.length||0)).map(m=>`<button class="pc ${m.cls}" data-al="${esc(m.id)}"><span class="ph">${shot(m)||pic(by[m.id]?.[0]?.asset)||face}</span><b>${esc(m.name)}</b><small>${by[m.id]?.length||0}장</small></button>`).join('')}</div>`);
 }
 /* 추억 사진첩 PDF */
-const pull=id=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='/_blob/'+id});
+const pull=id=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;window.Blobs?Blobs.load(id).then(u=>i.src=u,no):i.src='/_blob/'+id});
 async function book(m,l){
   if(!window.jspdf)await Faces.script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   await document.fonts.load('60px Jua','추억'+m.name).catch(()=>{});
@@ -731,6 +750,19 @@ async function give(btn,msg,name,make){
   msg.textContent=m;btn.disabled=false}
 $('xls').onclick=()=>{saveNote();give($('xls'),$('xmsg'),`베이비워십 출석부 ${date}.xlsx`,workbook)};
 $('xexp').onclick=()=>give($('xexp'),$('mmsg'),`베이비워십 교적 ${iso(new Date())}.xlsx`,roster);
+
+// 전체 백업: 모든 기록과 사진을 파일 하나로
+async function backup(){
+  const docs={},blobs={};
+  for(const c in server)for(const id of ids(c)){if(c!=='photos')docs[c+'/'+id]=doc(c,id)}
+  const all=await limit(new Promise((ok,no)=>db.collection('photos').where('date','>=','2000-01-01').where('date','<=','2999-12-31').onSnapshot(q=>ok(q.docs),no)));
+  for(const d of all)if(!d.data().gone)docs['photos/'+d.id]=structuredClone(d.data());
+  const L=[...new Set(Object.values(docs).flatMap(d=>[d.img,d.pimg,d.cut,d.asset]).filter(Boolean))];let n=0;
+  for(const id of L){$('mmsg').textContent=`사진 ${L.length}장 중 ${++n}번째를 담고 있어요.`;
+    const b=await(await fetch(window.Blobs?await Blobs.load(id):'/_blob/'+id)).blob();if(!b.type.startsWith('image/'))throw{code:'photo'};
+    blobs[id]=await new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})}
+  return new Blob([JSON.stringify({kind:'baby-backup',at:iso(new Date()),docs,blobs})],{type:'application/json'})}
+$('bak').onclick=()=>give($('bak'),$('mmsg'),`베이비워십 백업 ${iso(new Date())}.json`,backup);
 
 /* ---------- 시작 ---------- */
 setInterval(clock,10000);
