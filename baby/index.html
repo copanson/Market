@@ -636,7 +636,9 @@ function who(f){ // 이 얼굴이 누구인지
   const n=near(f.v),o=n.find(x=>x.m!==n[0].m);
   return n[0]&&n[0].d<AUTO&&(!o||o.d-n[0].d>.04)?{m:n[0].m,w:n[0].w,auto:1}:null}
 const facesOf=p=>Object.entries(p.faces||{}).filter(([,f])=>f&&f.b);
-function inPhoto(p){const s=new Set;for(const[,f]of facesOf(p)){const w=who(f);if(w?.m)s.add(w.m)}for(const k in p.tags||{})p.tags[k]?s.add(k):s.delete(k);return s}
+// 이 사진이 들어갈 사진첩의 주인들. 부모 얼굴만 나온 사진은 그 아이 사진첩에 넣지 않는다
+// tags: 'hand' 직접 넣음, false 직접 뺌, true 예전 기록(부모 이름을 정할 때도 적혔으므로 부모 얼굴만 있으면 무시)
+function inPhoto(p){const s=new Set,par=new Set;for(const[,f]of facesOf(p)){const w=who(f);if(w?.m)(w.w==='par'?par:s).add(w.m)}for(const k in p.tags||{}){const t=p.tags[k];if(t===false)s.delete(k);else if(t==='hand'||t&&!par.has(k))s.add(k)}return s}
 const blurry=p=>{const F=facesOf(p);return F.length?F.every(([,f])=>f.bl&&(!f.m||f.m==='-')):!!p.bl};
 const photos=()=>ids('photos').map(id=>({id,...doc('photos',id)})).filter(p=>p.asset&&!p.gone);
 const inPeriod=p=>(!$('pfrom').value||p.date>=$('pfrom').value)&&(!$('pto').value||p.date<=$('pto').value);
@@ -645,7 +647,7 @@ function assign(pid,fid,m,w='kid',nm=null){ // 확인할 때마다 그 얼굴을
   w=mem(m).st?'tch':w==='tch'?'kid':w;
   const f=doc('photos',pid).faces[fid],key=pid+'_'+fid;
   if(f.m&&f.m!=='-'&&f.m!==m)learnSave(f.m,key);
-  save('photos/'+pid,{faces:{[fid]:{m,w,nm,ck:{[ME]:m}}},...(m!=='-'?{tags:{[m]:true}}:{})});
+  save('photos/'+pid,{faces:{[fid]:{m,w,nm,ck:{[ME]:m}}},tags:{...(f.m&&f.m!==m&&doc('photos',pid).tags?.[f.m]===true?{[f.m]:null}:{}),...(m!=='-'&&w!=='par'?{[m]:null}:{})}});
   if(m!=='-'&&!f.bl)learnSave(m,key,w,f.v)}
 function setBlur(pid,fid,on){const f=doc('photos',pid).faces[fid],m=f.m;if(on&&m&&m!=='-')learnSave(m,pid+'_'+fid);
   save('photos/'+pid,{faces:{[fid]:on?{bl:1,m:null,w:null,nm:null,ck:null}:{bl:null}},...(on&&m&&m!=='-'?{tags:{[m]:null}}:{})})}
@@ -970,7 +972,7 @@ document.addEventListener('click',e=>{
   if(d.pf&&b.closest('.pv')&&crowded(b))return;
   if(d.ok){const[p,f,m,w]=d.ok.split('|');assign(p,f,m,w)}
   if(d.pf!==undefined){const[p,f]=d.pf.split('|');const x=f&&doc('photos',p).faces[f];ctx={p,f,w:x?(who(x)||near(x.v)[0])?.w:'',from:cur?.kind==='photo'};open('pick',p)}
-  if(d.pm){const c=ctx,w=$('form').elements.w?.value||'kid';if(c.f)assign(c.p,c.f,d.pm,w);else save('photos/'+c.p,{tags:{[d.pm]:true}});if(c.flow){flow.done++;return step1()}c.from?open('photo',c.p):$('dlg').close()}
+  if(d.pm){const c=ctx,w=$('form').elements.w?.value||'kid';if(c.f)assign(c.p,c.f,d.pm,w);else save('photos/'+c.p,{tags:{[d.pm]:'hand'}});if(c.flow){flow.done++;return step1()}c.from?open('photo',c.p):$('dlg').close()}
   if(d.bl!=null){const c=ctx;setBlur(c.p,c.f,!!d.bl);if(c.flow)return step1();c.from?open('photo',c.p):$('dlg').close()}
   if(d.nm){const c=ctx;if(!c.f){$('nq').value='';return $('nl').innerHTML=nameList(doc('photos',c.p),'')}assign(c.p,c.f,'-','kid',d.nm);if(c.flow)return step1();c.from?open('photo',c.p):$('dlg').close()}
   if(d.gu){const[m,w]=d.gu.split('|');assign(ctx.p,ctx.f,m,w);return step1()}
