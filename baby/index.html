@@ -32,7 +32,7 @@ header .w{position:relative;z-index:2;padding-block:6px 7px}
 h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .date{display:flex;align-items:center;background:var(--card);border-radius:99px;flex:none}
 .date button{width:44px;font-size:22px}
-.date label{position:relative;font-family:PTB,sans-serif;font-size:19px;padding:0;cursor:pointer;min-width:94px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.date label.hold{opacity:.5;transition:opacity 1s}
+.date label{position:relative;font-family:PTB,sans-serif;font-size:19px;padding:0;cursor:pointer;min-width:112px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.date label.hold{opacity:.5;transition:opacity 1s}
 .date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .big{display:flex;align-items:end;gap:10px;margin-top:1px;white-space:nowrap}
 #cnt{font-size:28px;line-height:1.05}#cnt small{font-size:19px}
@@ -55,13 +55,11 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .kid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;border-radius:24px;background:var(--card);border:3px dashed var(--line);padding:8px 4px;transition:transform .12s}
 .kid:active{transform:scale(.94)}
-.kid svg{width:56px;height:50px}
 .kid b{font-weight:400;font-size:21px;white-space:nowrap}
 .kid i{font:400 14px/1.2 PTM,system-ui,sans-serif;color:var(--soft)}
 .kid.on{background:var(--c);border:3px solid transparent;color:var(--dark);box-shadow:0 4px 0 #0002}
 .kid.on i{color:var(--dark)}
-.kid .a,.kid.on .z{display:none}.kid.on .a{display:inline}
-@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}.kid{min-height:146px}.kid b{font-size:25px}.kid svg{width:70px;height:62px}h1{font-size:26px}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}.kid{min-height:146px}.kid b{font-size:25px}h1{font-size:26px}}
 /* 반 바로가기 */
 .jump{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;gap:6px;padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:2px solid var(--line);overflow-x:auto;scrollbar-width:none;max-width:1100px;margin:auto}
 .jump button{flex:1 0 auto;border-radius:16px;background:var(--c,var(--line));color:var(--dark);font-size:18px;padding:4px 11px;white-space:nowrap}
@@ -170,11 +168,11 @@ dialog h2{font-size:26px;margin-bottom:12px}
 .pc img.cut,.face2 img.cut{object-fit:contain;padding:7%}
 .pc{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:24px;background:var(--card);border:2px solid var(--line);padding:12px 6px}
 .pc .ph{width:84px;height:84px;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}
-.pc img{width:100%;height:100%;object-fit:cover}.pc .ph svg{width:62px}
+.pc img{width:100%;height:100%;object-fit:cover}
 .pc b{font-weight:400;font-size:21px}.pc small{font:400 14px/1.3 PTM,system-ui,sans-serif;color:var(--soft);overflow-wrap:anywhere;text-align:center}
 .face2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .face2 figure{margin:0;text-align:center}.face2 .ph{aspect-ratio:1;border-radius:26px;background:var(--c,var(--line));display:grid;place-items:center;overflow:hidden;position:relative}
-.face2 img{width:100%;height:100%;object-fit:cover}.face2 .ph svg{width:60%}
+.face2 img{width:100%;height:100%;object-fit:cover}
 .face2 label{display:block;margin-top:6px;position:relative;cursor:pointer;text-align:center;font-family:PTB,sans-serif;font-size:16px;padding:10px 4px}
 .up{position:relative;overflow:hidden;cursor:pointer;text-align:center;font-family:PTB,sans-serif}.up input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
 .up:has(:focus-visible){outline:3px solid var(--go)}
@@ -205,9 +203,6 @@ dialog.big{width:min(900px,calc(100vw - 16px))}
 <script src="face.js"></script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="face" viewBox="0 0 70 62"><ellipse cx="12" cy="33" rx="10" ry="6" fill="#e9b7a4" transform="rotate(-20 12 33)"/><ellipse cx="58" cy="33" rx="10" ry="6" fill="#e9b7a4" transform="rotate(20 58 33)"/><ellipse cx="35" cy="37" rx="20" ry="21" fill="#ffe3d3"/><g fill="#fff" stroke="#e6dfd0" stroke-width="1.5"><circle cx="20" cy="19" r="9"/><circle cx="50" cy="19" r="9"/><circle cx="35" cy="13" r="11"/></g><g fill="#fff"><circle cx="24" cy="19" r="8"/><circle cx="46" cy="19" r="8"/></g></symbol>
-</defs></svg>
 <header>
  <div class="w"><div class="top"><h1>베이비워십 출석부</h1><div class="date"><button id="prev" aria-label="이전 예배">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 예배">›</button></div></div>
   <div class="big jua"><div id="cnt" aria-live="polite"></div><div id="clock"></div></div></div>
@@ -356,13 +351,13 @@ function report(d){
 }
 
 /* ---------- 화면 ---------- */
-const face=`<svg viewBox="0 0 70 62" aria-hidden="true"><use href="#face"/><g fill="none" stroke="#4a4568" stroke-width="2.6" stroke-linecap="round"><g class="z"><path d="M24 37q4 3 7 0M40 37q4 3 7 0"/><path d="M33 47h4"/></g><g class="a"><path d="M24 38q3.500-5 7 0M40 38q3.500-5 7 0"/><path d="M30 45q5 6 10 0"/></g></g><g class="a" fill="#ff9d9d"><circle cx="22" cy="45" r="3.500"/><circle cx="48" cy="45" r="3.500"/></g></svg>`;
+const face='<img class="cut lamb" src="lamb.webp" alt="">';
 const src=id=>window.Blobs?Blobs.src(id):'/_blob/'+id; // 사진 주소
 const pic=id=>/^[\w-]+$/.test(id||'')?`<img src="${src(id)}" alt="" loading="lazy">`:'';
 const cutOn=m=>m.cut&&!m.sq,shot=m=>cutOn(m)?pic(m.cut).replace('<img','<img class="cut"'):pic(m.img);
 // 사진이 없는 아이: 남아는 파란 모자, 여아는 분홍 리본 양. 성별을 모르면 기본 양
 const nf=n=>`<span class="nf">${esc(n)}</span>`; // 아이 이름 글꼴
-const lamb=m=>{const x=m.sex||doc('members',m.id).sex,f={남:'boy',여:'girl'}[x];return f?`<img class="cut lamb" src="lamb-${f}.webp" alt="">`:face};
+const lamb=m=>{const x=m.sex||doc('members',m.id).sex,f={남:'boy',여:'girl'}[x];return f?face.replace('lamb.','lamb-'+f+'.'):face};
 const kid=(x,c,g)=>`<button class="kid ${c}${x.k?' on':''}" id="k-${esc(x.id)}" data-${g?'g':'k'}="${esc(x.id)}" aria-pressed="${!!x.k}">${shot(x)||lamb(x)}<b>${nf(x.name)}</b><i>${x.k?esc((x.k.t?x.k.t+' ':'')+sname(x.k.s)):'눌러서 출석'}</i></button>`;
 // 출석 화면의 이름 버튼 (얼굴 보기를 켜면 큰 얼굴 버튼)
 let faceOn=false;try{faceOn=localStorage.getItem('baby-face')==='1'}catch{}
@@ -394,8 +389,8 @@ function clock(){
 function put(el,h){if(el._h===h)return;const f=document.activeElement?.id;el._h=h;el.innerHTML=h;if(f&&el.contains($(f)))$(f).focus({preventScroll:true})}
 function render(){
   if(date!==iso(new Date())&&mode==='auto')mode='pre';
-  const s=stats(date),wd='일월화수목금토'[D(date).getDay()];
-  $('dlabel').textContent=`${date.slice(5)}(${wd})`;if(document.activeElement!==$('dpick'))$('dpick').value=date;
+  const s=stats(date),wd=['주일',...'월화수목금토'][D(date).getDay()];
+  $('dlabel').textContent=`${md(date)}(${wd})`;if(document.activeElement!==$('dpick'))$('dpick').value=date;
   $('cnt').innerHTML=`${s.on.length}<small> / ${s.all.length}명${s.news.length?` · 새가족 ${s.news.length}`:''}${s.visits.length?` · 방문 ${s.visits.length}`:''}</small>`;
   clock();
   for(const v of['check','sum','list','stat','birth','item','photo'])$(v).hidden=v!==view;
@@ -470,7 +465,7 @@ function open(kind,id,vals){
   if(kind==='mark'){const m=s.all.find(x=>x.id===id);if(!m?.k)return;h=`<h2>${nf(m.name)}</h2>${pS(m.k.s)}${pPar(m.k.p??1)}<button type="button" class="btn wide" data-e="${esc(id)}">교적 카드 보기</button>${act('저장','출석 취소')}`}
   if(PV[kind]){h=PV[kind](id);if(!h)return $('dlg').close()}
   if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
-  if(kind==='svc'){const x=id?doc('days',id):{},L=svcs().filter(d=>d!==id&&d>=plus(date,-60));h=`<h2>주중 예배 ${id?'고치기':'추가'}</h2>${inp('name','예배 이름',x.svc,'placeholder="예) 성탄절 예배" maxlength="20"')}${id?`<p class="jua">${kd(id)}</p>`:inp('day','날짜',D(date).getDay()?date:'','type="date"')}${inp('start','시작 시간',x.start||CUT.map(p2).join(':'),'type="time"')}${act(id?'저장':'추가',id?'예배 삭제':'')}${id?'<button type="button" class="btn wide" data-svnew="1">다른 주중 예배 추가</button>':''}${L.length?`<h3>추가한 주중 예배</h3>${L.map(d=>`<button type="button" class="btn wide" data-svgo="${d}">${d.slice(5)} ${esc(svc(d))}</button>`).join('')}`:''}`}
+  if(kind==='svc'){const x=id?doc('days',id):{},L=svcs().filter(d=>d!==id&&d>=plus(date,-60));h=`<h2>주중 예배 ${id?'고치기':'추가'}</h2>${inp('name','예배 이름',x.svc,'placeholder="예) 성탄절 예배" maxlength="20"')}${id?`<p class="jua">${kd(id)}</p>`:inp('day','날짜',D(date).getDay()?date:'','type="date"')}${inp('start','시작 시간',x.start||CUT.map(p2).join(':'),'type="time"')}${act(id?'저장':'추가',id?'예배 삭제':'')}${id?'<button type="button" class="btn wide" data-svnew="1">다른 주중 예배 추가</button>':''}${L.length?`<h3>추가한 주중 예배</h3>${L.map(d=>`<button type="button" class="btn wide" data-svgo="${d}">${md(d)} ${esc(svc(d))}</button>`).join('')}`:''}`}
   if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pPar(1)}${act('출석하기')}`;
   if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
