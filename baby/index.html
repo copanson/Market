@@ -209,6 +209,8 @@ nav button{padding:0 4px}@media(max-width:430px){nav{gap:1px;padding-inline:4px}
 a.lk{flex:1;text-align:center;text-decoration:none;color:inherit;min-height:54px;padding-top:15px}
 #order{border:2px solid var(--line);border-radius:14px;background:var(--card);min-height:46px;padding:0 10px}
 #qr{text-align:center}.qr{display:block;width:100%;max-height:62dvh;object-fit:contain;background:#fff;border-radius:20px;padding:10px}.qrt{font:400 21px PTB,sans-serif;margin:12px 0 0}#qrmsg{margin:8px 0 0;color:var(--go)}
+.zoom{overflow:auto;border-radius:18px;margin-bottom:10px;touch-action:pan-x pan-y}.zoom.on{overscroll-behavior:contain}.zoom .pv{margin:0;border-radius:0}.zoom .pv img{height:auto}.zoom .pv button span{pointer-events:none}.zoom:not(.on) .many button{border-width:2px;border-radius:8px}.zoom:not(.on) .many button span{display:none}
+.zbar{display:flex;align-items:center;gap:10px;justify-content:space-between}.zbar .btn{width:56px;flex:none;padding:0;font-size:26px}.zbar span{color:var(--soft);font-size:15px;text-align:center}
 dialog.photo{width:min(900px,calc(100vw - 16px))}
 </style>
 <script src="face.js"></script>
@@ -761,6 +763,24 @@ async function portrait(id,kind,file,say){
   use.forEach((q,i)=>learnSave(id,kind+i,kind,Faces.enc(q.v)));
   toast(use.length?'사진을 넣고 얼굴을 기억했어요':noface?'사진을 넣었어요. 얼굴 인식은 불러오지 못했어요':'사진을 넣었어요. 얼굴은 찾지 못했어요')}
 
+/* 사진 확대: + − 버튼, 두 손가락, 얼굴이 몰린 곳은 누르면 먼저 커진다 */
+let zm={id:'',z:1,x:0,y:0};const ZMAX=8,zbox=()=>document.querySelector('#form .zoom');
+function zoomTo(z,cx,cy){ // cx, cy: 상자 안에서 그대로 두고 싶은 자리
+  const o=zbox();if(!o)return;cx??=o.clientWidth/2;cy??=o.clientHeight/2;const v=o.firstElementChild,x=(o.scrollLeft+cx)/v.offsetWidth,y=(o.scrollTop+cy)/v.offsetHeight;
+  if(!o.style.height)o.style.height=o.clientHeight+'px';
+  zm.z=z=Math.min(ZMAX,Math.max(1,z));v.style.width=z*100+'%';o.classList.toggle('on',z>1);o.scrollLeft=x*v.offsetWidth-cx;o.scrollTop=y*v.offsetHeight-cy;zm.x=o.scrollLeft;zm.y=o.scrollTop;if(z===1)o.style.height=''}
+function zoomBack(){const o=zbox();if(!o||zm.z===1)return;const{z,x,y}=zm;zoomTo(z);o.scrollLeft=zm.x=x;o.scrollTop=zm.y=y} // 이름을 정하고 돌아와도 보던 자리
+function crowded(b){ // 옆 얼굴과 너무 가까워 손가락으로 고르기 어려우면 그 자리를 키운다
+  const o=b.closest('.zoom');if(!o||zm.z>=ZMAX)return false;const mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},[x,y]=mid(b);
+  const near=Math.min(...[...o.querySelectorAll('.pv button')].filter(e=>e!==b).map(e=>{const[p,q]=mid(e);return Math.hypot(p-x,q-y)}));if(near>=46)return false;
+  const z=Math.min(ZMAX,zm.z*Math.max(1.6,72/Math.max(near,4))),r=o.getBoundingClientRect();zoomTo(z,x-r.left,y-r.top);
+  const[x2,y2]=mid(b);o.scrollLeft+=x2-r.left-o.clientWidth/2;o.scrollTop+=y2-r.top-o.clientHeight/2;zm.x=o.scrollLeft;zm.y=o.scrollTop;return true}
+{let d0=0,z0=1;const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),f=$('form');
+f.addEventListener('touchstart',e=>{if(e.touches.length===2&&e.target.closest('.zoom')){d0=gap(e.touches)||1;z0=zm.z}},{passive:true});
+f.addEventListener('touchmove',e=>{if(!d0||e.touches.length!==2)return;e.preventDefault();const r=zbox().getBoundingClientRect(),t=e.touches;zoomTo(z0*gap(t)/d0,(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top)},{passive:false});
+for(const n of['touchend','touchcancel'])f.addEventListener(n,e=>{if(e.touches.length<2)d0=0});
+f.addEventListener('scroll',e=>{if(e.target.classList?.contains('zoom')){zm.x=e.target.scrollLeft;zm.y=e.target.scrollTop}},true)}
+
 /* 창에 띄우는 화면 */
 let ctx=null; // 얼굴 고르기: {p,f} 어느 사진의 어느 얼굴
 const crop=(p,f,sz=96)=>{const[x,y,w,h]=f.b,W=sz/Math.min(1,Math.max(w,h/p.r)*1.5),H=W/p.r,cx=(x+w/2)*W-sz/2,cy=(y+h/2)*H-sz/2;return /^[\w-]+$/.test(p.asset)?`background-image:url(${src(p.asset)});background-size:${W.toFixed(1)}px ${H.toFixed(1)}px;background-position:${(-cx).toFixed(1)}px ${(-cy).toFixed(1)}px`:''};
@@ -856,9 +876,9 @@ const PV={
     return`<div class="${clsOf(m)}"><h2>${nf(m.name)} <small style="font-size:18px;color:var(--soft)">${esc([age(m),m.sex,cname(clsOf(m))].filter(Boolean).join(' · '))}</small></h2><div class="face2">${fig('kid',m.img,'아이 사진')}${fig('par',m.pimg,'부모 사진')}</div>${m.img&&assets?`<button type="button" class="btn wide" data-cut="${esc(id)}">${m.cut?(m.sq?'얼굴만 오린 사진으로 보기':'배경 있는 사진으로 보기'):'얼굴만 오리기'}</button>`:''}<p class="hint" id="ppmsg" role="status">${n?`얼굴 사진 ${n}장으로 기억하고 있어요.`:'얼굴이 잘 보이는 사진을 넣으면 사진첩에서 자동으로 찾아요.'}</p>
     <dl>${row('부모',esc(m.parent))}${row('전화번호',m.phone?`<a style="color:inherit" href="tel:${esc(m.phone.replace(/[^\d+]/g,''))}">${esc(m.phone)}</a>`:'')}${row('부모 셀',esc(m.cell))}${row('주소',esc(m.addr))}${row('생일',esc((m.birth||'').replaceAll('-','.')))}${row('형제자매',sib.map(x=>nf(x.name)).join(', '))}${row('특이사항',esc(m.memo))}</dl>${kidStat(id)}<button type="button" class="btn wide" data-msg="${esc(id)}" style="margin-top:14px">${cellOf(m)?'셀리더에게 연락':'부모님께 연락'}</button>
     <div class="act"><button type="button" class="btn" data-ed="${esc(id)}">정보 고치기</button><button type="button" class="btn" data-al="${esc(id)}">사진첩 보기</button></div><div class="act">${n?`<button type="button" class="btn" data-forget="${esc(id)}">얼굴 기억 지우기</button>`:''}<button type="button" class="btn go" id="close">닫기</button></div></div>`},
-  photo(id){const p=doc('photos',id);if(!p.asset||p.gone)return'';const kids=[...inPhoto(p)].filter(k=>mem(k).name);
-    return`<h2>${md(p.date)} 사진</h2><div class="pv"><img src="${esc(src(p.asset))}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+whose(mem(w.m),w.w)+(seen(x,w.m).length>=NEED?' ✓':''):w?.no?x.nm||'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div>
-    <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${nm(mem(k))} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div>
+  photo(id){const p=doc('photos',id);if(!p.asset||p.gone)return'';if(zm.id!==id)zm={id,z:1,x:0,y:0};setTimeout(zoomBack);const kids=[...inPhoto(p)].filter(k=>mem(k).name);
+    return`<h2>${md(p.date)} 사진</h2><div class="zoom" data-id="${esc(id)}"><div class="pv${facesOf(p).length>6?' many':''}"><img src="${esc(src(p.asset))}" style="aspect-ratio:${+p.r||1}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+whose(mem(w.m),w.w)+(seen(x,w.m).length>=NEED?' ✓':''):w?.no?x.nm||'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div></div><div class="zbar"><button type="button" class="btn" data-z="-1" aria-label="사진 작게">−</button><span>두 손가락으로 확대</span><button type="button" class="btn" data-z="1" aria-label="사진 크게">+</button></div>
+    <p class="hint">얼굴 네모를 누르면 이름을 고칠 수 있어요. 여러 명이 붙어 있으면 먼저 커지고, 한 번 더 누르면 골라져요. 아래 이름을 누르면 그 아이 사진첩에서 빠져요.</p><div class="chips">${kids.map(k=>`<button type="button" class="${clsOf(mem(k))}" data-untag="${esc(id)}|${esc(k)}">${nm(mem(k))} ×</button>`).join('')}<button type="button" class="o" data-pf="${esc(id)}|">친구 추가</button></div>
     <div class="act"><button type="button" class="btn" id="bad">사진 삭제</button><button type="button" class="btn go" id="close">닫기</button></div>`},
   pick(){const p=doc('photos',ctx.p),f=ctx.f&&p.faces[ctx.f];
     return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p,f&&(ctx.w||'kid'))}<div class="act">${f?'<button type="button" class="btn" data-pm="-">명단에 없는 사람</button>':''}<button type="button" class="btn" data-back="1">뒤로</button></div>`},
@@ -890,7 +910,9 @@ document.addEventListener('click',e=>{
   if(d.wk){weeks+=12;render()}
   if(d.home){alb=null;render();scrollTo(0,0)}
   if(d.v)alb=null;
-  if(d.ph)open('photo',d.ph);
+  if(d.ph){zm.id='';open('photo',d.ph)}
+  if(d.z)return zoomTo(d.z>0?zm.z*1.6:zm.z/1.6);
+  if(d.pf&&b.closest('.pv')&&crowded(b))return;
   if(d.ok){const[p,f,m,w]=d.ok.split('|');assign(p,f,m,w)}
   if(d.pf!==undefined){const[p,f]=d.pf.split('|');const x=f&&doc('photos',p).faces[f];ctx={p,f,w:x?(who(x)||near(x.v)[0])?.w:'',from:cur?.kind==='photo'};open('pick',p)}
   if(d.pm){const c=ctx,w=$('form').elements.w?.value||'kid';if(c.f)assign(c.p,c.f,d.pm,w);else save('photos/'+c.p,{tags:{[d.pm]:true}});if(c.flow){flow.done++;return step1()}c.from?open('photo',c.p):$('dlg').close()}
