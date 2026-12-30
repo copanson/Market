@@ -16,6 +16,6 @@ r('<body>\n', '<body>\n<div style="padding:4px 8px;background:#262626;color:#fff
 r("얼굴 인식을 불러오지 못했어요. 인터넷을 확인해 주세요.", "샘플에는 얼굴 인식이 빠져 있어서 사진을 올릴 수 없어요.")
 s = re.sub(r'<link rel="manifest"[^>]*>', '', s)
 (out/'index.html').write_text(s)
-for f in ['demo.js','face.js','awake.mp4','icon-192.png','lamb.webp','lamb-boy.webp','lamb-girl.webp','logo.webp','title-call.webp']:
+for f in ['demo.js','face.js','clock.js',*[f'clk-{n}.webp' for n in('frame','eyel','eyer','browl','browr','nose','hour','min')],'awake.mp4','icon-192.png','lamb.webp','lamb-boy.webp','lamb-girl.webp','logo.webp','title-call.webp']:
     if (src/f).exists(): shutil.copy(src/f, out/f)
 shutil.copytree(src/'fonts', out/'fonts')
