@@ -1585,7 +1585,7 @@ function hearts(r){if(calm.matches)return;const v=Math.min(innerWidth,innerHeigh
 let dWin=false,dlT;
 function dlove(on){clearTimeout(dlT);if(on===$('door').classList.contains('love'))return;$('door').classList.toggle('love',on);if(on)dface($('door').classList.contains('soon'));Clk.love(on);if(on)dlT=setTimeout(dlove,2700,false)}
 const dhide=()=>{clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('dmsg').className='';idle()};
-function dmsg(c,img,a,b,undo){dlove(false);dWin=!!undo;dUndo=undo||null;dmAt=Date.now();clearTimeout(dmT);const e=$('dmsg');e.className='';e.innerHTML=`<div class="card ${c}">${img||''}<b>${esc(a)}</b>${b.map(x=>`<p>${esc(x)}</p>`).join('')}${undo?'<button id="dundo">잘못 눌렀어요</button>':''}</div>`;e.hidden=false;
+function dmsg(c,img,a,b,undo){dlove(false);dWin=!!undo;dUndo=undo||null;dmAt=Date.now();clearTimeout(dmT);const e=$('dmsg');e.className='';e.innerHTML=`<div class="card ${c}">${img||''}<b>${esc(a)}</b>${b.map(x=>`<p>${esc(x)}</p>`).join('')}${undo?'<button id="dundo">취소</button>':''}</div>`;e.hidden=false;
   dmT=setTimeout(dfade,2000);idle()}
 const dfade=()=>{clearTimeout(dmT);dUndo=null;$('dmsg').className='out';dmT=setTimeout(dhide,500);if(dWin&&dcl)dlove(true);dWin=false};
 function dtap(id,pg,b){const at=b.getBoundingClientRect(); // 저장하면 단추가 다시 그려지므로 자리를 먼저 재 둔다
