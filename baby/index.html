@@ -13,7 +13,7 @@
 /* 교회 홈페이지에서 가져온 색: 흰 바탕, 먹색 글, 빨강 강조, 부서별 하늘·분홍·초록 */
 --bg:#fff;--ink:#262626;--soft:#666;--card:#fff;--line:#dedede;--sky:#cee7ee;--sky2:#e6f3f7;--grass:#fff;--sun:#cee7ee;
 --go:#ed1c24;--goink:#fff;--dark:#262626;
---love:#f8b6c6;--hope:#abdba5;--faith:#92cfe1;--none:#d9d9d9;--new:#ffd2a6;--visit:#dccdeb}
+--love:#f8b6c6;--hope:#abdba5;--faith:#92cfe1;--none:#d9d9d9;--new:#ffd2a6;--guest:#ffe36b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);letter-spacing:-.3px;font-synthesis:none;font:16px/1.5 OMR,KRM,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -50,7 +50,7 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block
 .btn.go{background:var(--go);color:var(--goink);border-color:transparent}
 .btn.new{background:var(--new);color:var(--dark);border-color:transparent}
 .add{display:flex;gap:8px;flex:1 1 260px}.add .plus{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.add .btn{flex:1 0 auto;min-height:40px;padding:4px 8px;font-size:15px;white-space:nowrap}#tocheck{margin-top:14px}
-.love{--c:var(--love)}.hope{--c:var(--hope)}.faith{--c:var(--faith)}.none,.grad{--c:var(--none)}.new{--c:var(--new)}.visit{--c:var(--visit)}.staff{--c:#d8d0c0}.staff b small{font-size:11px;margin-left:2px;letter-spacing:-.5px}.staff b,#mem .staff b{font-family:OMP,Kidname,KRB,sans-serif}
+.love{--c:var(--love)}.hope{--c:var(--hope)}.faith{--c:var(--faith)}.none,.grad{--c:var(--none)}.new,.visit{--c:var(--guest)}.staff{--c:#d8d0c0}.staff b small{font-size:11px;margin-left:2px;letter-spacing:-.5px}.staff b,#mem .staff b{font-family:OMP,Kidname,KRB,sans-serif}
 .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .sec h2{font-size:23px;background:var(--c);color:var(--dark);border-radius:4px;padding:7px 14px}
 .sec>span{font-family:OMR,KRB,sans-serif;font-size:18px;color:var(--soft)}
@@ -535,7 +535,7 @@ function clock(){
   $('clock').textContent=[svc(date),!today?'':m>0?(m<=60?`예배 시작까지 ${m}분`:'지금 누르면 예배 전 출석'):'지금 누르면 예배 후 출석',awakeOn()&&'화면 켜 두는 중'].filter(Boolean).join(' · ');
 }
 // 반 이름과 제목의 '선생님'은 어디에 나오든 아이 이름과 같은 글꼴로 (태그 속성과 글상자 안은 건드리지 않는다)
-const popc=h=>h.replace(/<textarea[^]*?<\/textarea>|(사랑반|소망반|믿음반|(?<=>)선생님(?=<))(?=[^<>]*<)/g,(a,n)=>n?`<span class="nf">${n}</span>`:a);
+const popc=h=>h.replace(/<textarea[^]*?<\/textarea>|(사랑반|소망반|믿음반|(?<=>)(?:선생님|새가족·방문|새가족)(?=<))(?=[^<>]*<)/g,(a,n)=>n?`<span class="nf">${n}</span>`:a);
 // 설명글이 화면에 나올 때마다 문장마다 한 줄씩 나누고 마침표는 뺀다. 긴 문장은 쉼표에서 한 번 더 나눈다
 const TELL='p:not(.where),#toast span,#net,[role=alert]',SENT=/(?<=[요다오까][.!?]) +(?=\S)/,PART=/(?<=[가-힣](?:고|나|면|서|며|니),) +(?=\S)/;
 function lines(n){const e=n.nodeType===1?n:n.parentElement,up=e?.closest(TELL);if(!e||e.closest('.ln'))return;
