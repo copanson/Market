@@ -276,7 +276,7 @@ body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
 #door #dnames .on{box-shadow:inset 0 0 0 5px var(--ink)}
 #dmsg{position:absolute;inset:0;display:grid;place-items:center;padding:4vmin;z-index:2;background:#0004}#dmsg.out{opacity:0;pointer-events:none;transition:opacity .5s}
 #dmsg .card{display:grid;justify-items:center;gap:1.6vmin;max-width:100%;min-width:min(56vmin,100%);padding:4vmin 6vmin;border-radius:5vmin;border:1vmin solid #fff;box-shadow:0 2vmin 6vmin #0005;animation:pop .25s cubic-bezier(.3,1.5,.6,1)}@keyframes pop{from{transform:scale(.7)}}
-#dmsg img{width:22vmin;height:22vmin;object-fit:contain}#dmsg b{font:400 clamp(36px,9.5vmin,120px)/1.1 OMP,KRB,sans-serif;word-break:keep-all}
+#dmsg img{width:22vmin;height:22vmin;object-fit:contain}#dmsg img:not(.lamb){width:32vmin;height:32vmin}#dmsg img:not(.lamb,.cut){object-fit:cover;border-radius:50%;border:.8vmin solid #fff}#dmsg b{font:400 clamp(36px,9.5vmin,120px)/1.1 OMP,KRB,sans-serif;word-break:keep-all}
 #dmsg p{margin:0;font:400 clamp(24px,5.6vmin,70px)/1.25 OMP,KRB,sans-serif;word-break:keep-all}#dmsg button{background:#fff;border-radius:2vmin;padding:1.4vmin 3.4vmin;margin-top:1vmin;font-size:clamp(17px,2.8vmin,30px)}
 @media(orientation:landscape){#dnow .dt{font-size:min(15vmin,9.500vw)}#door{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:3vmin}#dcls{grid-area:1/2/4/3;grid-template:repeat(3,minmax(0,1fr)) minmax(0,.6fr)/minmax(0,1fr);padding-top:44px}#dcls button{padding:0;font-size:clamp(34px,13vmin,130px)}#dcls .staff{font-size:clamp(24px,7vmin,70px)}}
 #dnames button:not(.on),#dback,.dt2 button,#dcls .staff{border:2px solid #c6c9cd}
@@ -1598,7 +1598,8 @@ function dmsg(c,img,a,b,undo){dlove(false);dWin=!!undo;dUndo=undo||null;dmAt=Dat
 const dfade=()=>{clearTimeout(dmT);dUndo=null;$('dmsg').className='out';dmT=setTimeout(dhide,500);if(dWin&&dcl)dlove(true);dWin=false};
 function dtap(id,pg,b){const at=b.getBoundingClientRect(); // 저장하면 단추가 다시 그려지므로 자리를 먼저 재 둔다
   dcl=DPG[[...$('dnames').children].indexOf(pg)];
-  const{t,real,cut,m,n}=dday(),x=dkids(dcl).find(k=>k.id===id);if(!x)return;const tc=dcl==='staff',f=tc?'staff':'marks',who=x.name+(tc?' 선생님':' 친구'),im=lamb(x);
+  const{t,real,cut,m,n}=dday(),x=dkids(dcl).find(k=>k.id===id);if(!x)return;const tc=dcl==='staff',f=tc?'staff':'marks',who=x.name+(tc?' 선생님':' 친구'),im=shot(x)||lamb(x); // 교적 사진이 있으면 그 사진
+
   const late=real?tc?m>cut+TCUT:m>=cut:!!(dtry++%2);
   if(real){if(doc('days',t)[f]?.[id])return dmsg(x.cls,im,who,['벌써 출석했어요!']);
     if(locked(t))return dmsg('none','','오늘 출석은 마감했어요',['선생님께 말씀해 주세요']);
