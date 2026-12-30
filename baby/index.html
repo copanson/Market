@@ -247,6 +247,33 @@ a.lk{flex:1;text-align:center;text-decoration:none;color:inherit;min-height:54px
 label.f.pd{display:flex;align-items:center;gap:12px;white-space:nowrap}label.f.pd input{flex:1;width:0;min-width:0;margin:0}
 dialog.photo{width:min(900px,calc(100vw - 16px))}
 @media(max-width:374px){.add{gap:5px}.add .btn{padding-inline:3px}.add .plus{margin-right:2px}}
+/* 입구 출석 화면 */
+body.door{overflow:hidden;padding:0}body.door>:not(#door,dialog,#net){display:none!important}
+body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
+#door{position:fixed;inset:0;z-index:50;background:var(--sky);display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:1.6vmin;padding:max(2vmin,env(safe-area-inset-top,0px)) 3vmin max(3vmin,env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;text-align:center}
+#dclk{position:relative;pointer-events:none}#dclk svg{position:absolute;inset:0;width:100%;height:100%}
+#dclk .n{font:400 17px OMP,KRB,sans-serif;text-anchor:middle;fill:var(--ink)}#dclk line{stroke-linecap:round}
+#dsec{transition:transform .2s cubic-bezier(.3,2.6,.6,.8)}
+#dnow{line-height:1}.dt{display:inline-block;font:400 clamp(64px,17vmin,190px)/1 OMP,KRB,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+#dsay{display:block;font-size:clamp(17px,3vmin,30px);line-height:1.3;margin-top:1vmin}
+#door.soon .dt{color:var(--go);animation:beat 1s infinite}
+@keyframes beat{0%,100%{transform:scale(1);opacity:1}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.13)}56%{transform:scale(1);opacity:1}78%{opacity:.25}}
+#dcls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vmin}
+#dcls button{font:400 clamp(34px,9.5vmin,110px)/1 OMP,KRB,sans-serif;letter-spacing:0;padding:4.5vmin 0;border-radius:3vmin;box-shadow:0 1vmin 0 #0002}#dcls button:active,#dnames button:active{transform:translateY(4px);box-shadow:none}
+#door .love{background:var(--love)}#door .hope{background:var(--hope)}#door .faith{background:var(--faith)}#door .staff{background:var(--sun)}#dcls .staff{background:#fff;grid-column:1/-1;font-size:clamp(26px,5.5vmin,64px);padding:2.4vmin 0}#dcls .faith{box-shadow:0 1vmin 0 #0002,inset 0 0 0 4px #fff}#door .none{background:var(--none)}
+#dlist{display:none}#door.list #dnow,#door.list #dcls{display:none}
+#door.list #dclk{position:absolute;inset:3vmin;opacity:.3}
+#door.list #dlist{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.6vmin;padding:max(2vmin,env(safe-area-inset-top,0px)) 2vmin max(2vmin,env(safe-area-inset-bottom,0px))}
+.dh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}.dh h2{font:400 clamp(30px,7vmin,76px)/1 OMP,KRB,sans-serif;padding:1.4vmin 4vmin;border-radius:2vmin}
+.dh .dt{font-size:clamp(28px,7vmin,76px);justify-self:end;padding-right:2vmin}#dback{justify-self:start;background:#fff;border-radius:2vmin;padding:1.6vmin 3vmin;font-size:clamp(18px,3.6vmin,36px);white-space:nowrap}
+#dnames{display:grid;gap:1.2vmin}#dnames button{background:#ffffffe0;border-radius:2vmin;font:400 24px/1.05 OMP,KRB,sans-serif;letter-spacing:0;white-space:nowrap;box-shadow:0 .7vmin 0 #0002;padding:0}
+#door #dnames .on{box-shadow:inset 0 0 0 5px var(--ink)}
+#dmsg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:2.5vmin;padding:4vmin;z-index:2}
+#dmsg img{width:30vmin;height:30vmin;object-fit:contain}#dmsg b{font:400 clamp(44px,13vmin,170px)/1.1 OMP,KRB,sans-serif;word-break:keep-all}
+#dmsg p{margin:0;font:400 clamp(28px,7.5vmin,96px)/1.25 OMP,KRB,sans-serif;word-break:keep-all}#dmsg button{background:#fff;border-radius:2vmin;padding:1.6vmin 4vmin;font-size:clamp(18px,3.4vmin,34px)}
+@media(orientation:landscape){#door{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:3vmin}#dcls{grid-area:1/2/3/3;grid-template:repeat(3,minmax(0,1fr)) minmax(0,.6fr)/minmax(0,1fr);padding-top:44px}#dcls button{padding:0;font-size:clamp(34px,13vmin,130px)}#dcls .staff{font-size:clamp(24px,7vmin,70px)}}
+#dout{position:absolute;right:1.5vmin;top:max(1.5vmin,env(safe-area-inset-top,0px));font-size:15px;color:#4c5d63;padding:6px 10px}#door.list #dout{display:none}
+#dpre{position:absolute;left:1.5vmin;top:max(1.5vmin,env(safe-area-inset-top,0px));font-size:15px;color:#4c5d63;padding:6px 10px}#door.list #dpre{display:none}
 </style>
 <script src="face.js"></script>
 </head>
@@ -274,7 +301,7 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
  <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><button class="btn wide" id="xform">엑셀로 내보내기</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p></section>
 </div></main>
 
-<main id="list" class="w" hidden><input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div><div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p></main>
+<main id="list" class="w" hidden><input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div><div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><button class="btn wide" id="godoor">입구 출석 화면 열기</button><p class="hint" id="mmsg" role="status"></p></main>
 
 <main id="stat" class="w" hidden>
  <div class="jump" id="jump3" role="group" aria-label="통계 볼 반"></div>
@@ -309,6 +336,14 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
 
 <div id="dock" role="search" hidden><div class="more"><div><div id="found" aria-live="polite"></div><div id="cho" role="group" aria-label="초성으로 찾기"></div></div></div><div class="dk"><input id="nfind" type="text" enterkeyhint="search" autocomplete="off" placeholder="이름이나 초성으로 찾기" aria-label="이름이나 초성으로 찾기" tabindex="-1"><button id="sopen" aria-label="이름 찾기 열기" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="s1" d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 20 20"/><path class="s2" d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
 <nav><button data-v="check">출석</button><button data-v="stat">통계</button><button data-v="list">교적</button><button data-v="birth">생일</button><button data-v="item">물건</button><button data-v="photo">사진첩</button></nav>
+<div id="door" hidden>
+ <div id="dclk" aria-hidden="true"><svg viewBox="-100 -100 200 200"><circle r="96" fill="#fff" stroke="#262626" stroke-width="5"/><line x1="0.00" y1="-83.00" x2="0.00" y2="-90.00" stroke="#262626" stroke-width="2.6"/><line x1="8.99" y1="-85.53" x2="9.41" y2="-89.51" stroke="#262626" stroke-width="1"/><line x1="17.88" y1="-84.12" x2="18.71" y2="-88.03" stroke="#262626" stroke-width="1"/><line x1="26.58" y1="-81.79" x2="27.81" y2="-85.60" stroke="#262626" stroke-width="1"/><line x1="34.98" y1="-78.56" x2="36.61" y2="-82.22" stroke="#262626" stroke-width="1"/><line x1="41.50" y1="-71.88" x2="45.00" y2="-77.94" stroke="#262626" stroke-width="2.6"/><line x1="50.55" y1="-69.58" x2="52.90" y2="-72.81" stroke="#262626" stroke-width="1"/><line x1="57.55" y1="-63.91" x2="60.22" y2="-66.88" stroke="#262626" stroke-width="1"/><line x1="63.91" y1="-57.55" x2="66.88" y2="-60.22" stroke="#262626" stroke-width="1"/><line x1="69.58" y1="-50.55" x2="72.81" y2="-52.90" stroke="#262626" stroke-width="1"/><line x1="71.88" y1="-41.50" x2="77.94" y2="-45.00" stroke="#262626" stroke-width="2.6"/><line x1="78.56" y1="-34.98" x2="82.22" y2="-36.61" stroke="#262626" stroke-width="1"/><line x1="81.79" y1="-26.58" x2="85.60" y2="-27.81" stroke="#262626" stroke-width="1"/><line x1="84.12" y1="-17.88" x2="88.03" y2="-18.71" stroke="#262626" stroke-width="1"/><line x1="85.53" y1="-8.99" x2="89.51" y2="-9.41" stroke="#262626" stroke-width="1"/><line x1="83.00" y1="-0.00" x2="90.00" y2="-0.00" stroke="#262626" stroke-width="2.6"/><line x1="85.53" y1="8.99" x2="89.51" y2="9.41" stroke="#262626" stroke-width="1"/><line x1="84.12" y1="17.88" x2="88.03" y2="18.71" stroke="#262626" stroke-width="1"/><line x1="81.79" y1="26.58" x2="85.60" y2="27.81" stroke="#262626" stroke-width="1"/><line x1="78.56" y1="34.98" x2="82.22" y2="36.61" stroke="#262626" stroke-width="1"/><line x1="71.88" y1="41.50" x2="77.94" y2="45.00" stroke="#262626" stroke-width="2.6"/><line x1="69.58" y1="50.55" x2="72.81" y2="52.90" stroke="#262626" stroke-width="1"/><line x1="63.91" y1="57.55" x2="66.88" y2="60.22" stroke="#262626" stroke-width="1"/><line x1="57.55" y1="63.91" x2="60.22" y2="66.88" stroke="#262626" stroke-width="1"/><line x1="50.55" y1="69.58" x2="52.90" y2="72.81" stroke="#262626" stroke-width="1"/><line x1="41.50" y1="71.88" x2="45.00" y2="77.94" stroke="#262626" stroke-width="2.6"/><line x1="34.98" y1="78.56" x2="36.61" y2="82.22" stroke="#262626" stroke-width="1"/><line x1="26.58" y1="81.79" x2="27.81" y2="85.60" stroke="#262626" stroke-width="1"/><line x1="17.88" y1="84.12" x2="18.71" y2="88.03" stroke="#262626" stroke-width="1"/><line x1="8.99" y1="85.53" x2="9.41" y2="89.51" stroke="#262626" stroke-width="1"/><line x1="0.00" y1="83.00" x2="0.00" y2="90.00" stroke="#262626" stroke-width="2.6"/><line x1="-8.99" y1="85.53" x2="-9.41" y2="89.51" stroke="#262626" stroke-width="1"/><line x1="-17.88" y1="84.12" x2="-18.71" y2="88.03" stroke="#262626" stroke-width="1"/><line x1="-26.58" y1="81.79" x2="-27.81" y2="85.60" stroke="#262626" stroke-width="1"/><line x1="-34.98" y1="78.56" x2="-36.61" y2="82.22" stroke="#262626" stroke-width="1"/><line x1="-41.50" y1="71.88" x2="-45.00" y2="77.94" stroke="#262626" stroke-width="2.6"/><line x1="-50.55" y1="69.58" x2="-52.90" y2="72.81" stroke="#262626" stroke-width="1"/><line x1="-57.55" y1="63.91" x2="-60.22" y2="66.88" stroke="#262626" stroke-width="1"/><line x1="-63.91" y1="57.55" x2="-66.88" y2="60.22" stroke="#262626" stroke-width="1"/><line x1="-69.58" y1="50.55" x2="-72.81" y2="52.90" stroke="#262626" stroke-width="1"/><line x1="-71.88" y1="41.50" x2="-77.94" y2="45.00" stroke="#262626" stroke-width="2.6"/><line x1="-78.56" y1="34.98" x2="-82.22" y2="36.61" stroke="#262626" stroke-width="1"/><line x1="-81.79" y1="26.58" x2="-85.60" y2="27.81" stroke="#262626" stroke-width="1"/><line x1="-84.12" y1="17.88" x2="-88.03" y2="18.71" stroke="#262626" stroke-width="1"/><line x1="-85.53" y1="8.99" x2="-89.51" y2="9.41" stroke="#262626" stroke-width="1"/><line x1="-83.00" y1="0.00" x2="-90.00" y2="0.00" stroke="#262626" stroke-width="2.6"/><line x1="-85.53" y1="-8.99" x2="-89.51" y2="-9.41" stroke="#262626" stroke-width="1"/><line x1="-84.12" y1="-17.88" x2="-88.03" y2="-18.71" stroke="#262626" stroke-width="1"/><line x1="-81.79" y1="-26.58" x2="-85.60" y2="-27.81" stroke="#262626" stroke-width="1"/><line x1="-78.56" y1="-34.98" x2="-82.22" y2="-36.61" stroke="#262626" stroke-width="1"/><line x1="-71.88" y1="-41.50" x2="-77.94" y2="-45.00" stroke="#262626" stroke-width="2.6"/><line x1="-69.58" y1="-50.55" x2="-72.81" y2="-52.90" stroke="#262626" stroke-width="1"/><line x1="-63.91" y1="-57.55" x2="-66.88" y2="-60.22" stroke="#262626" stroke-width="1"/><line x1="-57.55" y1="-63.91" x2="-60.22" y2="-66.88" stroke="#262626" stroke-width="1"/><line x1="-50.55" y1="-69.58" x2="-52.90" y2="-72.81" stroke="#262626" stroke-width="1"/><line x1="-41.50" y1="-71.88" x2="-45.00" y2="-77.94" stroke="#262626" stroke-width="2.6"/><line x1="-34.98" y1="-78.56" x2="-36.61" y2="-82.22" stroke="#262626" stroke-width="1"/><line x1="-26.58" y1="-81.79" x2="-27.81" y2="-85.60" stroke="#262626" stroke-width="1"/><line x1="-17.88" y1="-84.12" x2="-18.71" y2="-88.03" stroke="#262626" stroke-width="1"/><line x1="-8.99" y1="-85.53" x2="-9.41" y2="-89.51" stroke="#262626" stroke-width="1"/><text class="n" x="35.0" y="-54.6">1</text><text class="n" x="60.6" y="-29.0">2</text><text class="n" x="70.0" y="6.0">3</text><text class="n" x="60.6" y="41.0">4</text><text class="n" x="35.0" y="66.6">5</text><text class="n" x="0.0" y="76.0">6</text><text class="n" x="-35.0" y="66.6">7</text><text class="n" x="-60.6" y="41.0">8</text><text class="n" x="-70.0" y="6.0">9</text><text class="n" x="-60.6" y="-29.0">10</text><text class="n" x="-35.0" y="-54.6">11</text><text class="n" x="-0.0" y="-64.0">12</text><line id="dhour" y1="8" y2="-46" stroke="#262626" stroke-width="7"/><line id="dmin" y1="10" y2="-66" stroke="#262626" stroke-width="4.5"/><g id="dsec"><line y1="18" y2="-78" stroke="#ed1c24" stroke-width="1.8"/></g><circle r="5" fill="#ed1c24"/></svg></div>
+ <div id="dnow"><b class="dt"></b><span id="dsay"></span></div>
+ <div id="dcls"></div>
+ <section id="dlist"><div class="dh"><button id="dback">‹ 반 고르기</button><h2 id="dname"></h2><b class="dt"></b></div><div id="dnames"></div></section>
+ <button id="dpre" hidden>5분 전 모습 보기</button><button id="dout">관리자</button>
+ <div id="dmsg" role="status" hidden></div>
+</div>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 <div id="selbar" role="group" aria-label="고른 사진" hidden><div class="top"><b id="selcnt" aria-live="polite"></b><button class="btn" id="selall">모두 선택</button><button class="btn" id="selx">취소</button></div><p class="hint" id="selmsg" role="status"></p><div class="act"><button class="btn go" id="selget">선택받기</button><button class="btn" id="seldel">선택삭제</button></div></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
@@ -383,12 +418,13 @@ async function pwGo(kind,d,v,err){
   pwBusy=true;err('확인하고 있어요.');
   try{
     const g=await limit(db.doc('config/app').get());if(g.metadata?.fromCache)throw 0;const adm=g.data()?.adm;
+    if(!adm&&kind==='lockout'){$('dlg').close();return doorSet(false)}
     if(!adm&&!v.pw2){pwBusy=false;return open('lock',d)}
-    if(adm&&!('pw' in v)){pwBusy=false;server.config.app=merge(server.config.app||{},{adm});open('lock',d);return say('비밀번호가 이미 정해져 있어요.')}
+    if(adm&&!('pw' in v)){pwBusy=false;server.config.app=merge(server.config.app||{},{adm});open(kind,d);return say('비밀번호가 이미 정해져 있어요.')}
     if(adm&&await hashPw(v.pw,adm.s)!==adm.h){miss++;missAt=Date.now();return say('비밀번호가 맞지 않아요.')}
     miss=0;
     if('pw2' in v){if(v.pw2.length<4)return say('비밀번호는 네 글자 이상으로 정해 주세요.');if(v.pw2!==v.pw3)return say('두 번 적은 비밀번호가 서로 달라요.');save('config/app',{adm:await newPw(v.pw2)})}
-    if(cur?.kind===kind)$('dlg').close();kind==='lockpw'?toast('비밀번호를 바꿨어요'):openDay(d)
+    if(cur?.kind===kind)$('dlg').close();if(kind==='lockout')return doorSet(false);kind==='lockpw'?toast('비밀번호를 바꿨어요'):openDay(d)
   }catch{say('인터넷을 확인하고 다시 해 주세요.')}finally{pwBusy=false}}
 
 /* ---------- 계산 ---------- */
@@ -421,7 +457,7 @@ const stamp=()=>{const n=new Date();return{s:nowMode(),t:date===iso(n)?p2(n.getH
 const bare=x=>x.replace(/\((모|부)\)/g,'');
 const sfull=x=>esc(x.name)+(x.role?`<small>${esc(x.role)}</small>`:'');
 const sage=m=>m.age?+m.age+ +date.slice(0,4)-(m.ay||+date.slice(0,4)):'';
-const stag=x=>`<button class="tag staff${x.k?' on':''}" data-tc="${esc(x.id)}" aria-pressed="${!!x.k}"><b class="${[...x.name].length>4?'long':''}">${sfull(x)}</b>${x.k?`<i>${sname(x.k.s)}</i>`:''}</button>`;
+const stag=x=>`<button class="tag staff${x.k?' on':''}" data-tc="${esc(x.id)}" aria-pressed="${!!x.k}"><b class="${[...x.name].length>4?'long':''}">${sfull(x)}</b>${x.k?`<i>${x.k.l?"지각":sname(x.k.s)}</i>`:''}</button>`;
 const sname=s=>s==='pre'?'예배 전':'예배 후';
 /* 월간 출석현황: 그 달의 마지막 예배에 나온다 */
 // 음력 명절은 해마다 달라 표로 둔다(2026~2035년): 설날, 부처님오신날, 추석
@@ -465,7 +501,7 @@ const kid=(x,c,g)=>`<button class="kid ${c}${x.k?' on':''}" id="k-${esc(x.id)}" 
 // 출석 화면의 이름 버튼 (얼굴 보기를 켜면 큰 얼굴 버튼)
 let faceOn=false;try{faceOn=localStorage.getItem('baby-face')==='1'}catch{}
 const tag=(x,c,g)=>`<button class="tag ${c}${x.k?' on':''}" data-${g?'g':'k'}="${esc(x.id)}" aria-pressed="${!!x.k}"><b class="${[...x.name].length>4?'long':''}">${nf(x.name)}</b>${x.k?`<i>${sname(x.k.s)}</i>`:''}</button>`;
-const skid=x=>`<button class="kid staff${x.k?' on':''}" data-tc="${esc(x.id)}" aria-pressed="${!!x.k}">${shot(x)||lamb(x)}<b>${sfull(x)}</b><i>${x.k?sname(x.k.s):'눌러서 출석'}</i></button>`;
+const skid=x=>`<button class="kid staff${x.k?' on':''}" data-tc="${esc(x.id)}" aria-pressed="${!!x.k}">${shot(x)||lamb(x)}<b>${sfull(x)}</b><i>${x.k?x.k.l?'지각':sname(x.k.s):'눌러서 출석'}</i></button>`;
 /* 이름 찾기: 글자, 초성, 쓰다 만 글자(기 → 김) 모두 */
 const CHO=[...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'],TWO={ㄳ:'ㄱㅅ',ㄵ:'ㄴㅈ',ㄶ:'ㄴㅎ',ㄺ:'ㄹㄱ',ㄻ:'ㄹㅁ',ㄼ:'ㄹㅂ',ㄽ:'ㄹㅅ',ㄾ:'ㄹㅌ',ㄿ:'ㄹㅍ',ㅀ:'ㄹㅎ',ㅄ:'ㅂㅅ'},ONE={ㄲ:'ㄱ',ㄸ:'ㄷ',ㅃ:'ㅂ',ㅆ:'ㅅ',ㅉ:'ㅈ'};
 const plain=t=>[...String(t||'').normalize('NFC').replace(/[\s-]/g,'').replace(/[ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ]/g,c=>TWO[c]).toLowerCase()];
@@ -474,8 +510,8 @@ const same=(a,c)=>{if(a===c)return true;if(CHO.includes(c))return cho(a)===(ONE[
 const findAt=(name,q)=>{const N=plain(name),Q=plain(q);for(let i=0;i+Q.length<=N.length;i++)if(Q.every((c,j)=>same(N[i+j],c)))return i;return-1};
 const sec=(c,t,n,body,cl='grid')=>`<div class="sec ${c}"><h2>${t}</h2><span>${n}</span></div><div class="${cl}">${body}</div>`;
 /* 주일 10:30~11:00에 이 앱이 화면에 떠 있을 때만 화면을 켜 둔다 */
-const AWAKE=[[10,30],[11,0]];let wl=null,wlAsk=false,reel=null; // wl: 켜 둠 잠금, reel: 잠금을 못 쓰는 곳에서 대신 트는 소리 없는 영상
-const awakeTime=()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes(),t=iso(n),off=svc(t)?cutOf(t)-CUT[0]*60-CUT[1]:0,[a,b]=AWAKE.map(x=>x[0]*60+x[1]+off);return!document.hidden&&(n.getDay()===0||!!svc(t))&&m>=a&&m<b};
+let doorOn=false;const AWAKE=[[10,30],[11,0]];let wl=null,wlAsk=false,reel=null; // wl: 켜 둠 잠금, reel: 잠금을 못 쓰는 곳에서 대신 트는 소리 없는 영상
+const awakeTime=()=>{if(doorOn)return!document.hidden;const n=new Date(),m=n.getHours()*60+n.getMinutes(),t=iso(n),off=svc(t)?cutOf(t)-CUT[0]*60-CUT[1]:0,[a,b]=AWAKE.map(x=>x[0]*60+x[1]+off);return!document.hidden&&(n.getDay()===0||!!svc(t))&&m>=a&&m<b};
 const awakeOn=()=>!!wl||!!reel&&!reel.paused;
 async function awake(){
   if(!awakeTime()){wl?.release().catch(()=>{});wl=null;reel?.pause();return}
@@ -601,6 +637,7 @@ function open(kind,id,vals){
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${id?'':'<button type="button" class="btn wide" data-tadd="1">선생님 추가하기</button>'}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
   const pw=(n,l,a='current')=>inp(n,l,'',`type="password" autocomplete="${a}-password" maxlength="40"`);
   if(kind==='lock'){const has=doc('config','app').adm;h=has?`<h2>잠금해제</h2><p class="hint">관리자 비밀번호를 넣으면 ${kd(id)} 출석을 고칠 수 있어요.</p>${pw('pw','관리자 비밀번호')}${act('잠금해제')}<button type="button" class="btn wide" data-pwc="1" style="margin-top:10px">비밀번호 바꾸기</button>`:`<h2>비밀번호 정하기</h2><p class="hint">저장한 출석을 고칠 때 쓰는 관리자 비밀번호예요. 처음 한 번만 정하면 돼요.</p>${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('정하기')}`}
+  if(kind==='lockout')h=`<h2>입구 화면 나가기</h2>${doc('config','app').adm?pw('pw','관리자 비밀번호'):''}${act('나가기')}`;
   if(kind==='lockpw')h=`<h2>비밀번호 바꾸기</h2>${pw('pw','지금 비밀번호')}${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('바꾸기')}`;
   sgHide();f.innerHTML=popc(h);$('dlg').classList.toggle('photo',kind==='photo');f.classList.toggle('pvw',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
@@ -626,7 +663,7 @@ function bad(kind,id){
 }
 $('form').addEventListener('submit',e=>{
   e.preventDefault();if(!cur)return;const v=vals(),{kind,id}=cur,err=t=>$('err').textContent=t;
-  if(kind==='lock'||kind==='lockpw')return void pwGo(kind,id,v,err);
+  if(kind.startsWith('lock'))return void pwGo(kind,id,v,err);
   for(const k in v)if(typeof v[k]==='string')v[k]=v[k].trim();
   if(DAYK.includes(kind)&&locked(date)||kind==='svc'&&id&&locked(id)){$('dlg').close();return lockMsg()}
   if(kind==='item')return saveItem(id,v,err);
@@ -636,7 +673,7 @@ $('form').addEventListener('submit',e=>{
     $('dlg').close();save('days/'+d,{date:d,svc:v.name,start:v.start||null,...(id?{}:{lock:null,open:d<today()?today():null})});go(d);return toast(`${kd(d)} ${v.name} ${id?'저장':'추가'}했어요`)}
   const p=+(v.p??1),keep={sex:v.sex||'',parent:v.parent||'',phone:v.phone||'',birth:v.birth||'',cell:v.cell||'',addr:v.addr||'',memo:v.memo||''};
   if(kind==='mark')save('days/'+date,{marks:{[id]:{s:v.s,p}}});
-  if(kind==='tmark')save('days/'+date,{staff:{[id]:{s:v.s}}});
+  if(kind==='tmark')save('days/'+date,{staff:{[id]:{s:v.s,...(doc('days',date).staff?.[id]?.l?{l:null}:{})}}});
   if(kind==='staff')save('staff/'+(id||uid()),{name:v.name,role:v.role||'',sex:v.sex||'',age:+v.age||null,ay:+v.age?+date.slice(0,4):null,phone:v.phone||'',cell:v.cell||'',...(id?{until:null}:{from:date})});
   if(kind==='guest'){save('days/'+date,{guests:{[id]:{name:v.name,s:v.s,p,...('note' in v?{note:v.note}:{})}}});if(ids('members').includes('g'+id))save('members/g'+id,{name:v.name})}
   if(kind==='visit'||kind==='new'){only='';
@@ -1433,6 +1470,54 @@ async function backup(){
   return new Blob([JSON.stringify({kind:'baby-backup',at:iso(new Date()),docs,blobs})],{type:'application/json'})}
 $('bak').onclick=()=>give($('bak'),$('mmsg'),`베이비워십 백업 ${iso(new Date())}.json`,backup);
 
+/* ---------- 입구 출석 화면 ---------- */
+// 입구에 세워 두는 태블릿용. 주소 끝에 #door를 붙이거나 교적 맨 아래 단추로 연다. 같은 저장소의 days/날짜에 적으므로 출석부에 바로 나온다
+// 예배 10분 전부터 받고, 시작 시각부터는 지각(예배 후). 예배가 없는 날은 연습이라 적지 않는다
+let dcl='',dmT,idleT,dUndo=null,dmAt=0,dtry=0,dpre=false;const DORD=['love','faith','hope'],TCUT=-65; // 선생님은 예배 65분 전(9시 35분)까지
+const dday=()=>{const n=new Date(),t=iso(n),real=n.getDay()===0||!!svc(t),cut=cutOf(t),m=n.getHours()*60+n.getMinutes();return{t,n,real,cut,m,on:real?t:home()}};
+const dkids=c=>{const{on}=dday();return c==='staff'?staff(on).map(m=>({...m,cls:'staff'})):members(on).filter(m=>m.cls===c).sort((a,b)=>a.name.localeCompare(b.name,'ko'))};
+const dsoon=(m,cut)=>m>=cut-5&&m<cut||m>=cut+TCUT-5&&m<=cut+TCUT;
+const hm=m=>`${Math.floor(m/60)}시${m%60?` ${m%60}분`:''}`;
+function doorSet(on){if(on===doorOn)return;doorOn=on;$('door').hidden=!on;document.body.classList.toggle('door',on);try{on?localStorage.setItem('baby-door','1'):localStorage.removeItem('baby-door')}catch{}
+  if(!on){dhome();dpre=false;if(location.hash==='#door')location.hash=''}else{if($('dlg').open)$('dlg').close();tick()}awake();render()}
+function dhome(){dcl='';clearTimeout(idleT);clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('door').classList.remove('list')}
+const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{dhome();doorDraw()},25000)};
+let dsecs=-1;
+function tick(){
+  if(!doorOn)return;const{n,real,cut,m}=dday(),s=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),turn=(i,d)=>$(i).setAttribute('style',`transform:rotate(${d}deg)`);
+  if(s!==dsecs){dsecs=s;turn('dsec',s*6);turn('dmin',s/10);turn('dhour',s/120);
+    for(const e of document.querySelectorAll('.dt'))e.textContent=`${n.getHours()}:${p2(n.getMinutes())}`;
+    $('door').classList.toggle('soon',real?dsoon(m,cut):dpre);dsay()}
+  setTimeout(tick,1005-new Date().getMilliseconds())}
+function dsay(){const{t,real,cut,m}=dday();$('dsay').textContent=!ready?'명단을 불러오고 있어요':!real?'연습 화면이에요. 오늘은 눌러도 기록되지 않아요':locked(t)?'오늘 출석은 마감했어요':m<cut-10?`친구들은 ${hm(cut-10)}부터 출석할 수 있어요`:'우리 반을 누르고 이름을 눌러 주세요';$('dpre').hidden=real}
+function doorDraw(){
+  if(!doorOn)return;dsay();
+  put($('dcls'),DORD.map(c=>`<button class="${c}" data-dc="${c}">${cname(c)}</button>`).join('')+'<button class="staff" data-dc="staff">선생님</button>');
+  $('door').classList.toggle('list',!!dcl);if(!dcl)return;
+  const{on,real}=dday(),L=dkids(dcl),tc=dcl==='staff',mk=real&&doc('days',on)[tc?'staff':'marks']||{};$('dname').textContent=tc?'선생님':cname(dcl);$('dname').className=dcl;
+  put($('dnames'),L.map(m=>`<button data-dn="${esc(m.id)}" class="${mk[m.id]?'on '+dcl:''}" aria-pressed="${!!mk[m.id]}">${esc(m.name)}</button>`).join(''));dfit(L)}
+// 스크롤 없이 한 화면에 들어가는 칸 수 가운데 글자가 가장 커지는 것을 고른다
+function dfit(L){const b=$('dnames'),W=b.clientWidth,H=b.clientHeight,g=Math.min(innerWidth,innerHeight)*.012,n=L.length,len=Math.max(3,...L.map(m=>m.name.length));if(!n||!W)return;let best=[0,1,1];
+  for(let c=1;c<=8;c++){const r=Math.ceil(n/c),f=Math.min(((W-g*(c-1))/c-12)/len*.98,((H-g*(r-1))/r-8)*.72);if(f>best[0])best=[f,c,r]}
+  b.style.cssText=`grid-template:repeat(${best[2]},minmax(0,1fr))/repeat(${best[1]},minmax(0,1fr));--f:${best[0]}px`;for(const e of b.children)e.style.fontSize=best[0]+'px'}
+function dmsg(c,img,a,b,undo){dUndo=undo||null;dmAt=Date.now();clearTimeout(idleT);const e=$('dmsg');e.className=c;e.innerHTML=`${img||''}<b>${esc(a)}</b>${b.map(x=>`<p>${esc(x)}</p>`).join('')}${undo?'<button id="dundo">잘못 눌렀어요</button>':''}`;e.hidden=false;
+  clearTimeout(dmT);dmT=setTimeout(()=>{dhome();doorDraw()},4500)}
+function dtap(id){
+  const{t,real,cut,m,n}=dday(),x=dkids(dcl).find(k=>k.id===id);if(!x)return;const tc=dcl==='staff',f=tc?'staff':'marks',who=x.name+(tc?' 선생님':' 친구'),im=lamb(x);
+  const late=real?tc?m>cut+TCUT:m>=cut:!!(dtry++%2);
+  if(real){if(doc('days',t)[f]?.[id])return dmsg(x.cls,im,who,['벌써 출석했어요!']);
+    if(locked(t))return dmsg('none','','오늘 출석은 마감했어요',['선생님께 말씀해 주세요']);
+    if(!tc&&m<cut-10)return dmsg('none','',`${hm(cut-10)}부터`,['출석할 수 있어요']);
+    save('days/'+t,{date:t,[f]:{[id]:{s:m<cut?'pre':'post',t:p2(n.getHours())+':'+p2(n.getMinutes()),...(tc?late?{l:1}:{}:{p:1})}}})}
+  dmsg(x.cls,im,who,late?['지각','다음에는 조금 더 일찍 만나요!']:['정상출석!'],()=>{if(real&&!locked(t))save('days/'+t,{[f]:{[id]:null}})})}
+$('door').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset||{};
+  if(!$('dmsg').hidden){if(b?.id==='dundo'){const u=dUndo,c=dcl;u?.();dhome();dcl=c;idle();return doorDraw()}if(Date.now()-dmAt>900){dhome();doorDraw()}return}
+  if(!b||!ready)return b?.id==='dout'?open('lockout'):undefined;
+  if(d.dc){dcl=d.dc;idle();return doorDraw()}if(d.dn)return dtap(d.dn);
+  if(b.id==='dback'){dhome();return doorDraw()}if(b.id==='dpre'){dpre=!dpre;b.textContent=dpre?'그만 보기':'5분 전 모습 보기';return $('door').classList.toggle('soon',dpre)}if(b.id==='dout')open('lockout')});
+$('door').addEventListener('contextmenu',e=>e.preventDefault());addEventListener('resize',()=>doorDraw());document.fonts?.ready.then(()=>doorDraw());
+addEventListener('hashchange',()=>{if(location.hash==='#door')doorSet(true)});$('godoor').onclick=()=>doorSet(true);
+
 /* ---------- 시작 ---------- */
 setInterval(()=>{clock();awake();if(ready)tell()},10000);awake();
 document.addEventListener('visibilitychange',awake);document.addEventListener('click',awake);
@@ -1441,6 +1526,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&
 // 제목 그림이 없는 곳(선생님용 링크)에서는 글자로 보여 준다
 for(const g of document.querySelectorAll('.pt img,h1 img')){const f=()=>{const h=g.parentNode;if(h){h.classList.remove('pt');h.textContent=g.alt}};g.complete&&!g.naturalWidth?f():g.onerror=f}
 render();
+{let k=location.hash==='#door';try{k||=localStorage.getItem('baby-door')==='1'}catch{}if(k)doorSet(true)}
 async function start(){
   db=window.claude?await claude.use('db'):null;if(db)claude.use('assets').then(a=>{assets=a;render()});
   if(!db){$('kids').innerHTML='<p class="hint">출석부를 열려면 권한이 있는 Claude 계정으로 로그인해 주세요.</p>';return}
