@@ -69,6 +69,8 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block
 .jump button{flex:1 0 auto;border-radius:4px;background:var(--c,var(--line));color:var(--dark);font-size:18px;padding:4px 11px;white-space:nowrap}
 .jump small{display:block;font-size:12px}
 .jump button:not([class]){flex:none;color:var(--ink)}
+/* 휴대폰: 옆으로 밀지 않아도 다 보이게, 버튼이 많을수록 글자와 간격을 줄인다 */
+@media(max-width:600px){.jump{gap:4px}.jump button,.jump button:not([class]){flex:1 1 auto;min-width:0;padding:4px 3px}.jump button:not([class]){flex-grow:.6}.jump small{letter-spacing:-.3px}.jump:has(:nth-child(5)) button{font-size:16px}.jump:has(:nth-child(6)) button{font-size:clamp(13px,4.2vw,16px);letter-spacing:-.5px;padding-inline:2px}.jump:has(:nth-child(6)) small{font-size:11px}.jump:has(:nth-child(7)){gap:3px}.jump:has(:nth-child(7)) button{font-size:clamp(12px,3.8vw,15px);padding-inline:1px}.jump:has(:nth-child(6)) button:not([class]){flex:none;padding-inline:6px}}
 .jump button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
 #kids,#mem{min-height:calc(100vh - 170px);scroll-margin-top:66px}
 #list .jump{margin:12px -16px 0;top:0}
@@ -214,6 +216,8 @@ nav button{padding:0 4px}@media(max-width:430px){nav{gap:1px;padding-inline:4px}
 .cts{display:flex;gap:6px;flex:none}.ct{font-size:15px!important;line-height:1.2;padding:6px 4px!important;width:84px;min-height:50px;letter-spacing:-.4px}.ct.no{border-style:dashed;color:var(--soft)}dl+*+.cts,#form>.cts,dl~.cts{margin-top:14px}#form .ct{flex:1;font-size:18px!important}
 /* 설명글: 문장마다 줄을 바꾸고, 긴 문장은 낱말 사이에서 고르게 나눈다 */
 .hint,.qrt,#toast span,.twin p{word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}.ln{display:block;text-wrap:balance}#form.pvw .hint{font-size:15px;line-height:1.4}
+/* 전에 적은 말: 자판을 가리지 않게 칸 위로 뜬다 */
+#sg{position:absolute;z-index:5;overflow-y:auto;background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:0 -4px 14px #0003}#sg button{display:block;width:100%;min-height:46px;padding:8px 14px;border-radius:0;text-align:left;font-size:17px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}#sg button+button{border-top:1px solid var(--line)}
 .why{display:block;white-space:nowrap}.why.l{font-size:12px;letter-spacing:-.6px}
 .btn,.pick label,.li small{word-break:keep-all;overflow-wrap:break-word}.two .up{display:grid;place-items:center;text-align:center;line-height:1.25}
 /* 부모를 고른 동안에는 이름 옆에 '부모'라고 붙인다 */
@@ -442,8 +446,7 @@ async function awake(){
   wlAsk=false;if(!awakeTime())return awake();clock()}
 function clock(){
   const today=date===iso(new Date()),n=new Date(),m=cutOf(date)-n.getHours()*60-n.getMinutes();
-  $('clock').textContent=(svc(date)?svc(date)+' · ':'')+(!today?'누르면 예배 전으로 기록돼요':m>0?(m<=60?`예배 시작까지 ${m}분`:'지금 누르면 예배 전 출석'):'지금 누르면 예배 후 출석');
-  if(awakeOn())$('clock').textContent+=' · 화면 켜 두는 중';
+  $('clock').textContent=[svc(date),!today?'':m>0?(m<=60?`예배 시작까지 ${m}분`:'지금 누르면 예배 전 출석'):'지금 누르면 예배 후 출석',awakeOn()&&'화면 켜 두는 중'].filter(Boolean).join(' · ');
 }
 // 반 이름과 제목의 '선생님'은 어디에 나오든 아이 이름과 같은 글꼴로 (태그 속성과 글상자 안은 건드리지 않는다)
 const popc=h=>h.replace(/<textarea[^]*?<\/textarea>|(사랑반|소망반|믿음반|(?<=>)선생님(?=<))(?=[^<>]*<)/g,(a,n)=>n?`<span class="nf">${n}</span>`:a);
@@ -543,14 +546,14 @@ function open(kind,id,vals){
   cur={kind,id};const f=$('form'),s=stats(date);let h='';
   if(kind==='mark'){const m=s.all.find(x=>x.id===id);if(!m?.k)return;h=`<h2>${nf(m.name)}</h2>${pS(m.k.s)}${pPar(m.k.p??1)}<button type="button" class="btn wide" data-e="${esc(id)}">교적 카드 보기</button>${act('저장','출석 취소')}`}
   if(kind==='tmark'){const m=staff(date).find(x=>x.id===id);if(!m?.k)return;h=`<h2>${esc(m.name)} 선생님</h2>${pS(m.k.s)}${act('저장','출석 취소')}`}
-  if(kind==='staff'){const m=id?doc('staff',id):{};h=`<h2>${id?nf(m.name)+' 선생님':'선생님 추가'}</h2>${id?`<div class="staff" id="sface">${sface({id,...m})}</div>`:''}${inp('name','이름',m.name)}${inp('role','직분',m.role,'placeholder="예) 간사 (적으면 맨 위에 나와요)" maxlength="6"')}${pick('sex','성별',[['남','남'],['여','여']],m.sex)}<div class="two">${inp('age','나이',sage(m),'type="number" inputmode="numeric" min="1" max="120"')}${inp('cell','셀리더',m.cell,'list="cells" placeholder="없으면 비워 두기"')}</div><datalist id="cells">${[...new Set([...live(),...staff(date)].map(cellOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${inp('phone','전화번호',m.phone,'type="tel"')}${id?`<button type="button" class="btn wide" data-al="${esc(id)}" style="margin-top:10px">사진첩 보기</button>`:''}${act('저장',id?'명단에서 빼기':'')}`}
+  if(kind==='staff'){const m=id?doc('staff',id):{};h=`<h2>${id?nf(m.name)+' 선생님':'선생님 추가'}</h2>${id?`<div class="staff" id="sface">${sface({id,...m})}</div>`:''}${inp('name','이름',m.name)}${inp('role','직분',m.role,'placeholder="예) 간사 (적으면 맨 위에 나와요)" maxlength="6"')}${pick('sex','성별',[['남','남'],['여','여']],m.sex)}<div class="two">${inp('age','나이',sage(m),'type="number" inputmode="numeric" min="1" max="120"')}${inp('cell','셀리더',m.cell,'data-sg="cells" aria-haspopup="listbox" placeholder="없으면 비워 두기"')}</div><datalist id="cells">${[...new Set([...live(),...staff(date)].map(cellOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${inp('phone','전화번호',m.phone,'type="tel"')}${id?`<button type="button" class="btn wide" data-al="${esc(id)}" style="margin-top:10px">사진첩 보기</button>`:''}${act('저장',id?'명단에서 빼기':'')}`}
   if(PV[kind]){h=PV[kind](id);if(!h)return $('dlg').close()}
   if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
   if(kind==='svc'){const x=id?doc('days',id):{},L=svcs().filter(d=>d!==id&&d>=plus(date,-60));h=`<h2>주중 예배 ${id?'고치기':'추가'}</h2>${inp('name','예배 이름',x.svc,'placeholder="예) 성탄절 예배" maxlength="20"')}${id?`<p class="jua">${kd(id)}</p>`:inp('day','날짜',D(date).getDay()?date:'','type="date"')}${inp('start','시작 시간',x.start||CUT.map(p2).join(':'),'type="time"')}${act(id?'저장':'추가',id?'예배 삭제':'')}${id?'<button type="button" class="btn wide" data-svnew="1">다른 주중 예배 추가</button>':''}${L.length?`<h3>추가한 주중 예배</h3>${L.map(d=>`<button type="button" class="btn wide" data-svgo="${d}">${md(d)} ${esc(svc(d))}</button>`).join('')}`:''}`}
   if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pPar(1)}${act('출석하기')}`;
   if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
-  f.innerHTML=popc(h);$('dlg').classList.toggle('photo',kind==='photo');f.classList.toggle('pvw',kind==='photo');$('dlg').scrollTop=0;
+  sgHide();f.innerHTML=popc(h);$('dlg').classList.toggle('photo',kind==='photo');f.classList.toggle('pvw',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
   if(!$('dlg').open)$('dlg').showModal();
   if($('close'))$('close').onclick=()=>$('dlg').close();
@@ -932,9 +935,30 @@ async function twins(rows){
     let word=0,row=-1;rows.forEach((v,i)=>{for(const a of words(v.what))for(const b of words(x.what)){const n=kin(a,b);if(n>word){word=n;row=i}}});
     const look=Math.max(0,...(x.sg||[]).filter(Boolean).map(Faces.unpack).flatMap(a=>mine.map(b=>Faces.alike(a,b)))),photo=look>=PHOTO;
     return{x,row,word,photo,n:word+(photo?look:0)}}).filter(t=>t.n>0).sort((a,b)=>b.n-a.n).slice(0,6)}
+/* 전에 적은 말 고르기. 휴대폰 기본 목록은 칸 아래로 떠서 자판을 가리므로 직접 그린다 */
+let sgOf=null;const sgHide=()=>{$('sg')?.remove();sgOf=null};
+function sgShow(e){
+  const q=e.value.trim(),L=[...($(e.dataset.sg)?.children||[])].map(o=>o.value).filter(v=>v!==q&&(!q||findAt(v,q)>=0)).slice(0,3);sgHide();if(!L.length)return;
+  const D=$('dlg'),b=document.createElement('div');b.id='sg';b.setAttribute('role','listbox');b.setAttribute('aria-label','전에 적은 말');
+  b.innerHTML=L.map(v=>`<button type="button" role="option" tabindex="-1">${esc(v)}</button>`).join('');D.append(b);sgOf=e;
+  b.onmousedown=x=>x.preventDefault(); // 고르는 동안 자판이 닫히지 않게
+  b.onclick=x=>{x.stopPropagation();const t=x.target.closest('button');if(!t)return;e.value=t.textContent;sgHide();e.dispatchEvent(new Event('change',{bubbles:true}))};
+  sgPut(1)}
+function sgPut(first){
+  const e=sgOf,b=$('sg'),D=$('dlg');if(!b||!e?.isConnected)return sgHide();
+  const top=()=>e.getBoundingClientRect().top-Math.max(D.getBoundingClientRect().top,window.visualViewport?.offsetTop||0)-10;
+  if(first){const want=Math.min(b.scrollHeight+4,190);if(top()<want)D.scrollTop-=want-top()}
+  const r=e.getBoundingClientRect(),d=D.getBoundingClientRect();b.style.maxHeight=Math.max(50,Math.min(236,top()))+'px';
+  b.style.left=r.left-d.left+'px';b.style.width=r.width+'px';b.style.top=r.top-d.top+D.scrollTop-b.offsetHeight-6+'px'}
+$('form').addEventListener('focusin',e=>e.target.dataset.sg?sgShow(e.target):sgHide());
+$('form').addEventListener('focusout',e=>{if(e.target===sgOf)sgHide()});
+$('form').addEventListener('input',e=>{if(e.target.dataset.sg&&e.target===document.activeElement)sgShow(e.target)});
+$('form').addEventListener('click',e=>{if(e.target.dataset.sg&&!$('sg'))sgShow(e.target)});
+$('dlg').addEventListener('close',sgHide);
+window.visualViewport?.addEventListener('resize',()=>$('sg')&&sgPut(1));
 const rowHtml=(x={},solo)=>`<div class="one">${solo?'':'<div class="rh"><b></b><button type="button" data-rmrow aria-label="이 물건 빼기">×</button></div>'}
   <label class="f">어떤 물건인가요?<textarea name="what" rows="2" placeholder="예) 볼풀, 공, 플라스틱볼, 놀이기구">${esc(x.what)}</textarea></label>
-  <label class="f">어디에 두었나요?<input name="place" value="${esc(x.place)}" list="pls" autocomplete="off" placeholder="예) 창고 왼쪽 선반 두 번째 칸"></label>
+  <label class="f">어디에 두었나요?<input name="place" value="${esc(x.place)}" data-sg="pls" aria-haspopup="listbox" autocomplete="off" placeholder="예) 창고 왼쪽 선반 두 번째 칸"></label>
   <label class="f">수량<input name="qty" value="${esc(x.qty)}" autocomplete="off" placeholder="예) 2상자"></label></div>`;
 const rowEls=()=>[...$('form').querySelectorAll('.one')];
 function numRows(){const R=rowEls();R.forEach((e,i)=>{const b=e.querySelector('.rh b');if(b)b.textContent=`물건 ${i+1}`});$('rows').classList.toggle('many',R.length>1)}
@@ -971,7 +995,7 @@ const PV={
   item(id){const x=id?doc('items',id):{},all=things(),list=(n,k)=>`<datalist id="${n}">${[...new Set(all.map(t=>t[k]).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
     pics=(x.imgs||[]).map((a,i)=>({id:a,sg:x.sg?.[i]||''}));setTimeout(drawPics);
     return`<div id="edit"><h2>물건 둔 곳 ${id?'고치기':'적기'}</h2>${assets?`<div id="ipics"></div><div class="two"><label class="btn up">사진 찍기<input type="file" id="icam" accept="image/*" capture="environment"></label><label class="btn up"><span>앨범에서<br>고르기</span><input type="file" id="igal" accept="image/*" multiple></label></div>`:''}
-    ${inp('ev','어떤 행사에서 썼나요?',x.ev,'list="evs" placeholder="예) 여름성경학교"')}${list('evs','ev')}
+    ${inp('ev','어떤 행사에서 썼나요?',x.ev,'data-sg="evs" aria-haspopup="listbox" placeholder="예) 여름성경학교"')}${list('evs','ev')}
     <p class="hint">물건 이름은 쉼표로 여러 개 적으면 나중에 찾기 쉬워요. 맨 앞 이름이 제목이 돼요.</p><div id="rows">${rowHtml(x,!!id)}</div>${list('pls','place')}${id?'':'<button type="button" class="btn wide" id="addrow">같은 사진 속<br>다른 물건도 적기</button>'}</div><div id="same" hidden></div>${act('저장',id?'삭제':'')}`},
   profile(id){const m=mem(id);if(!m.name)return'';const sib=m.phone?members(date).filter(x=>x.id!==id&&x.phone===m.phone):[],n=Object.values(doc('faces',id).d||{}).filter(Boolean).length;
     const fig=(k,img,t)=>`<figure><div class="ph">${k==='kid'?shot(m)||lamb(m):pic(img)||face}</div>${assets?`<label class="btn up">${img?t+' 바꾸기':t+' 넣기'}<input type="file" id="pp-${k}" data-pp="${k}" accept="image/*"></label>`:`<div>${t}</div>`}</figure>`;
