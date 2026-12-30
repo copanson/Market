@@ -119,12 +119,12 @@ body[data-v] #toast.note{bottom:calc(78px + env(safe-area-inset-bottom,0px))}bod
 #stvseg{margin-top:14px}.wk{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}.wk span{display:flex;align-items:center;gap:5px}.wk svg,.wt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;display:block;margin:auto}
 .wt{width:100%;border-collapse:collapse;table-layout:fixed;margin:0 0 22px;text-align:center;background:var(--card);font-size:16px}.wt th,.wt td{border:1px solid var(--line);padding:0;height:40px;overflow:hidden}.wt thead th{background:var(--c,var(--sun));color:var(--dark);font-family:OMR,KRB,sans-serif;font-weight:400;font-size:min(15px,calc((73vw - 112px)/var(--n)/3.3));white-space:nowrap;letter-spacing:-.02em}.wt thead th:last-child{width:46px}.wt td:first-child,.wt td:last-child{font-size:14px;color:var(--soft)}.wt td button{width:100%;min-height:40px;padding:0;font-size:19px;white-space:nowrap}.wt.five thead th{font-size:min(15px,calc((76vw - 96px)/var(--n)/3.3))}.wt.five thead th:last-child{width:36px}
 /* 반 표를 보는 동안 그 반의 첫 행을 반 버튼 아래에 붙여 둔다 */
-.wt.fx thead th{position:sticky;top:calc(var(--jh,58px) - 1px);z-index:2;box-shadow:inset 0 0 0 .5px var(--line),0 1px 0 var(--line)}
+.wt.fx thead th{position:sticky;top:calc(var(--jh,58px) - 1px);z-index:1;box-shadow:inset 0 0 0 .5px var(--line),0 1px 0 var(--line)}
 .wt .c1{width:38px}.wt .c2{width:27%}.wt.five .c1{width:32px}.wt.five .c2{width:24%}
 /* 표 안의 반 이름은 본문 글꼴 */
 .wt th .nf{font-family:OMR,KRB,sans-serif}
 /* 고른 주: 날짜부터 합계까지 굵은 테두리 */
-.wt .now{overflow:visible}.wt td.now,.wt:not(.fx) .now{position:relative}.wt .now::after{content:'';position:absolute;inset:-1px -2px;border:solid #111;border-width:0 3px;pointer-events:none}.wt.fx thead .now{z-index:3}.wt thead .now::after{border-top-width:3px}.wt tr:last-child td.now::after{border-bottom-width:3px}
+.wt .now{overflow:visible}.wt td.now,.wt:not(.fx) .now{position:relative}.wt .now::after{content:'';position:absolute;inset:-1px -2px;border:solid #111;border-width:0 3px;pointer-events:none}.wt.fx thead .now{z-index:2}.wt thead .now::after{border-top-width:3px}.wt tr:last-child td.now::after{border-bottom-width:3px}
 .wt .tot>*{background:var(--sky2);font-family:OMR,KRB,sans-serif;font-weight:400;color:var(--ink);font-size:16px}
 .wt.fx .tot th{font-size:min(16px,3.9vw);letter-spacing:-.04em;white-space:nowrap}.wt.fx.five .tot th{font-size:min(16px,3.4vw)}
 /* 로그인 */
@@ -185,9 +185,9 @@ dialog h2{font-size:26px;margin-bottom:12px}
 /* 얼굴·사진 */
 .kid .cut{width:78px;height:70px;border:0;border-radius:0;object-fit:contain;margin-top:-6px}
 .kid img:not(.cut){width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff}
-.kid:not(.on) img{filter:grayscale(.75) opacity(.8)}
+
 @media(min-width:700px){.kid img:not(.cut){width:74px;height:74px}.kid .cut{width:100px;height:90px}}
-.kid .lamb{transition:filter .2s,opacity .2s}.kid:not(.on) .lamb{filter:saturate(.35);opacity:.6}
+
 .pc img.cut,.face2 img.cut{object-fit:contain;padding:7%}
 .pc{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:6px;background:var(--card);border:2px solid var(--line);padding:12px 6px}
 .pc .ph{width:84px;height:84px;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}
