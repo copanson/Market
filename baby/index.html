@@ -349,7 +349,7 @@ body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
  <div id="dnow"><b class="dt"></b><span id="dsay"></span></div>
  <div id="dcls"></div>
  <section id="dlist"><div class="dh"><button id="dback">‹ 반 고르기</button><div class="dt2"><button data-dg="-1" aria-label="앞 반">‹</button><h2 id="dname"></h2><button data-dg="1" aria-label="다음 반">›</button></div><b class="dt"></b></div><div id="dnames"><div class="dpg"></div><div class="dpg"></div><div class="dpg"></div><div class="dpg"></div></div></section>
- <button id="dpre" hidden>5분 전 모습 보기</button><button id="dout">관리자</button>
+ <button id="dpre" hidden>5분 전 모습 보기</button><button id="dout">출석부 앱으로 ›</button>
  <div id="dmsg" role="status" hidden></div>
 </div>
 <div id="toast" role="status" hidden><span></span><button></button></div>
@@ -1486,7 +1486,7 @@ const dday=()=>{const n=new Date(),t=iso(n),real=n.getDay()===0||!!svc(t),cut=cu
 const dkids=c=>{const{on}=dday();return c==='staff'?staff(on).map(m=>({...m,cls:'staff'})):members(on).filter(m=>m.cls===c).sort((a,b)=>a.name.localeCompare(b.name,'ko'))};
 const dsoon=(m,cut)=>m>=cut-5&&m<cut||m>=cut+TCUT-5&&m<=cut+TCUT;
 const hm=m=>`${Math.floor(m/60)}시${m%60?` ${m%60}분`:''}`;
-function doorSet(on){if(on===doorOn)return;doorOn=on;$('door').hidden=!on;document.body.classList.toggle('door',on);try{on?localStorage.setItem('baby-door','1'):localStorage.removeItem('baby-door')}catch{}
+function doorSet(on){if(on===doorOn)return;doorOn=on;$('door').hidden=!on;document.body.classList.toggle('door',on);try{on?sessionStorage.setItem('baby-door','1'):sessionStorage.removeItem('baby-door')}catch{}
   if(!on){dhome();dpre=false;if(location.hash==='#door')location.hash=''}else{if($('dlg').open)$('dlg').close();tick()}awake();render()}
 function dhome(){dcl='';clearTimeout(idleT);clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('door').classList.remove('list')}
 const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{dhome();doorDraw()},25000)};
@@ -1543,7 +1543,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&
 // 제목 그림이 없는 곳(선생님용 링크)에서는 글자로 보여 준다
 for(const g of document.querySelectorAll('.pt img,h1 img')){const f=()=>{const h=g.parentNode;if(h){h.classList.remove('pt');h.textContent=g.alt}};g.complete&&!g.naturalWidth?f():g.onerror=f}
 render();
-{let k=location.hash==='#door';try{k||=localStorage.getItem('baby-door')==='1'}catch{}if(k)doorSet(true)}
+{let k=location.hash==='#door';try{localStorage.removeItem('baby-door');k||=sessionStorage.getItem('baby-door')==='1'}catch{} // 새로고침해도 이어지되, 앱을 새로 열면 출석부가 나온다
+ if(k)doorSet(true)}
 async function start(){
   db=window.claude?await claude.use('db'):null;if(db)claude.use('assets').then(a=>{assets=a;render()});
   if(!db){$('kids').innerHTML='<p class="hint">출석부를 열려면 권한이 있는 Claude 계정으로 로그인해 주세요.</p>';return}
