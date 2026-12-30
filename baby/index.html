@@ -49,7 +49,7 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block
 .cpy{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;vertical-align:-4px;margin-left:7px}
 .btn.go{background:var(--go);color:var(--goink);border-color:transparent}
 .btn.new{background:var(--new);color:var(--dark);border-color:transparent}
-.add{display:flex;gap:8px;flex:1 1 260px}.add .plus{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.add .btn{flex:1 0 auto;min-height:40px;padding:4px 8px;font-size:15px;white-space:nowrap}#tocheck{margin-top:14px}
+.add{display:flex;gap:8px;flex:1 1 260px}.add .plus{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.add .btn[aria-pressed=true]{border-color:var(--ink);background:var(--line)}.add .btn{flex:1 0 auto;min-height:40px;padding:4px 8px;font-size:15px;white-space:nowrap}
 .love{--c:var(--love)}.hope{--c:var(--hope)}.faith{--c:var(--faith)}.none,.grad{--c:var(--none)}.new{--c:var(--new)}.visit{--c:var(--visit)}.staff{--c:#d8d0c0}.staff b small{font-size:11px;margin-left:2px;letter-spacing:-.5px}.staff b,#mem .staff b{font-family:OMP,Kidname,KRB,sans-serif}
 .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .sec h2{font-size:23px;background:var(--c);color:var(--dark);border-radius:4px;padding:7px 14px}
@@ -57,7 +57,7 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block
 .sec>*{white-space:nowrap}.sec h2.pt{background:none!important;padding:0;border-radius:0;flex:none}.hd{display:none;flex:none;width:190px;height:46px;align-items:center;justify-content:space-between;gap:6px}
 [data-v=list] #hd-list,[data-v=birth] #hd-birth,[data-v=item] #hd-item,[data-v=photo] #hd-photo{display:flex}body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) .date{display:none}
 .big>span{display:none;font:400 17px/28px OMR,KRB,sans-serif;color:var(--soft)}[data-v=list] #total,[data-v=item] #icnt,[data-v=photo] #pcount{display:block}body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) :is(#cnt,#clock){display:none}[data-v=birth] .big{display:none}
-.hd h2{font-size:23px;min-width:0}.pt img{display:block;width:auto;height:48px}#ittl{flex:1}#ittl img{width:100%;height:auto}#hd-item{justify-content:center}#hd-list{justify-content:flex-end}.hd .seg{flex:1;height:46px}.hd .seg button{min-height:0}#addmem{font-size:16px;padding:0 8px;min-height:44px;white-space:nowrap}#addmem .plus{margin-right:3px;scale:.85}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
+.hd h2{font-size:23px;min-width:0}.pt img{display:block;width:auto;height:48px}#ittl{flex:1}#ittl img{width:100%;height:auto}#hd-item{justify-content:center}#hd-list{justify-content:flex-end}.kinds{margin-bottom:14px;max-width:none}#lockb.on{background:var(--dark);border-color:var(--dark);color:#fff}#note:read-only{background:var(--line);color:var(--soft)}.hd .seg{flex:1;height:46px}.hd .seg button{min-height:0}#addmem{font-size:16px;padding:0 8px;min-height:44px;white-space:nowrap}#addmem .plus{margin-right:3px;scale:.85}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .kid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;border-radius:6px;background:var(--card);border:3px dashed var(--line);padding:8px 4px;transition:transform .12s}
 .kid:active{transform:scale(.94)}
@@ -256,13 +256,13 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
 </header>
 <div id="net" role="status" hidden></div>
 
+<div class="bar" id="abar"><div class="w row"><div class="add"><button class="btn" id="tocheck">출석</button><button class="btn" id="addvisit" aria-label="방문자 추가"><i class="plus" aria-hidden="true"></i>방문자</button><button class="btn" id="lockb">저장</button><button class="btn" data-v="sum" id="tosum">보고</button></div></div></div>
 <main id="check">
- <div class="bar"><div class="w row"><div class="add"><button class="btn" id="addnew" aria-label="새가족 추가"><i class="plus" aria-hidden="true"></i>새가족</button><button class="btn" id="addvisit" aria-label="방문자 추가"><i class="plus" aria-hidden="true"></i>방문자</button><button class="btn" data-v="sum">보고</button></div></div></div>
  <div class="jump" id="jump" role="group" aria-label="반 바로가기"></div>
  <div class="w" id="kids"><p class="hint">명단을 불러오고 있어요.</p></div>
 </main>
 
-<main id="sum" class="w" hidden><button class="btn" id="tocheck">‹ 출석으로</button><div class="cols">
+<main id="sum" class="w" hidden><div class="cols">
  <section><h2>보고에 넣을 내용</h2>
  <div class="step"><span>부모 추가 인원<small id="pHint"></small></span><span><button data-st="extra" data-n="-1" aria-label="추가 부모 한 명 빼기">−</button><output id="pN"></output><button data-st="extra" data-n="1" aria-label="추가 부모 한 명 더하기">+</button></span></div>
  <label class="f">특이사항<textarea id="note" rows="3" placeholder="예) 환절기 이슈 - 감기조심하세요!"></textarea></label>
@@ -360,6 +360,35 @@ async function flush(path){
 let fail='',late='';
 const net=()=>{const t=fail||late;$('net').textContent=t;$('net').hidden=!t};
 addEventListener('online',()=>Object.keys(pend).forEach(flush));
+
+/* ---------- 저장(잠금) ---------- */
+// 저장을 누르면 days/날짜.lock이 켜지고, 누르지 않아도 그날이 지나면 잠긴 것으로 본다. 관리자가 풀면 open에 푼 날을 적어 그날까지만 고칠 수 있다
+// 실수로 고치는 것을 막는 장치다. 비밀번호는 그대로 두지 않고 소금을 친 PBKDF2 값만 config/app.adm에 둔다
+const today=()=>iso(new Date()),locked=d=>{const x=doc('days',d);return x.lock===true||d<today()&&x.open!==today()};
+const lockMsg=()=>toast('저장해서 잠근 출석이에요','잠금해제',()=>open('lock',date)),shut=(d=date)=>locked(d)&&(lockMsg(),true);
+const DAYK=['mark','tmark','guest','visit','new'];
+const b64=u=>btoa(String.fromCharCode(...u)),unb=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function hashPw(pw,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unb(s),iterations:200000},k,256)))}
+async function newPw(pw){const s=b64(crypto.getRandomValues(new Uint8Array(16)));return{s,h:await hashPw(pw,s)}}
+let miss=0,missAt=0;const openDay=d=>{save('days/'+d,{date:d,lock:null,open:today()});toast(d<today()?'잠금을 풀었어요. 저장을 누르거나 오늘이 지나면 다시 잠겨요':'잠금을 풀었어요. 고친 뒤 저장을 눌러 주세요')};
+function lockTap(){
+  if(!ready)return;if(locked(date))return open('lock',date);
+  saveNote();const s=stats(date);if(!s.present.length&&!staff(date).some(m=>m.k))return toast('아직 출석한 친구가 없어요');
+  save('days/'+date,{date,lock:true,open:null});toast(`${md(date)} 출석을 저장하고 잠갔어요`)}
+let pwBusy=false;
+async function pwGo(kind,d,v,err){
+  if(pwBusy)return;const say=t=>{if($('err'))err(t)};
+  if(miss>=5&&Date.now()-missAt<30000)return err('여러 번 틀렸어요. 30초 뒤에 다시 해 주세요.');
+  pwBusy=true;err('확인하고 있어요.');
+  try{
+    const g=await limit(db.doc('config/app').get());if(g.metadata?.fromCache)throw 0;const adm=g.data()?.adm;
+    if(!adm&&!v.pw2){pwBusy=false;return open('lock',d)}
+    if(adm&&!('pw' in v)){pwBusy=false;server.config.app=merge(server.config.app||{},{adm});open('lock',d);return say('비밀번호가 이미 정해져 있어요.')}
+    if(adm&&await hashPw(v.pw,adm.s)!==adm.h){miss++;missAt=Date.now();return say('비밀번호가 맞지 않아요.')}
+    miss=0;
+    if('pw2' in v){if(v.pw2.length<4)return say('비밀번호는 네 글자 이상으로 정해 주세요.');if(v.pw2!==v.pw3)return say('두 번 적은 비밀번호가 서로 달라요.');save('config/app',{adm:await newPw(v.pw2)})}
+    if(cur?.kind===kind)$('dlg').close();kind==='lockpw'?toast('비밀번호를 바꿨어요'):openDay(d)
+  }catch{say('인터넷을 확인하고 다시 해 주세요.')}finally{pwBusy=false}}
 
 /* ---------- 계산 ---------- */
 const cname=k=>k==='grad'?'5세 이상':(C.find(c=>c[0]===k)||C[3])[1];
@@ -483,6 +512,8 @@ function render(){
   $('dlabel').textContent=`${md(date)}(${wd})`;if(document.activeElement!==$('dpick'))$('dpick').value=date;
   $('cnt').innerHTML=`${s.on.length}<small> / ${s.all.length}명${s.news.length?` · 새가족 ${s.news.length}`:''}${s.visits.length?` · 방문 ${s.visits.length}`:''}</small>`;
   clock();
+  $('abar').hidden=view!=='check'&&view!=='sum';$('tocheck').setAttribute('aria-pressed',view==='check');$('tosum').setAttribute('aria-pressed',view==='sum');
+  {const l=ready&&locked(date);$('lockb').textContent=l?'잠금해제':'저장';$('lockb').classList.toggle('on',l);$('note').readOnly=l}
   for(const v of['check','sum','list','stat','birth','item','photo'])$(v).hidden=v!==view;
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(view==='sum'?'check':view)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready)return;
@@ -557,6 +588,7 @@ const pCls=v=>pick('cls','반',C.map(c=>[c[0],c[1],c[0]]).filter(c=>c[0]!=='none
 const act=(a,b)=>`<p id="err" role="alert"></p><div class="act">${b?`<button type="button" class="btn" id="bad">${b}</button>`:'<button type="button" class="btn" id="close">닫기</button>'}<button class="btn go">${a}</button></div>`;
 const info=m=>`${pick('sex','성별',[['남','남'],['여','여']],m.sex)}${inp('parent','부모 이름',m.parent,'placeholder="예) 홍길동(모)"')}${inp('phone','전화번호',m.phone,'type="tel"')}<div class="two">${inp('birth','생일',m.birth,'type="date"')}${inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"')}</div>${inp('addr','주소',m.addr)}${inp('memo','특이사항',m.memo,'placeholder="예) 알레르기, 낯가림"')}`;
 function open(kind,id,vals){
+  if(DAYK.includes(kind)&&shut())return;if(kind==='svc'&&id&&shut(id))return;
   cur={kind,id};const f=$('form'),s=stats(date);let h='';
   if(kind==='mark'){const m=s.all.find(x=>x.id===id);if(!m?.k)return;h=`<h2>${nf(m.name)}</h2>${pS(m.k.s)}${pPar(m.k.p??1)}<button type="button" class="btn wide" data-e="${esc(id)}">교적 카드 보기</button>${act('저장','출석 취소')}`}
   if(kind==='tmark'){const m=staff(date).find(x=>x.id===id);if(!m?.k)return;h=`<h2>${esc(m.name)} 선생님</h2>${pS(m.k.s)}${act('저장','출석 취소')}`}
@@ -564,9 +596,12 @@ function open(kind,id,vals){
   if(PV[kind]){h=PV[kind](id);if(!h)return $('dlg').close()}
   if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
   if(kind==='svc'){const x=id?doc('days',id):{},L=svcs().filter(d=>d!==id&&d>=plus(date,-60));h=`<h2>주중 예배 ${id?'고치기':'추가'}</h2>${inp('name','예배 이름',x.svc,'placeholder="예) 성탄절 예배" maxlength="20"')}${id?`<p class="jua">${kd(id)}</p>`:inp('day','날짜',D(date).getDay()?date:'','type="date"')}${inp('start','시작 시간',x.start||CUT.map(p2).join(':'),'type="time"')}${act(id?'저장':'추가',id?'예배 삭제':'')}${id?'<button type="button" class="btn wide" data-svnew="1">다른 주중 예배 추가</button>':''}${L.length?`<h3>추가한 주중 예배</h3>${L.map(d=>`<button type="button" class="btn wide" data-svgo="${d}">${md(d)} ${esc(svc(d))}</button>`).join('')}`:''}`}
-  if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pPar(1)}${act('출석하기')}`;
-  if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
+  if(kind==='visit')h=`<h2>방문자 추가</h2><div class="seg kinds" role="group" aria-label="누구인가요"><button type="button" data-nv="visit" aria-pressed="${kind==='visit'}">방문자</button><button type="button" data-nv="new" aria-pressed="${kind==='new'}">새가족</button></div>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pPar(1)}${act('출석하기')}`;
+  if(kind==='new')h=`<h2>새가족 추가</h2><div class="seg kinds" role="group" aria-label="누구인가요"><button type="button" data-nv="visit" aria-pressed="${kind==='visit'}">방문자</button><button type="button" data-nv="new" aria-pressed="${kind==='new'}">새가족</button></div><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${id?'':'<button type="button" class="btn wide" data-tadd="1">선생님 추가하기</button>'}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
+  const pw=(n,l,a='current')=>inp(n,l,'',`type="password" autocomplete="${a}-password" maxlength="40"`);
+  if(kind==='lock'){const has=doc('config','app').adm;h=has?`<h2>잠금해제</h2><p class="hint">관리자 비밀번호를 넣으면 ${kd(id)} 출석을 고칠 수 있어요.</p>${pw('pw','관리자 비밀번호')}${act('잠금해제')}<button type="button" class="btn wide" data-pwc="1" style="margin-top:10px">비밀번호 바꾸기</button>`:`<h2>비밀번호 정하기</h2><p class="hint">저장한 출석을 고칠 때 쓰는 관리자 비밀번호예요. 처음 한 번만 정하면 돼요.</p>${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('정하기')}`}
+  if(kind==='lockpw')h=`<h2>비밀번호 바꾸기</h2>${pw('pw','지금 비밀번호')}${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('바꾸기')}`;
   sgHide();f.innerHTML=popc(h);$('dlg').classList.toggle('photo',kind==='photo');f.classList.toggle('pvw',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
   if(!$('dlg').open)$('dlg').showModal();
@@ -577,6 +612,7 @@ const vals=()=>Object.fromEntries(new FormData($('form')));
 $('dlg').addEventListener('close',()=>{if(!$('dlg').open)cur=null}); // 닫자마자 다시 연 창은 그대로 둔다
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 function bad(kind,id){
+  if(DAYK.includes(kind)&&shut()||kind==='svc'&&shut(id))return;
   if(kind==='tmark')save('days/'+date,{staff:{[id]:null}});
   if(kind==='staff'){const n=doc('staff',id).name;save('staff/'+id,{until:date});toast(n+' 선생님을 명단에서 뺐어요','되돌리기',()=>save('staff/'+id,{until:null}))}
   if(kind==='mark')save('days/'+date,{date,marks:{[id]:null}});
@@ -590,12 +626,14 @@ function bad(kind,id){
 }
 $('form').addEventListener('submit',e=>{
   e.preventDefault();if(!cur)return;const v=vals(),{kind,id}=cur,err=t=>$('err').textContent=t;
+  if(kind==='lock'||kind==='lockpw')return void pwGo(kind,id,v,err);
   for(const k in v)if(typeof v[k]==='string')v[k]=v[k].trim();
+  if(DAYK.includes(kind)&&locked(date)||kind==='svc'&&id&&locked(id)){$('dlg').close();return lockMsg()}
   if(kind==='item')return saveItem(id,v,err);
   if('name' in v&&!v.name)return err(kind==='svc'?'예배 이름을 적어 주세요.':'이름을 적어 주세요.');
   if((kind==='new'||kind==='member')&&!v.cls)return err('반을 골라 주세요.');
   if(kind==='svc'){const d=id||v.day;if(!d)return err('날짜를 골라 주세요.');if(!D(d).getDay())return err('주일은 이미 있어요. 주중 날짜를 골라 주세요.');if(!id&&svc(d))return err(`${kd(d)}에는 이미 ${svc(d)}가 있어요.`);
-    $('dlg').close();save('days/'+d,{date:d,svc:v.name,start:v.start||null});go(d);return toast(`${kd(d)} ${v.name} ${id?'저장':'추가'}했어요`)}
+    $('dlg').close();save('days/'+d,{date:d,svc:v.name,start:v.start||null,...(id?{}:{lock:null,open:d<today()?today():null})});go(d);return toast(`${kd(d)} ${v.name} ${id?'저장':'추가'}했어요`)}
   const p=+(v.p??1),keep={sex:v.sex||'',parent:v.parent||'',phone:v.phone||'',birth:v.birth||'',cell:v.cell||'',addr:v.addr||'',memo:v.memo||''};
   if(kind==='mark')save('days/'+date,{marks:{[id]:{s:v.s,p}}});
   if(kind==='tmark')save('days/'+date,{staff:{[id]:{s:v.s}}});
@@ -619,6 +657,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.v){if(view!==d.v){stv='tab';bby='cls'}view=d.v;only='';bm=0;render();scrollTo(0,0)}
   if((d.k||d.g||d.tc)&&b.closest('#found')){$('nfind').value='';$('nfind').blur();render()} // 찾아서 누르면 다음 친구를 바로 찾게 비움
+  if((d.tc||d.k||d.st)&&shut())return;
+  if(d.nv)return open(d.nv,'',{name:$('form').elements.name?.value||''});if(d.pwc)return open('lockpw',cur?.id);
   if(d.tc){const on=date,m=staff(on).find(x=>x.id===d.tc),put1=v=>save('days/'+on,{date:on,staff:{[d.tc]:v}});if(!m)return;if(m.k){const was={...m.k};put1(null);return toast(`${m.name} 선생님 출석을 취소했어요`,'되돌리기',()=>put1(was))}
     const st=stamp();put1(st);return toast(`${m.name} 선생님 출석! ${sname(st.s)}${st.t?' '+st.t:''}`,'취소',()=>put1(null))}
   if(d.ted)return open('staff',d.ted);
@@ -636,7 +676,7 @@ document.addEventListener('pointerdown',e=>{letGo();held=false;const dl=e.target
   if(dl&&!e.button&&ready){hx=e.clientX;hy=e.clientY;dl.classList.add('hold');hold=setTimeout(()=>{letGo();held=true;$('dpick').disabled=true;navigator.vibrate?.(30);open('svc',svc(date)?date:'')},HOLD);return}
   const b=e.target.closest?.('#kids [data-k],#found [data-k],#kids [data-g],#found [data-g],#kids [data-tc],#found [data-tc]');if(!b||e.button)return;
   const{k,g,tc}=b.dataset;hx=e.clientX;hy=e.clientY;b.classList.add('hold');
-  hold=setTimeout(()=>{letGo();held=true;navigator.vibrate?.(30);if(tc)return open(staff(date).find(x=>x.id===tc)?.k?'tmark':'staff',tc);if(g)return open('guest',g);const m=stats(date).all.find(x=>x.id===k);if(m)open(m.k?'mark':'profile',k)},HOLD)});
+  hold=setTimeout(()=>{letGo();held=true;navigator.vibrate?.(30);const L=locked(date);if(tc)return open(!L&&staff(date).find(x=>x.id===tc)?.k?'tmark':'staff',tc);if(g)return open('guest',g);const m=stats(date).all.find(x=>x.id===k);if(m)open(m.k&&!L?'mark':'profile',k)},HOLD)});
 document.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hx,e.clientY-hy)>12)letGo()});
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{letGo();setTimeout(()=>{held=false;$('dpick').disabled=false},350)});
 document.addEventListener('scroll',letGo,true);
@@ -645,7 +685,7 @@ addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopImmedi
 $('nfind').oninput=()=>render();$('sopen').onclick=()=>{const on=!$('dock').classList.contains('open');$('nfind').value='';$('nfind').blur();dock(on);render()};
 $('kids').addEventListener('click',e=>{if(e.target.id!=='fon')return;faceOn=!faceOn;try{localStorage.setItem('baby-face',faceOn?'1':'0')}catch{}render();$('kids').scrollIntoView()});
 $('cho').addEventListener('click',e=>{const c=e.target.dataset.cho,i=$('nfind');if(!c)return;i.value=c==='back'?plain(i.value).slice(0,-1).join(''):i.value+c;render()});
-$('addnew').onclick=()=>ready&&open('new');$('addvisit').onclick=()=>ready&&open('visit');$('addmem').onclick=()=>ready&&open('member');$('find').oninput=()=>render();
+$('lockb').onclick=lockTap;$('addvisit').onclick=()=>ready&&open('visit');$('addmem').onclick=()=>ready&&open('member');$('find').oninput=()=>render();
 let noteT,noteD;const saveNote=()=>{if(!noteD)return;clearTimeout(noteT);const d=noteD;noteD=null;save('days/'+d,{date:d,note:$('note').value})};
 $('note').addEventListener('input',()=>{noteD=date;clearTimeout(noteT);noteT=setTimeout(saveNote,600)});$('note').addEventListener('blur',saveNote);addEventListener('pagehide',saveNote);
 // 물음표를 누르면 전화 그림이 나오고, 다른 곳을 누르면 다시 숨는다
@@ -1413,11 +1453,11 @@ async function start(){
     if(ready&&autoDate&&!cur&&date!==home())date=home();
     render();
     if(ready)for(const y of new Set([iso(new Date()),plus(iso(new Date()),-60)].map(d=>+d.slice(0,4))))watch(y); // 연말연시에는 지난해 사진도 묻는다
-    if(ready&&!reopened){reopened=true;$('pfrom').value=date.slice(0,4)+'-01-01';$('pto').value=iso(new Date());const h=window.claude?.hot?.data;if(h?.kind&&!PV[h.kind]){date=h.date;view=h.view;render();open(h.kind,h.id,h.v)}Object.keys(pend).forEach(flush)}
+    if(ready&&!reopened){reopened=true;$('pfrom').value=date.slice(0,4)+'-01-01';$('pto').value=iso(new Date());const h=window.claude?.hot?.data;if(h?.kind&&!PV[h.kind]&&!h.kind.startsWith('lock')){date=h.date;view=h.view;render();open(h.kind,h.id,h.v)}Object.keys(pend).forEach(flush)}
   },()=>{clearTimeout(timer);late='출석부 연결이 끊겼어요. 페이지를 다시 열어 주세요.';net()});
 }
 let reopened=false;
-$('form').addEventListener('input',()=>window.claude?.hot?.snapshot?.(()=>cur?{...cur,date,view,v:vals()}:{}));
+$('form').addEventListener('input',()=>window.claude?.hot?.snapshot?.(()=>cur&&!cur.kind.startsWith('lock')?{...cur,date,view,v:vals()}:{}));
 start();
 }
 </script>
