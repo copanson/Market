@@ -554,6 +554,7 @@ function dateBar(){
   else if(!flat&&kept){const k=kept;kept=null;if(!k.autoDate)({date,autoDate}=k)}
 }
 function render(){
+  if(doorOn)doorDraw(); // 시계출석부: 열 때와 다른 기기에서 출석이 바뀔 때마다 새로 그린다
   dateBar();
   const s=stats(date),wd=['주일',...'월화수목금토'][D(date).getDay()];
   $('dlabel').textContent=`${md(date)}(${wd})`;if(document.activeElement!==$('dpick'))$('dpick').value=date;
@@ -571,7 +572,7 @@ function render(){
   const ts=staff(date),tOn=ts.filter(x=>x.k).length;
   const one=only==='staff'&&ts.length||only==='new'&&gs.length||s.cls.some(c=>c.id===only)?only:''; // 고른 반만 보기
   const btn=faceOn?kid:tag,cl=faceOn?'grid':'tags';
-  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>btn(m,c.id)).join(''),cl)).join('')+(ts.length&&(!one||one==='staff')?sec('staff','선생님',`${tOn} / ${ts.length}명`,ts.map(faceOn?skid:stag).join(''),cl):'')+'<div class="fbar"><button class="btn" id="fon" aria-pressed="'+faceOn+'">'+(faceOn?'이름만 보기':'얼굴과 함께보기')+'</button><button class="btn" id="godoor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2.500"/></svg>시계로 출석</button></div>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
+  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>btn(m,c.id)).join(''),cl)).join('')+(ts.length&&(!one||one==='staff')?sec('staff','선생님',`${tOn} / ${ts.length}명`,ts.map(faceOn?skid:stag).join(''),cl):'')+'<div class="fbar"><button class="btn" id="fon" aria-pressed="'+faceOn+'">'+(faceOn?'이름만 보기':'얼굴과 함께보기')+'</button><button class="btn" id="godoor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2.500"/></svg>시계출석부</button></div>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
   document.body.dataset.v=view;$('dock').hidden=view!=='check';if(view!=='check'){$('nfind').value='';dock(false)}if(view==='check')seek(s);
   const chips=l=>l.length?`<button data-jump="all" aria-pressed="${!l.some(x=>x[0]===only)}">전체</button>`+l.map(([k,n,t])=>`<button class="${k}" data-jump="${k}" aria-pressed="${k===only}">${n}<small>${t}</small></button>`).join(''):'';
   put($('jump'),chips([...(gs.length?[['new','새가족',gs.length+'명']]:[]),...s.cls.map(c=>[c.id,c.name,`${c.on.length} / ${c.l.length}`]),...(ts.length?[['staff','선생님',`${tOn} / ${ts.length}`]]:[])]));
