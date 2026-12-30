@@ -25,7 +25,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:mani
 .w{max-width:1100px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
 /* 제목 */
 header{position:relative;background:#fff;box-shadow:0 1px 6px #0003;z-index:3;padding-top:env(safe-area-inset-top,0px)}
-header[hidden]~main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) main{padding-top:14px}
 header .w{position:relative;z-index:2;padding-block:6px 7px}
 .top{display:flex;align-items:center;gap:8px}
 h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block;width:100%;max-width:240px;height:auto}
@@ -54,7 +54,10 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block
 .sec{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
 .sec h2{font-size:23px;background:var(--c);color:var(--dark);border-radius:4px;padding:7px 14px}
 .sec>span{font-family:OMR,KRB,sans-serif;font-size:18px;color:var(--soft)}
-.sec>*{white-space:nowrap}.sec h2.pt{background:none!important;padding:0;border-radius:0;flex:none}.pt img{display:block;width:auto;height:66px}#item .sec h2.pt{flex:0 1 330px;min-width:0}#ittl img{width:100%;height:auto}#icnt{flex:none}#phome .pt img{height:60px}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
+.sec>*{white-space:nowrap}.sec h2.pt{background:none!important;padding:0;border-radius:0;flex:none}.hd{display:none;flex:none;width:190px;height:46px;align-items:center;justify-content:space-between;gap:6px}
+[data-v=list] #hd-list,[data-v=birth] #hd-birth,[data-v=item] #hd-item,[data-v=photo] #hd-photo{display:flex}body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) .date{display:none}
+.big>span{display:none;font:400 17px/28px OMR,KRB,sans-serif;color:var(--soft)}[data-v=list] #total,[data-v=item] #icnt,[data-v=photo] #pcount{display:block}body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) :is(#cnt,#clock){display:none}[data-v=birth] .big{display:none}
+.hd h2{font-size:23px;min-width:0}.pt img{display:block;width:auto;height:48px}#ittl{flex:1}#ittl img{width:100%;height:auto}#hd-item,#hd-photo{justify-content:center}.hd .seg{flex:1;height:46px}.hd .seg button{min-height:0}#addmem{font-size:16px;padding:0 8px;min-height:44px;white-space:nowrap}#addmem .plus{margin-right:3px;scale:.85}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .kid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;border-radius:6px;background:var(--card);border:3px dashed var(--line);padding:8px 4px;transition:transform .12s}
 .kid:active{transform:scale(.94)}
@@ -103,7 +106,7 @@ body[data-v] #toast.note{bottom:calc(78px + env(safe-area-inset-bottom,0px))}bod
 @media(max-width:345px){.tags{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:700px){.tags{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.tag{height:58px}.tag b{font-size:23px}.tag i{font-size:12px}}
 /* 생일 */
-.bcs{display:flex;gap:6px;margin:0 0 8px}.bcs div{flex:1;border-radius:4px;background:var(--c);color:var(--dark);text-align:center;padding:6px 2px;font-size:16px}.bcs b{display:block;font-weight:400;font-size:14px;line-height:1.3}#bseg{margin-top:16px}#months .yr{grid-column:1/-1;min-height:46px}#ordseg{max-width:560px;margin-bottom:8px}#ordseg button{font-size:16px;padding:0 1px;letter-spacing:-.5px}#stat .jump{margin:0 -16px;top:0}#stcls{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:28px}#stcls .cl{margin-bottom:10px}
+.bcs{display:flex;gap:6px;margin:0 0 8px}.bcs div{flex:1;border-radius:4px;background:var(--c);color:var(--dark);text-align:center;padding:6px 2px;font-size:16px}.bcs b{display:block;font-weight:400;font-size:14px;line-height:1.3}#months .yr{grid-column:1/-1;min-height:46px}#ordseg{max-width:560px;margin-bottom:8px}#ordseg button{font-size:16px;padding:0 1px;letter-spacing:-.5px}#stat .jump{margin:0 -16px;top:0}#stcls{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:28px}#stcls .cl{margin-bottom:10px}
 #months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}#months button{border-radius:4px;background:var(--card);border:2px solid var(--line);font-size:18px;padding:5px 0}#months small{display:block;font-size:10px;line-height:1.2;color:var(--soft)}#months [aria-pressed=true]{background:var(--new);color:var(--dark);border-color:transparent}#months [aria-pressed=true] small{color:inherit}
 .bdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:2px solid var(--line)}.bdr .ph{width:56px;height:56px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}.bdr img{width:100%;height:100%;object-fit:cover}.bdr img.cut{object-fit:contain;padding:5px}.bdr .ph svg{width:42px}.bdr b{font-weight:400;font-size:20px}.bdr small{font:400 14px/1.3 OMR,KRM,system-ui,sans-serif;color:var(--soft)}.bdr em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
 /* 물건 */
@@ -212,7 +215,8 @@ dl{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;margin:0;font-size:1
 .qface{width:200px;height:200px;margin:0 auto 14px;border-radius:6px;overflow:hidden;background:var(--line)}.qface .crop{width:200px;height:200px;border-radius:0}.qface img,.qbad img{display:block;width:100%;height:100%;object-fit:cover}.qface img.cut,.qbad img.cut{object-fit:contain}
 .qo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qo .btn{font-size:22px;min-height:54px;padding-block:6px;opacity:1}.qo .btn:last-child:nth-child(odd){grid-column:1/-1}.qo .yes{background:#abdba5;color:var(--dark);border-color:transparent}.qo .nope{background:#ffb3b3;color:var(--dark);border-color:transparent}
 .qbad{display:flex;flex-wrap:wrap;gap:12px}.qbad>div{width:96px;text-align:center}.qbad>div>:first-child{width:96px;height:96px;border-radius:6px;overflow:hidden}.qbad .crop{zoom:.48;width:200px!important;height:200px!important;border-radius:6px!important}
-.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.regs button{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:6px;border:3px solid var(--line);background:var(--card);padding:6px 4px;font-size:18px}.regs button[aria-pressed=true]{border-color:var(--c,var(--sun));background:var(--c,var(--sun));color:var(--dark)}.regs button[aria-pressed=false]{opacity:.45}.regs .crop{display:block;zoom:.88}.regs button:only-child{grid-column:1/-1;justify-self:center;padding:10px 24px}
+.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}.regs [data-rg]{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;border-radius:6px;border:3px solid var(--line);background:var(--card);padding:6px 4px;font-size:18px}.regs [data-rg][aria-pressed=true]{border-color:var(--c,var(--sun));background:var(--c,var(--sun));color:var(--dark)}.regs [data-rg][aria-pressed=false]{opacity:.45}.regs .crop{display:block}.regs.one{grid-template-columns:minmax(0,240px);justify-content:center}.regs.one .crop{width:200px;height:200px}
+.rn{display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:15px;color:var(--soft);white-space:nowrap}.rn button{width:40px;height:44px;min-height:0;border:2px solid var(--line);border-radius:6px;background:var(--card);display:grid;place-items:center}.rn button::before{content:"";width:10px;height:10px;border:solid var(--ink);border-width:3px 0 0 3px;transform:translateX(2px) rotate(-45deg)}.rn button:last-child::before{transform:translateX(-2px) rotate(135deg)}.regs.one .rn button{width:64px;height:48px}
 .asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px}
 .per{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.per input{border:2px solid var(--line);border-radius:4px;background:var(--card);padding:8px 10px;min-height:46px;flex:1 1 130px;max-width:180px}
 .pv{position:relative;border-radius:4px;overflow:hidden;margin-bottom:12px}.pv img{display:block;width:100%}
@@ -247,8 +251,8 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
 </head>
 <body>
 <header id="dbar">
- <div class="w"><div class="top"><h1><img src="logo.webp" alt="베이비워십" width="750" height="174"></h1><div class="date"><button id="prev" aria-label="이전 예배">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 예배">›</button></div></div>
-  <div class="big jua"><div id="cnt" aria-live="polite"></div><div id="clock"></div></div></div>
+ <div class="w"><div class="top"><h1><img src="logo.webp" alt="베이비워십" width="750" height="174"></h1><div class="date"><button id="prev" aria-label="이전 예배">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 예배">›</button></div><div class="hd" id="hd-list"><h2 class="pt"><img src="title-list.webp" alt="교적" width="443" height="273"></h2><button class="btn" id="addmem" aria-label="친구 추가"><i class="plus" aria-hidden="true"></i>친구추가</button></div><div class="hd" id="hd-birth"><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="cls">반별</button><button data-bby="day">날짜별</button></div></div><div class="hd" id="hd-item"><h2 class="pt" id="ittl"><img src="title-ask.webp" alt="어딨어요?" width="797" height="167"></h2></div><div class="hd" id="hd-photo"><h2 class="pt"><img src="title-photo.webp" alt="사진첩" width="529" height="232"></h2></div></div>
+  <div class="big jua"><div id="cnt" aria-live="polite"></div><div id="clock"></div><span id="total"></span><span id="icnt"></span><span id="pcount"></span></div></div>
 </header>
 <div id="net" role="status" hidden></div>
 
@@ -269,8 +273,7 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
  <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><button class="btn wide" id="xform">엑셀로 내보내기</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p></section>
 </div></main>
 
-<main id="list" class="w" hidden><div class="sec"><h2 class="pt" style="background:var(--sun)"><img src="title-list.webp" alt="교적" width="443" height="273"></h2><span id="total"></span><button class="btn" id="addmem" aria-label="친구 추가" style="margin-left:auto"><i class="plus" aria-hidden="true"></i>친구추가</button></div>
-<div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p>
+<main id="list" class="w" hidden><div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p>
 <input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div></main>
 
 <main id="stat" class="w" hidden>
@@ -288,15 +291,13 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
  </div>
 </main>
 
-<main id="birth" class="w" hidden><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="cls">반별</button><button data-bby="day">날짜별</button></div><div id="months" role="group" aria-label="달 고르기"></div><div id="births"></div></main>
+<main id="birth" class="w" hidden><div id="months" role="group" aria-label="달 고르기"></div><div id="births"></div></main>
 
-<main id="item" class="w" hidden><div class="sec"><h2 class="pt" style="background:var(--sun)" id="ittl"><img src="title-ask.webp" alt="어딨어요?" width="797" height="167"></h2><span id="icnt"></span></div>
-<button class="btn go wide" id="iadd" aria-label="물건 위치 적기"><i class="plus" aria-hidden="true"></i>위치</button>
+<main id="item" class="w" hidden><button class="btn go wide" id="iadd" aria-label="물건 위치 적기"><i class="plus" aria-hidden="true"></i>위치</button>
 <input class="find" id="ifind" type="search" placeholder="물건, 행사, 장소로 찾기 (초성도 돼요)" aria-label="물건 찾기" autocomplete="off"><div id="iplaces" role="group" aria-label="장소로 모아 보기"></div><div id="ilist"></div><div id="imom"></div></main>
 
 <main id="photo" class="w" hidden>
- <div id="phome"><div class="sec"><h2 class="pt" style="background:var(--sun)"><img src="title-photo.webp" alt="사진첩" width="529" height="232"></h2><span id="pcount"></span></div>
- <label class="btn go wide up" id="pupl" style="display:block;padding-top:16px"><span id="puplt"></span><input type="file" id="pfile" accept="image/*" multiple></label>
+ <div id="phome"> <label class="btn go wide up" id="pupl" style="display:block;padding-top:16px"><span id="puplt"></span><input type="file" id="pfile" accept="image/*" multiple></label>
  <div id="pprog" role="status" hidden><progress id="pbar" max="1" value="0"></progress></div><p class="hint" id="pday"></p><p class="hint" id="pmsg"></p>
  <button class="btn wide" id="quiz">얼굴 퀴즈</button>
  <div id="asks"></div></div>
@@ -469,10 +470,10 @@ function lines(n){const e=n.nodeType===1?n:n.parentElement,up=e?.closest(TELL);i
     else t.replaceWith(...L.map((v,i)=>{const s=document.createElement('span');s.className='ln';s.textContent=v+(i<L.length-1?' ':'');return s}))}}
 lines(document.body);new MutationObserver(L=>{for(const m of L)m.type==='characterData'?lines(m.target):m.addedNodes.forEach(lines)}).observe(document.body,{subtree:true,childList:true,characterData:true});
 function put(el,h){h=popc(h);if(el._h===h)return;const f=document.activeElement?.id;el._h=h;el.innerHTML=h;if(f&&el.contains($(f)))$(f).focus({preventScroll:true})}
-// 날짜 줄은 출석(보고)과 통계에만 있다. 교적·생일·물건은 날짜가 안 보이므로 늘 이번 예배 기준으로 보여 주고, 돌아오면 보던 날짜를 되살린다
+// 로고 줄은 모든 탭에 있고, 날짜 고르기는 출석(보고)과 통계에만 있다. 교적·생일·물건은 날짜가 안 보이므로 늘 이번 예배 기준으로 보여 주고, 돌아오면 보던 날짜를 되살린다
 let kept=null;
 function dateBar(){
-  const flat=['list','birth','item'].includes(view);$('dbar').hidden=flat||view==='photo';
+  const flat=['list','birth','item'].includes(view);
   if(flat&&!kept){kept={date,autoDate};if(!autoDate)date=home();autoDate=true}
   else if(!flat&&kept){const k=kept;kept=null;if(!k.autoDate)({date,autoDate}=k)}
 }
@@ -850,12 +851,13 @@ async function recut(id,b){
     save(mpath(id),{cut,sq:false});refresh(id)}catch(x){b.disabled=false;say(why(x))}}
 // 사진첩에서 누구인지 알게 된 아이 가운데 교적 사진이 없는 아이를 모아 '등록할까요?' 하고 묻는다. 얼굴이 가장 크게 나온 사진을 고른다
 let regs=null,regBusy=false;const fpx=(p,x)=>x.b[2]*1500*Math.min(1,p.r||1);
-function regList(only){
-  const by={},now=new Map([...live(),...staff(date)].filter(m=>!m.img).map(m=>[m.id,m]));if(!now.size)return[];
-  for(const p of photos())if(!only||only.has(p.id))for(const[f,x]of facesOf(p)){if(x.bl||fpx(p,x)<50)continue;const w=who(x);if(!w?.m||w.w==='par'||!now.has(w.m)||!(w.ok||sure(x,w)))continue;if(!by[w.m]||fpx(p,x)>by[w.m].z)by[w.m]={m:w.m,p:p.id,f,z:fpx(p,x),on:1}}
+function regList(only,who1){ // who1: 사진이 이미 있어도 이 사람의 얼굴을 모두 모은다
+  const by={},now=new Map(who1?[[who1,mem(who1)]]:[...live(),...staff(date)].filter(m=>!m.img).map(m=>[m.id,m]));if(!now.size)return[];
+  for(const p of photos())if(!only||only.has(p.id))for(const[f,x]of facesOf(p)){if(x.bl||fpx(p,x)<50)continue;const w=who(x);if(!w?.m||w.w==='par'||!now.has(w.m)||!(w.ok||sure(x,w)))continue;(by[w.m]??={m:w.m,on:1,k:0,all:[]}).all.push({p:p.id,f,z:fpx(p,x)})}
+  for(const r of Object.values(by))r.all.sort((a,b)=>b.z-a.z);
   return Object.values(by).sort((a,b)=>mem(a.m).name.localeCompare(mem(b.m).name,'ko'))}
 function offerReg(only){if(regBusy||!assets)return;const L=regList(only);if(L.length){regs=L;open('reg')}}
-async function regFace({m,p,f}){ // 사진에서 그 얼굴 둘레만 잘라 네모 사진과 오린 얼굴을 만든다. 오리지 못하면 false
+async function regFace({m,all,k:at}){const{p,f}=all[at]; // 사진에서 그 얼굴 둘레만 잘라 네모 사진과 오린 얼굴을 만든다. 오리지 못하면 false
   const P=doc('photos',p),x=P.faces[f],i=await pull(P.asset),w=i.width,h=i.height,X=(x.b[0]+x.b[2]/2)*w,Y=(x.b[1]+x.b[3]/2)*h,z=Math.max(x.b[2]*w,x.b[3]*h);
   const part=(k,n)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),q=n/(z*k);g.fillStyle='#fff';g.fillRect(0,0,n,n);g.imageSmoothingQuality='high';g.drawImage(i,n/2-X*q,n/2-Y*q,w*q,h*q);return c};
   let cut=null;for(const k of[3.4,5,2.2])if(!cut)cut=(await cutFace(part(k,1000),true).catch(()=>null))||null; // 옆얼굴·숙인 얼굴은 더 넓게 잘라야 찾을 때가 있다
@@ -1025,7 +1027,7 @@ const PV={
   pick(){const p=doc('photos',ctx.p),f=ctx.f&&p.faces[ctx.f];
     return`<h2>${f?'누구인가요?':'사진에 있는 친구'}</h2>${f?`<div class="crop" style="${crop(p,f)};margin-bottom:12px"></div>${kidPar(ctx.w)}`:''}${nameBox(p,f&&(ctx.w||'kid'))}<div class="act">${f?`<button type="button" class="btn" data-pm="-">명단에 없는 사람</button><button type="button" class="btn" data-bl="${f.bl?'':1}">${f.bl?'다시 인식하기':'인식불가'}</button>`:''}</div>${f&&!f.bl&&f.m&&f.w!=='par'&&mem(f.m).name?`<button type="button" class="btn new wide" data-r1="1" style="margin-top:10px">${nm(mem(f.m))}${whose(mem(f.m))} 교적 사진으로 등록</button>`:''}<button type="button" class="btn wide" data-back="1" style="margin-top:10px">뒤로</button>`},
   reg(){const n=regs.filter(r=>r.on).length,one=regs.length===1,m=mem(regs[0].m);
-    return`<h2>${one?nm(m)+whose(m)+' ':''}얼굴 사진을 등록할까요?</h2><p class="hint">얼굴만 오려서 교적에 넣어요. 출석부에도 바로 나와요.${one?m.img?' 지금 있는 사진은 바뀌어요.':'':' 빼고 싶은 사람은 눌러서 빼 주세요.'}</p><div class="regs">${regs.map((r,i)=>{const p=doc('photos',r.p);return p.faces?.[r.f]?`<button type="button" class="${clsOf(mem(r.m))}" data-rg="${i}" aria-pressed="${!!r.on}"><span class="crop" style="${crop(p,p.faces[r.f])}"></span><b>${nm(mem(r.m))}${mem(r.m).st?'<small>선생님</small>':''}</b></button>`:''}).join('')}</div><p class="hint" id="regmsg" role="status"></p><div class="act low"><button type="button" class="btn" id="close">아니요</button><button type="button" class="btn go" data-rgo="1" ${n?'':'disabled'}>${one?'예, 등록':`예, ${n}명 등록`}</button></div>`},
+    return`<h2>${one?nm(m)+whose(m)+' ':''}얼굴 사진을 등록할까요?</h2><p class="hint">얼굴만 오려서 교적에 넣어요. 출석부에도 바로 나와요.${one?m.img?' 지금 있는 사진은 바뀌어요.':'':' 빼고 싶은 사람은 눌러서 빼 주세요.'}${regs.some(r=>r.all.length>1)?' 화살표를 누르면 다른 사진을 고를 수 있어요.':''}</p><div class="regs${one?' one':''}">${regs.map((r,i)=>{const a=r.all[r.k],p=doc('photos',a.p),x=p.faces?.[a.f],w=mem(r.m),n=r.all.length;return`<div class="rg ${clsOf(w)}"><button type="button" data-rg="${i}" aria-pressed="${!!r.on}"><span class="crop" style="${x?crop(p,x,one?200:96):''}"></span><b>${nm(w)}${w.st?'<small>선생님</small>':''}</b></button>${n>1?`<div class="rn"><button type="button" data-rn="${i},-1" aria-label="${esc(w.name)} 이전 사진"></button><span>${r.k+1} / ${n}</span><button type="button" data-rn="${i},1" aria-label="${esc(w.name)} 다음 사진"></button></div>`:''}</div>`}).join('')}</div><p class="hint" id="regmsg" role="status"></p><div class="act low"><button type="button" class="btn" id="close">아니요</button><button type="button" class="btn go" data-rgo="1" ${n?'':'disabled'}>${one?'예, 등록':`예, ${n}명 등록`}</button></div>`},
   ask(){const p=doc('photos',ctx.p),x=p.faces[ctx.f],m=ctx.m&&mem(ctx.m),n=near(x.v).filter(c=>c.d<NEAR&&c.m!==ctx.not).slice(0,3),k=esc(ctx.p)+'|'+ctx.f;
     return`<h2>${m?`${nm(m)}${m.st?' 선생님':ctx.w==='par'?' 부모님이':''} 맞나요?`:'이 사람은 누구인가요?'}</h2><p class="hint">${flow.i+1} / ${flow.L.length}${m&&x.m?' · 다른 분이 적은 이름이에요':m?' · 앱이 얼굴을 보고 찾은 이름이에요':''}</p><div class="crop bigc" style="${crop(p,x,160)}"></div><details><summary>사진 전체 보기</summary><div class="pv">${pic(p.asset)}</div></details>
     ${m?`<div class="act"><button type="button" class="btn" data-no="1">아니에요</button><button type="button" class="btn go" data-yes="1">맞아요</button></div>`:`${n.length?`<p class="jua">혹시 이 친구인가요?</p><div class="chips">${n.map(c=>`<button type="button" class="${clsOf(mem(c.m))}" data-gu="${esc(c.m)}|${c.w}">${nm(mem(c.m))}${whose(mem(c.m),c.w)}</button>`).join('')}</div>`:''}${kidPar(ctx.w)}${nameBox(p,ctx.w||'kid')}<div class="act"><button type="button" class="btn" data-pm="-">명단에 없는 사람</button><button type="button" class="btn" data-bl="1">인식불가</button></div>`}
@@ -1071,7 +1073,8 @@ document.addEventListener('click',e=>{
   if(d.lt){later.add(d.lt);return render()}
   if(b.id==='askgo')return startAsk();
   if(b.id==='reggo')return offerReg();
-  if(d.r1){if(regBusy)return;regs=[{m:doc('photos',ctx.p).faces[ctx.f].m,p:ctx.p,f:ctx.f,on:1}];return open('reg')}
+  if(d.r1){if(regBusy)return;const m=doc('photos',ctx.p).faces[ctx.f].m,all=(regList(null,m)[0]?.all||[]).filter(a=>a.p!==ctx.p||a.f!==ctx.f);regs=[{m,on:1,k:0,all:[{p:ctx.p,f:ctx.f},...all]}];return open('reg')}
+  if(d.rn){if(regBusy)return;const[i,n]=d.rn.split(',').map(Number),r=regs[i],y=$('dlg').scrollTop;r.k=(r.k+n+r.all.length)%r.all.length;open('reg');$('dlg').scrollTop=y;return}
   if(d.rg){if(regs.length>1){regs[d.rg].on^=1;const y=$('dlg').scrollTop;open('reg');$('dlg').scrollTop=y}return}
   if(d.rgo)return void regGo();
   if(b.id==='quiz'){qz=null;return open('quiz')}
