@@ -141,6 +141,7 @@ nav button[aria-current=page]{background:var(--sun);color:var(--dark)}
 .step button{width:50px;height:50px;border-radius:16px;background:var(--sky2);font-size:26px}
 .step output{min-width:58px;text-align:center;font-size:25px}
 .step small{display:block;font:400 14px PTM,system-ui,sans-serif;color:var(--soft)}
+.mi{display:flex;align-items:center;gap:10px;margin:8px 0;font-family:PTB,sans-serif;font-size:17px}.mi span{flex:none;width:50px;font-variant-numeric:tabular-nums}.mi input{flex:1;min-width:0;margin:0;font:17px PTM,system-ui,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:48px}
 label.f{display:block;margin:12px 0;font-family:PTB,sans-serif;font-size:17px}
 .f input,.f textarea,.f select{display:block;width:100%;margin-top:5px;padding:11px 13px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-family:inherit;font-weight:700;min-height:48px}
 .li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.li>span{flex:1;overflow-wrap:anywhere;padding:8px 0}
@@ -244,6 +245,7 @@ dialog.photo{width:min(900px,calc(100vw - 16px))}
  <h3 style="font-size:17px;margin-top:18px">셀 미배정 부모님</h3><div id="cells"></div>
  <form id="cform" class="row" style="margin-top:8px"><label class="f" style="flex:1;margin:0"><input id="ctext" aria-label="셀 미배정 부모님" placeholder="아이 이름 부모님(부모 이름)"></label><button class="btn">추가</button></form></section>
  <section><h2>출석 보고</h2><button class="btn go wide" id="copy" aria-label="보고 글 복사">복사<svg class="cpy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg></button><pre id="rep"></pre></section>
+ <section id="mon" hidden><h2 id="monh"></h2><button class="btn go wide" id="mcp" aria-label="월간 출석현황 복사">복사<svg class="cpy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg></button><pre id="mrep"></pre><h3 style="font-size:17px;margin:0">그 주의 이슈</h3><p class="hint">공휴일과 교회 절기, 특이사항을 미리 적어 뒀어요. 고치거나 지우면 위 글도 바뀌어요.</p><div id="miss"></div></section>
  <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><button class="btn wide" id="xform">엑셀로 내보내기</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p>
  <h2 style="margin-top:24px">결석한 친구 연락처</h2><div id="calls"></div></section>
 </div></main>
@@ -371,6 +373,24 @@ const sfull=x=>esc(x.name)+(x.role?`<small>${esc(x.role)}</small>`:'');
 const sage=m=>m.age?+m.age+ +date.slice(0,4)-(m.ay||+date.slice(0,4)):'';
 const stag=x=>`<button class="tag staff${x.k?' on':''}" data-tc="${esc(x.id)}" aria-pressed="${!!x.k}"><b class="${[...x.name].length>4?'long':''}">${sfull(x)}</b>${x.k?`<i>${esc((x.k.t?x.k.t+' ':'')+sname(x.k.s))}</i>`:''}</button>`;
 const sname=s=>s==='pre'?'예배 전':'예배 후';
+/* 월간 출석현황: 그 달의 마지막 예배에 나온다 */
+// 음력 명절은 해마다 달라 표로 둔다(2026~2035년): 설날, 부처님오신날, 추석
+const LUNAR={2026:['02-17','05-24','09-25'],2027:['02-07','05-13','09-15'],2028:['01-27','05-02','10-03'],2029:['02-13','05-20','09-22'],2030:['02-03','05-09','09-12'],2031:['01-23','05-28','10-01'],2032:['02-11','05-16','09-19'],2033:['01-31','05-06','09-08'],2034:['02-19','05-25','09-27'],2035:['02-08','05-15','09-16']};
+const HOLI=[['01-01','신정'],['03-01','삼일절'],['05-01','노동절'],['05-05','어린이날'],['06-06','현충일'],['07-17','제헌절'],['08-15','광복절'],['10-03','개천절'],['10-09','한글날'],['12-25','성탄절']],VOTE={'2026-06-03':'지방선거','2028-04-12':'국회의원 선거'};
+const easter=y=>{const a=y%19,b=y/100|0,c=y%100,h=(19*a+b-(b>>2)-((b-((b+8)/25|0)+1)/3|0)+15)%30,l=(32+2*(b%4)+2*(c>>2)-h-c%4)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;return`${y}-${p2(n/31|0)}-${p2(n%31+1)}`};
+const nth=(ym,n)=>{const f=ym+'-01',w=D(f).getDay();return plus(f,(7-w)%7+(n-1)*7)};
+// 공휴일은 가장 가까운 주일(앞뒤 3일)에 붙인다. 그날 따로 예배가 있으면 그 줄에 예배 이름이 나오므로 뺀다
+function feasts(d){
+  const y=+d.slice(0,4),e=easter(y),c=[[plus(e,-7),'종려주일'],[e,'부활절'],[nth(y+'-05',1),'어린이주일'],[nth(y+'-05',2),'어버이주일'],[nth(y+'-07',1),'맥추감사주일'],[nth(y+'-11',3),'추수감사주일']].filter(x=>x[0]===d).map(x=>x[1]),h=[];
+  for(let i=-3;i<4;i++){const x=plus(d,i),k=x.slice(5),L=LUNAR[+x.slice(0,4)]||[];if(i&&svc(x))continue;const n=[HOLI.find(o=>o[0]===k)?.[1],VOTE[x],k===L[0]?'설 연휴':k===L[1]?'부처님오신날':k===L[2]?'추석 연휴':''].filter(Boolean);h.push(...n)}
+  return[...h.filter(x=>!(x==='어린이날'&&c.includes('어린이주일'))),...c]}
+const autoIss=d=>[...new Set([svc(d),...(svc(d)?[]:feasts(d)),...(doc('days',d).note||'').split('\n').map(x=>x.trim().replace(/^[*\-•]\s*/,''))].filter(Boolean))].join(', ');
+const issOf=d=>doc('days',d).iss??autoIss(d);
+const monthEnd=d=>{const w=D(d).getDay(),n=plus(d,7-w);return n.slice(0,7)!==d.slice(0,7)&&!svcs().some(x=>x>d&&x.slice(0,7)===d.slice(0,7))};
+const monthDays=d=>{const L=svcs().filter(x=>x.slice(0,7)===d.slice(0,7));for(let x=nth(d.slice(0,7),1);x.slice(0,7)===d.slice(0,7);x=plus(x,7))L.push(x);return[...new Set(L)].sort()};
+const monthly=d=>[`${+d.slice(0,4)}년 ${+d.slice(5,7)}월 출석현황`,...monthDays(d).map(x=>{const n=stats(x).present.length,i=issOf(x).trim();return`${md(x)}: ${n||'-'}${i?` (${i})`:''}`})].join('\n');
+function monthView(){const on=monthEnd(date);$('mon').hidden=!on;if(!on)return;$('monh').textContent=`${+date.slice(5,7)}월 출석현황`;$('mrep').textContent=monthly(date);
+  if(!$('miss').contains(document.activeElement))put($('miss'),monthDays(date).map(d=>`<label class="mi"><span>${md(d)}</span><input data-iss="${d}" value="${esc(issOf(d))}" placeholder="예) 수박파티" enterkeyhint="done"></label>`).join(''))}
 function report(d){
   const s=stats(d),who=(l,f)=>l.length+'명'+(l.length?' '+l.map(f).join(', '):''),paren=(n,x)=>n+(x?`(${bare(x)})`:'');
   const L=[`${md(d)}${svc(d)?' '+svc(d):''} 베이비 출석 보고`,'',`- 출석/재적 : ${s.on.length}/${s.all.length}명`,'',`- 총출석인원(부모) :${s.present.length}명(${s.parents}명)`,'',
@@ -453,7 +473,7 @@ function render(){
   $('pHint').textContent=`아이 ${s.present.length} + 추가 ${s.more+s.two} = 부모 ${s.parents}명`;
   if(document.activeElement!==$('note'))$('note').value=s.day.note||'';
   put($('cells'),cellList(date).map(c=>`<div class="li"><span>${esc(c.text)}</span><button data-cx="${esc(c.id)}" aria-label="${esc(c.text)} 빼기">배정됨</button></div>`).join('')||'<p class="hint">없어요.</p>');
-  $('rep').textContent=report(date);
+  $('rep').textContent=report(date);monthView();
   $('total').textContent=`재적 ${s.all.length}명`;
   const gone=ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name&&m.until&&m.until<=date&&m.until!==m.from);
   const q=$('find').value.replace(/[\s-]/g,''),hit=m=>(fv!=='no'||!m.img||!m.pimg)&&(!q||[m.name,m.parent,m.phone,m.cell].join('|').replace(/[\s-]/g,'').includes(q)||findAt(m.name,q)>=0);
@@ -598,12 +618,16 @@ let noteT,noteD;const saveNote=()=>{if(!noteD)return;clearTimeout(noteT);const d
 $('note').addEventListener('input',()=>{noteD=date;clearTimeout(noteT);noteT=setTimeout(saveNote,600)});$('note').addEventListener('blur',saveNote);addEventListener('pagehide',saveNote);
 // 물음표를 누르면 전화 그림이 나오고, 다른 곳을 누르면 다시 숨는다
 document.addEventListener('click',e=>$('imom').classList.toggle('open',!!e.target.closest?.('#imq')&&!$('imom').classList.contains('open')));
-function go(d){if(!d)return;saveNote();$('note').blur();date=d;autoDate=false;render()}
+function go(d){if(!d)return;saveNote();saveIss();$('note').blur();date=d;autoDate=false;render()}
 $('prev').onclick=()=>go(step(-1));$('next').onclick=()=>go(step(1));$('dpick').onchange=e=>go(e.target.value);
 $('dpick').onclick=e=>{try{e.target.showPicker()}catch{}};
 $('cform').onsubmit=e=>{e.preventDefault();const t=$('ctext').value.trim();if(!t)return;$('ctext').value='';save('cells/'+uid(),{text:t,from:date,ord:Date.now()})};
 $('tocheck').onclick=()=>document.querySelector('nav [data-v=check]').click();
-$('copy').onclick=async()=>{saveNote();const t=report(date);try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요!')}catch{const r=document.createRange();r.selectNodeContents($('rep'));getSelection().removeAllRanges();getSelection().addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}toast(ok?'복사했어요. 카톡에 붙여 넣으세요!':'글을 선택해 뒀어요. 길게 눌러 복사해 주세요.')}};
+const copyOut=async(t,el)=>{try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요!')}catch{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}toast(ok?'복사했어요. 카톡에 붙여 넣으세요!':'글을 선택해 뒀어요. 길게 눌러 복사해 주세요.')}};
+$('copy').onclick=()=>{saveNote();copyOut(report(date),$('rep'))};$('mcp').onclick=()=>{saveNote();saveIss();copyOut(monthly(date),$('mrep'))};
+// 저절로 적힌 글과 같으면 따로 담지 않아, 특이사항을 고치면 같이 바뀐다
+let issT,issI;const saveIss=()=>{if(!issI)return;clearTimeout(issT);const i=issI,d=i.dataset.iss,v=i.value.trim();issI=null;save('days/'+d,{date:d,iss:v===autoIss(d)?null:v})};
+$('miss').addEventListener('input',e=>{if(issI&&issI!==e.target)saveIss();issI=e.target;clearTimeout(issT);issT=setTimeout(saveIss,600)});$('miss').addEventListener('focusout',()=>{saveIss();setTimeout(render,0)});$('miss').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()});addEventListener('pagehide',saveIss);
 
 /* ---------- 얼굴 학습과 사진 분류 ---------- */
 let sel=null; // 사진 고르는 중이면 고른 사진 번호들
@@ -1162,8 +1186,8 @@ function statView(s){
   for(const b of $('perseg').children)b.setAttribute('aria-pressed',b.dataset.per===per);
   $('perseg').children[1].textContent=qOf(date)+'분기';$('perseg').children[2].textContent=date.slice(0,4)+'년';
   put($('stsum'),R.length?`<div class="nums"><div><b>${pc(sum('on'),sum('n'))}</b>출석률</div><div><b>${pc(sum('pre'),sum('on'))}</b>정시 출석 비율</div></div><p class="hint">정시 출석 비율은 출석한 날 가운데 예배 시작(${CUT[0]}:${p2(CUT[1])}) 전에 온 비율이에요.</p>`:'<p class="hint">이 기간에는 출석 기록이 없어요. 출석을 기록하면 여기에 쌓여요.</p>');
-  const W=mine.map(m=>({m,...worry(m,L)})).filter(x=>x.why.length).sort((a,b)=>b.t.late-a.t.late||b.ab-a.ab);
-  put($('worry'),W.length?W.map(({m,why})=>`<div class="li ${m.cls}"><span><button class="nm jua" data-e="${esc(m.id)}">${nf(m.name)}</button><br><small>${esc(why.join(', '))}<br>셀리더 ${esc(cellOf(m))||'없음'}</small></span><button class="btn" data-msg="${esc(m.id)}">${cellOf(m)?'셀리더 연락':'부모님 연락'}</button></div>`).join(''):`<p class="hint">지금은 없어요. 최근 4주에 ${FEWLATE}번 이상 늦었거나, 마지막에 ${VERYLATE}분 이상 늦었거나, ${ABSENT}번 연속 결석하면 여기에 나와요.</p>`);
+  const W=mine.map(m=>({m,...worry(m,L)})).filter(x=>x.why.length).sort((a,b)=>a.m.name.localeCompare(b.m.name,'ko')); // 담임선생님이 자기 반을 한눈에 보도록 반별, 가나다순
+  put($('worry'),W.length?s.cls.map(c=>[c,W.filter(x=>x.m.cls===c.id)]).filter(x=>x[1].length).map(([c,l])=>`<div class="sec ${c.id}"><h2>${c.name}</h2><span>${l.length}명</span></div>`+l.map(({m,why})=>`<div class="li ${m.cls}"><span><button class="nm jua" data-e="${esc(m.id)}">${nf(m.name)}</button><br><small>${esc(why.join(', '))}<br>셀리더 ${esc(cellOf(m))||'없음'}</small></span><button class="btn" data-msg="${esc(m.id)}">${cellOf(m)?'셀리더 연락':'부모님 연락'}</button></div>`).join('')).join(''):`<p class="hint">지금은 없어요. 최근 4주에 ${FEWLATE}번 이상 늦었거나, 마지막에 ${VERYLATE}분 이상 늦었거나, ${ABSENT}번 연속 결석하면 여기에 나와요.</p>`);
   const abc=(a,b)=>a.m.name.localeCompare(b.m.name,'ko'),rate=x=>x.t.n?x.t.on/x.t.n:-1,late=x=>x.t.on?x.t.late/x.t.on:-1;
   const by1={hi:(a,b)=>rate(b)-rate(a)||b.t.on-a.t.on||abc(a,b),pre:(a,b)=>late(b)-late(a)||b.t.late-a.t.late||abc(a,b)}[order];
   put($('strows'),s.cls.filter(c=>!stCls||c.id===stCls).map(c=>{const l=rows.filter(x=>x.m.cls===c.id).sort(by1);return`<div class="sec ${c.id}"><h2>${c.name}</h2></div><div class="strow">${l.map(({m,t})=>`<button class="${c.id}" data-e="${esc(m.id)}"><b>${nf(m.name)}</b>${track(t)}<span>출석 ${pc(t.on,t.n)}<br>정시 ${pc(t.pre,t.on)}</span></button>`).join('')}</div>`}).join(''));
