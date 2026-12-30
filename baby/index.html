@@ -160,6 +160,7 @@ label.f{display:block;margin:12px 0;font-family:OMR,KRB,sans-serif;font-size:17p
 .f input,.f textarea,.f select{display:block;width:100%;margin-top:5px;padding:11px 13px;border:2px solid var(--line);border-radius:4px;background:var(--bg);font-family:inherit;font-weight:700;min-height:48px}
 .li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.li>span{flex:1;overflow-wrap:anywhere;padding:8px 0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:2px solid var(--line);border-radius:6px;padding:18px;margin:0 0 12px;font:16px/1.6 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;user-select:text}
+.fbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}.fbar .btn{padding-inline:4px;min-height:54px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.fbar svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--go);stroke-width:2.200;stroke-linecap:round}
 .wide{width:100%;min-height:58px;font-size:21px;margin-bottom:10px}
 /* 명단 */
 .mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:24px}
@@ -310,7 +311,7 @@ body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
  <section><h2>반별 출석</h2><div id="cls"></div><button class="btn wide" id="xls">엑셀로 저장</button><button class="btn wide" id="xform">엑셀로 내보내기</button><p class="hint" id="xmsg">이번 분기 출석부와 오늘 정리가 한 파일에 담겨요.</p></section>
 </div></main>
 
-<main id="list" class="w" hidden><input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div><div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><button class="btn wide" id="godoor">입구 출석 화면 열기</button><p class="hint" id="mmsg" role="status"></p></main>
+<main id="list" class="w" hidden><input class="find" id="find" type="search" placeholder="아이나 부모 이름, 전화번호로 찾기" aria-label="교적에서 찾기"><div class="seg" id="fseg" role="group" aria-label="얼굴 보기" style="margin-top:10px"><button data-fv="kid">아이 얼굴</button><button data-fv="par">부모 얼굴</button><button data-fv="no">사진 없음</button></div><div class="jump" id="jump2" role="group" aria-label="반 바로가기"></div><div id="mem"></div><div class="row"><label class="btn up">엑셀 가져오기<input type="file" id="ximp" accept=".xlsx"></label><button class="btn" id="xexp">엑셀 저장</button><button class="btn" id="bak">백업</button><claude-share></claude-share></div><p class="hint" id="mmsg" role="status"></p></main>
 
 <main id="stat" class="w" hidden>
  <div class="jump" id="jump3" role="group" aria-label="통계 볼 반"></div>
@@ -570,7 +571,7 @@ function render(){
   const ts=staff(date),tOn=ts.filter(x=>x.k).length;
   const one=only==='staff'&&ts.length||only==='new'&&gs.length||s.cls.some(c=>c.id===only)?only:''; // 고른 반만 보기
   const btn=faceOn?kid:tag,cl=faceOn?'grid':'tags';
-  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>btn(m,c.id)).join(''),cl)).join('')+(ts.length&&(!one||one==='staff')?sec('staff','선생님',`${tOn} / ${ts.length}명`,ts.map(faceOn?skid:stag).join(''),cl):'')+'<p class="hint">한 번 누르면 출석, 다시 누르면 취소예요. 꾹 누르면 예배 전·후를 고칠 수 있어요.</p><button class="btn wide" id="fon" aria-pressed="'+faceOn+'">'+(faceOn?'이름만 보기':'얼굴과 함께보기')+'</button>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
+  put($('kids'),s.all.length||gs.length?(gs.length&&(!one||one==='new')?sec('new','새가족·방문',gs.length+'명',gs.map(g=>btn(g,g.type,1)).join(''),cl):'')+s.cls.filter(c=>!one||one===c.id).map(c=>sec(c.id,c.name,`${c.on.length} / ${c.l.length}명`,c.l.map(m=>btn(m,c.id)).join(''),cl)).join('')+(ts.length&&(!one||one==='staff')?sec('staff','선생님',`${tOn} / ${ts.length}명`,ts.map(faceOn?skid:stag).join(''),cl):'')+'<div class="fbar"><button class="btn" id="fon" aria-pressed="'+faceOn+'">'+(faceOn?'이름만 보기':'얼굴과 함께보기')+'</button><button class="btn" id="godoor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2.500"/></svg>시계로 출석</button></div>':'<p class="hint">아직 명단이 없어요. 아래 명단에서 친구를 추가해 주세요.</p>');
   document.body.dataset.v=view;$('dock').hidden=view!=='check';if(view!=='check'){$('nfind').value='';dock(false)}if(view==='check')seek(s);
   const chips=l=>l.length?`<button data-jump="all" aria-pressed="${!l.some(x=>x[0]===only)}">전체</button>`+l.map(([k,n,t])=>`<button class="${k}" data-jump="${k}" aria-pressed="${k===only}">${n}<small>${t}</small></button>`).join(''):'';
   put($('jump'),chips([...(gs.length?[['new','새가족',gs.length+'명']]:[]),...s.cls.map(c=>[c.id,c.name,`${c.on.length} / ${c.l.length}`]),...(ts.length?[['staff','선생님',`${tOn} / ${ts.length}`]]:[])]));
@@ -1480,14 +1481,16 @@ async function backup(){
 $('bak').onclick=()=>give($('bak'),$('mmsg'),`베이비워십 백업 ${iso(new Date())}.json`,backup);
 
 /* ---------- 입구 출석 화면 ---------- */
-// 입구에 세워 두는 태블릿용. 주소 끝에 #door를 붙이거나 교적 맨 아래 단추로 연다. 같은 저장소의 days/날짜에 적으므로 출석부에 바로 나온다
+// 입구에 세워 두는 태블릿은 주소 끝에 #door를 붙여, 선생님 기기는 출석 맨 아래 단추로 연다. 같은 저장소의 days/날짜에 적으므로 출석부에 바로 나온다
 // 예배 10분 전부터 받고, 시작 시각부터는 지각(예배 후). 예배가 없는 날은 연습이라 적지 않는다
 let dcl='',dmT,idleT,dUndo=null,dmAt=0,dtry=0,dpre=false;const DORD=['faith','hope','love'],DPG=[...DORD,'staff'],TCUT=-65; // 선생님은 예배 65분 전(9시 35분)까지
 const dday=()=>{const n=new Date(),t=iso(n),real=n.getDay()===0||!!svc(t),cut=cutOf(t),m=n.getHours()*60+n.getMinutes();return{t,n,real,cut,m,on:real?t:home()}};
 const dkids=c=>{const{on}=dday();return c==='staff'?staff(on).map(m=>({...m,cls:'staff'})):members(on).filter(m=>m.cls===c).sort((a,b)=>a.name.localeCompare(b.name,'ko'))};
 const dsoon=(m,cut)=>m>=cut-5&&m<cut||m>=cut+TCUT-5&&m<=cut+TCUT;
 const hm=m=>`${Math.floor(m/60)}시${m%60?` ${m%60}분`:''}`;
-function doorSet(on){if(on===doorOn)return;doorOn=on;$('door').hidden=!on;document.body.classList.toggle('door',on);try{on?sessionStorage.setItem('baby-door','1'):sessionStorage.removeItem('baby-door')}catch{}
+// own: 선생님이 자기 기기에서 단추로 연 것. 주소로 연 입구 태블릿과 달리 비밀번호 없이 돌아간다
+let doorOwn=false;
+function doorSet(on,own){if(on===doorOn)return;doorOn=on;doorOwn=!!own;$('door').hidden=!on;document.body.classList.toggle('door',on);try{on?sessionStorage.setItem('baby-door',own?'own':'1'):sessionStorage.removeItem('baby-door')}catch{}
   if(!on){dhome();dpre=false;if(location.hash==='#door')location.hash=''}else{if($('dlg').open)$('dlg').close();tick()}awake();render()}
 function dhome(){dcl='';clearTimeout(idleT);clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('dmsg').className='';$('door').classList.remove('list')}
 const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{dhome();doorDraw()},25000)};
@@ -1531,13 +1534,14 @@ function dtap(id,pg){
     if(!tc&&m<cut-10)return dmsg('none','',`${hm(cut-10)}부터`,['출석할 수 있어요']);
     save('days/'+t,{date:t,[f]:{[id]:{s:m<cut?'pre':'post',t:p2(n.getHours())+':'+p2(n.getMinutes()),...(tc?late?{l:1}:{}:{p:1})}}})}
   dmsg(x.cls,im,who,late?['지각','다음에는 조금 더 일찍 만나요!']:['정상출석!'],()=>{if(real&&!locked(t))save('days/'+t,{[f]:{[id]:null}})})}
+const dexit=()=>doorOwn?(doorSet(false),scrollTo(0,0)):open('lockout');
 $('door').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset||{};
   if(!$('dmsg').hidden&&!$('dmsg').classList.contains('out')){if(b?.id==='dundo'){dUndo?.();return dhide()}if(Date.now()-dmAt>400)dhide();return}
-  if(!b||!ready)return b?.id==='dout'?open('lockout'):undefined;
+  if(!b||!ready)return b?.id==='dout'?dexit():undefined;
   if(d.dc){dcl=d.dc;idle();return doorDraw()}if(d.dn){if(!dsw?.mv)dtap(d.dn,b.parentNode);return}if(d.dg){const B=$('dnames');return B.scrollTo({left:(DPG.indexOf(dcl)+ +d.dg)*B.clientWidth,behavior:'smooth'})}
-  if(b.id==='dback'){dhome();return doorDraw()}if(b.id==='dpre'){dpre=!dpre;b.textContent=dpre?'그만 보기':'5분 전 모습 보기';return $('door').classList.toggle('soon',dpre)}if(b.id==='dout')open('lockout')});
+  if(b.id==='dback'){dhome();return doorDraw()}if(b.id==='dpre'){dpre=!dpre;b.textContent=dpre?'그만 보기':'5분 전 모습 보기';return $('door').classList.toggle('soon',dpre)}if(b.id==='dout')dexit()});
 $('door').addEventListener('contextmenu',e=>e.preventDefault());addEventListener('resize',()=>doorDraw(true));document.fonts?.ready.then(()=>doorDraw());
-addEventListener('hashchange',()=>{if(location.hash==='#door')doorSet(true)});$('godoor').onclick=()=>doorSet(true);
+addEventListener('hashchange',()=>{if(location.hash==='#door')doorSet(true)});$('kids').addEventListener('click',e=>{if(e.target.closest('#godoor'))doorSet(true,true)});
 
 /* ---------- 시작 ---------- */
 setInterval(()=>{clock();awake();if(ready)tell()},10000);awake();
@@ -1547,8 +1551,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&
 // 제목 그림이 없는 곳(선생님용 링크)에서는 글자로 보여 준다
 for(const g of document.querySelectorAll('.pt img,h1 img')){const f=()=>{const h=g.parentNode;if(h){h.classList.remove('pt');h.textContent=g.alt}};g.complete&&!g.naturalWidth?f():g.onerror=f}
 render();
-{let k=location.hash==='#door';try{localStorage.removeItem('baby-door');k||=sessionStorage.getItem('baby-door')==='1'}catch{} // 새로고침해도 이어지되, 앱을 새로 열면 출석부가 나온다
- if(k)doorSet(true)}
+{let k=location.hash==='#door';try{localStorage.removeItem('baby-door');const m=sessionStorage.getItem('baby-door');k?0:m&&(k=m)}catch{} // 새로고침해도 이어지되, 앱을 새로 열면 출석부가 나온다
+ if(k)doorSet(true,k==='own')}
 async function start(){
   db=window.claude?await claude.use('db'):null;if(db)claude.use('assets').then(a=>{assets=a;render()});
   if(!db){$('kids').innerHTML='<p class="hint">출석부를 열려면 권한이 있는 Claude 계정으로 로그인해 주세요.</p>';return}
