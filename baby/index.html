@@ -598,7 +598,7 @@ function render(){
   const nm=+plus(date,7).slice(5,7),soon=nm!==+date.slice(5,7)?births(nm).length:0; // 그달 마지막 주일이면 다음 달 생일 수를 탭에 표시
   const bk=plus(date,7).slice(0,7);if(view==='birth'&&soon&&bSeen!==bk){bSeen=bk;try{localStorage.setItem('baby-birth',bk)}catch{}} // 생일 탭을 열어 보면 그 달 숫자는 다시 띄우지 않는다
   put(document.querySelector('nav [data-v=birth]'),'생일'+(soon&&bSeen!==bk?`<i aria-label="다음 달 생일 ${soon}명">${soon}</i>`:''));
-  if(view==='birth')birthView(bm||nm);if(view==='item')itemView();tell();
+  if(view==='birth'){const a=bAuto();if(bWas&&bWas!==a)bm=0;bWas=a;birthView(bm||a)}if(view==='item')itemView();tell();
   const ts=staff(date),tOn=ts.filter(x=>x.k).length;
   const one=only==='staff'&&ts.length||only==='new'&&gs.length||s.cls.some(c=>c.id===only)?only:''; // 고른 반만 보기
   const btn=faceOn?kid:tag,cl=faceOn?'grid':'tags';
@@ -859,7 +859,9 @@ const nm=m=>nf(m.name),whose=(m,w)=>m.st?' 선생님':w==='par'?' 부모':'';
 const live=()=>members(date);
 const births=mo=>members(date).filter(m=>/^\d{4}-\d\d-\d\d$/.test(m.birth||'')&&+m.birth.slice(5,7)===mo).sort((a,b)=>a.birth.slice(8).localeCompare(b.birth.slice(8)));
 let bSeen='';try{bSeen=localStorage.getItem('baby-birth')||''}catch{}
-let bm=0,bby='cls'; // bm: 고른 달. 0이면 다음 주일이 있는 달, 13이면 1년 전체. bby: 날짜별(day) 또는 반별(cls)
+// 생일 탭의 달: 그달 1일 바로 앞 주일부터 새 달로 넘어간다. 보던 출석 날짜나 평일 예배와는 상관없다
+const bAuto=()=>+plus(lastSun(),7).slice(5,7);let bWas=0;
+let bm=0,bby='cls'; // bm: 고른 달. 0이면 bAuto의 달, 13이면 1년 전체. bby: 날짜별(day) 또는 반별(cls)
 const bList=mo=>mo===13?Array.from({length:12},(_,i)=>births(i+1)).flat():births(mo);
 const bTeams=(l,mo)=>bby==='cls'?['love','hope','faith','none'].map(c=>[c,cname(c),l.filter(m=>clsOf(m)===c)]).filter(g=>g[2].length):mo===13?Array.from({length:12},(_,i)=>['new',`${i+1}월`,l.filter(m=>+m.birth.slice(5,7)===i+1)]).filter(g=>g[2].length):[['','',l]];
 const bdText=mo=>[mo===13?'생일 명단':`${mo}월 생일 친구`,...bTeams(bList(mo),mo).flatMap(([,t,l])=>[...(t?['',`[${t}] ${l.length}명`]:[]),...l.map(m=>`- ${+m.birth.slice(5,7)}/${+m.birth.slice(8)} ${m.name}${bby==='cls'?'':` (${cname(clsOf(m))})`}`)])].join('\n');
@@ -1810,7 +1812,7 @@ $('door').addEventListener('contextmenu',e=>e.preventDefault());addEventListener
 addEventListener('hashchange',()=>{if(location.hash==='#door')doorSet(true)});$('kids').addEventListener('click',e=>{if(e.target.closest('#godoor'))doorSet(true,true)});
 
 /* ---------- 시작 ---------- */
-setInterval(()=>{clock();awake();if(ready)tell()},10000);awake();
+setInterval(()=>{clock();awake();if(ready)tell();if(ready&&view==='birth'&&!cur&&bWas!==bAuto()){date=home();render()}},10000);awake();
 document.addEventListener('visibilitychange',awake);document.addEventListener('click',awake);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&&date!==home()&&!cur){saveNote();date=home()}if(!document.hidden)render()});
 
