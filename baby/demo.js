@@ -14,7 +14,7 @@
   for(let w=7;w>=0;w--){const date=back(w),marks={},staff={};if(w===0&&now.getDay()===0)continue;
     animals.forEach((a,i)=>{const r=(i*7+w*5+i*w)%11;if(r<8)marks['m'+p2(i)]=r<5?{s:'pre',t:'10:'+p2(25+r*2),p:1}:{s:'post',t:'10:'+p2(38+r*2),p:1}});
     for(let i=0;i<4;i++)if((i+w)%5)staff['t'+i]={s:'pre',t:'10:20'};
-    st['days/'+date]={date,...(w<2&&w===(now.getDay()?0:1)?{open:iso(now)}:{}),marks,staff,guests:w%3?{}:{g1:{name:'새싹이',type:'new',s:'pre',t:'10:31',p:1}}}}
+    st['days/'+date]={date,...(w<2&&w===(now.getDay()?0:1)?{open:iso(now)}:{}),marks,staff,guests:w%3?{}:{g1:{name:'새싹이',type:'new',cls:'faith',s:'pre',t:'10:31',p:1},g2:{name:'단비',type:'visit',cls:'love',s:'post',t:'10:45',p:1}}}}
   st['config/app']={title:'베이비워십'};
   ['김토끼 어머니','김고래 부모님'].forEach((text,i)=>st['cells/c'+i]={text,ord:i});
   [['볼풀, 공, 놀이기구','창고 왼쪽 선반','2상자','여름성경학교'],['색연필, 스티커','유아실 서랍','1통','주일예배'],['트리, 전구','복도 끝 캐비닛','1개','성탄절']].forEach(([what,place,qty,ev],i)=>st['items/x'+i]={what,place,qty,ev,t:now-i*864e5,at:iso(new Date(now-i*864e5))});
