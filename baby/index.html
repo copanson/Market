@@ -57,7 +57,7 @@ h1{font-size:18px;flex:1 1 0;min-width:0;white-space:nowrap}h1 img{display:block
 .sec>*{white-space:nowrap}.sec h2.pt{background:none!important;padding:0;border-radius:0;flex:none}.hd{display:none;flex:none;width:190px;height:46px;align-items:center;justify-content:space-between;gap:6px}
 [data-v=list] #hd-list,[data-v=birth] #hd-birth,[data-v=item] #hd-item,[data-v=photo] #hd-photo{display:flex}body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) .date{display:none}
 body:is([data-v=list],[data-v=birth],[data-v=item],[data-v=photo]) .big{display:none}
-.hd h2{font-size:23px;min-width:0}.pt img{display:block;width:auto;height:48px}#ittl{flex:1}#ittl img{width:100%;height:auto}#hd-item{justify-content:center}#hd-list{justify-content:flex-end}#lockb.on{background:var(--dark);border-color:var(--dark);color:#fff}#note:read-only{background:var(--line);color:var(--soft)}.hd .seg{flex:1;height:46px}.hd .seg button{min-height:0}#addmem{font-size:16px;padding:0 8px;min-height:44px;white-space:nowrap}#addmem .plus{margin-right:3px;scale:.85}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
+.hd h2{font-size:23px;min-width:0}#hd-list{justify-content:flex-end}#lockb.on{background:var(--dark);border-color:var(--dark);color:#fff}#note:read-only{background:var(--line);color:var(--soft)}.hd .seg{flex:1;height:46px}.hd .seg button{min-height:0}#addmem{font-size:16px;padding:0 8px;min-height:44px;white-space:nowrap}#addmem .plus{margin-right:3px;scale:.85}#births>.sec:first-child{gap:clamp(5px,2.2vw,10px)}#births>.sec:first-child h2{font-size:clamp(16px,5.2vw,23px);padding-inline:clamp(9px,3vw,14px)}#births>.sec:first-child .btn{font-size:clamp(15px,4.6vw,18px);padding-inline:clamp(9px,3vw,16px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
 .kid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:122px;border-radius:6px;background:var(--card);border:3px dashed var(--line);padding:8px 4px;transition:transform .12s}
 .kid:active{transform:scale(.94)}
@@ -110,7 +110,7 @@ body[data-v] #toast.note{bottom:calc(78px + env(safe-area-inset-bottom,0px))}bod
 #months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}#months button{border-radius:4px;background:var(--card);border:2px solid var(--line);font-size:18px;padding:5px 0}#months small{display:block;font-size:10px;line-height:1.2;color:var(--soft)}#months [aria-pressed=true]{background:var(--new);color:var(--dark);border-color:transparent}#months [aria-pressed=true] small{color:inherit}
 .bdr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 0;border-bottom:2px solid var(--line)}.bdr .ph{width:56px;height:56px;flex:none;border-radius:50%;background:var(--c);display:grid;place-items:center;overflow:hidden}.bdr img{width:100%;height:100%;object-fit:cover}.bdr img.cut{object-fit:contain;padding:5px}.bdr .ph svg{width:42px}.bdr b{font-weight:400;font-size:20px}.bdr small{font:400 14px/1.3 OMR,KRM,system-ui,sans-serif;color:var(--soft)}.bdr em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
 /* 물건 */
-#item .btn.go{margin-top:0}#iplaces{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0}#iplaces button{flex:none;border-radius:4px;background:var(--card);border:2px solid var(--line);font-size:17px;padding:4px 12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#iplaces small{margin-left:6px;color:var(--soft)}#iplaces [aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:transparent}#iplaces [aria-pressed=true] small{color:inherit}
+#item .btn.go{margin-top:0}#iplaces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}#iplaces button{border-radius:4px;background:var(--card);border:2px solid var(--line);font-size:min(17px,4.5vw);line-height:1.25;padding:5px 0;white-space:nowrap}#iplaces small{display:block;font-size:13px;color:var(--soft)}#iplaces [aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:transparent}.ars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0}.ars button{min-height:46px;padding:0;border-radius:4px;background:var(--card);border:2px solid var(--line);font-size:min(17px,4.5vw);white-space:nowrap}.ars [aria-pressed=true]{background:var(--sun);color:var(--dark);border-color:transparent}#iplaces [aria-pressed=true] small{color:inherit}
 #item{padding-bottom:64px}#imom{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;align-items:center;gap:8px}#imom .q{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--sun);color:var(--dark);font:400 22px/44px OMR,KRB,sans-serif;text-align:center;box-shadow:0 3px 10px #0003}#imom .call{display:none;padding:0;background:none;border:0;width:210px;filter:drop-shadow(0 3px 6px #0003)}#imom.open .call{display:block}#imom img{display:block;width:100%;height:auto}#imom .btn{width:auto;white-space:nowrap;min-height:44px;padding:9px 16px;text-decoration:none;background:var(--go)}
 #ilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px;margin-top:10px}
 .thing{display:flex;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:6px;padding:8px;align-items:center}.tp{flex:0 0 96px;height:96px;border-radius:4px;overflow:hidden;background:var(--sky2);display:grid;place-items:center}.tp img{width:100%;height:100%;object-fit:cover}.tp i{font:400 13px OMR,KRM,system-ui,sans-serif;color:var(--soft)}
@@ -221,6 +221,7 @@ dl{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;margin:0;font-size:1
 .crop{width:96px;height:96px;border-radius:6px;background-repeat:no-repeat;background-color:var(--line);padding:0}
 .chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{border-radius:6px;padding:4px 15px;font-size:17px;background:var(--c,var(--line));color:var(--dark)}.chips .o{background:none;border:2px solid var(--line);color:inherit}
 .bigc{width:160px;height:160px;margin:0 auto 8px}.blb{display:block;width:160px;margin:0 auto 2px;min-height:44px;padding:6px}.cbl{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.wkg{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}.wkg .pc{padding:6px 2px;gap:2px;min-height:0}.wkg .pc .ph{width:54px;height:54px}.wkg .pc b{font-size:15px;line-height:1.3;white-space:nowrap;letter-spacing:-.03em}.wkg .pc small{font-size:13px}
 .duo{display:flex;gap:8px;margin-bottom:10px}.duo .btn{flex:1 1 0;min-width:0;min-height:58px;padding:6px 2px;font-size:min(20px,4.7vw);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.duo svg{width:26px;height:26px;margin:0;flex:none;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linejoin:round;stroke-linecap:round}
 /* 전체사진: 휴대폰 갤러리처럼 화면을 가득 채운다 */
 #gal{position:fixed;inset:0;z-index:4;background:var(--card);display:flex;flex-direction:column}.galon{overflow:hidden}
@@ -311,7 +312,7 @@ body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
 </head>
 <body>
 <header id="dbar">
- <div class="w"><div class="top"><h1><img src="logo.webp" alt="베이비워십" width="750" height="109"></h1><div class="date"><button id="prev" aria-label="이전 예배">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 예배">›</button></div><div class="hd" id="hd-list"><button class="btn" id="addmem" aria-label="친구 추가"><i class="plus" aria-hidden="true"></i>친구추가</button></div><div class="hd" id="hd-birth"><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="cls">반별</button><button data-bby="day">날짜별</button></div></div><div class="hd" id="hd-item"><h2 class="pt" id="ittl"><img src="title-ask.webp" alt="어딨어요?" width="797" height="167"></h2></div><div class="hd" id="hd-photo"></div></div>
+ <div class="w"><div class="top"><h1><img src="logo.webp" alt="베이비워십" width="750" height="109"></h1><div class="date"><button id="prev" aria-label="이전 예배">‹</button><label><span id="dlabel"></span><input type="date" id="dpick" aria-label="날짜 고르기"></label><button id="next" aria-label="다음 예배">›</button></div><div class="hd" id="hd-list"><button class="btn" id="addmem" aria-label="친구 추가"><i class="plus" aria-hidden="true"></i>친구추가</button></div><div class="hd" id="hd-birth"><div class="seg" id="bseg" role="group" aria-label="생일 보는 방법"><button data-bby="cls">반별</button><button data-bby="day">날짜별</button></div></div><div class="hd" id="hd-item"></div><div class="hd" id="hd-photo"></div></div>
   <div class="big jua"><div id="cnt" aria-live="polite"></div><div id="clock"></div></div></div>
 </header>
 <div id="net" role="status" hidden></div>
@@ -1173,15 +1174,18 @@ let spot='',pics=[]; // spot: 고른 장소, pics: 입력 창에 담아 둔 사�
 const things=()=>ids('items').map(id=>({id,...doc('items',id)})).filter(x=>x.what&&!x.gone).sort((a,b)=>(b.t||0)-(a.t||0));
 const words=t=>String(t||'').split(/[,/·\n]+/).map(x=>x.trim()).filter(Boolean);
 const when=d=>d?`${+d.slice(0,4)}년 ${kd(d)}`:'';
+// 보관장소의 큰 갈래. 고르지 않은 기록은 적어 둔 장소 글에서 알아낸다
+const AREA=[['m','자모실','자모실'],['b2','지하2층','B2F'],['b3','지하3층','B3F'],['etc','기타','기타']];
+const areaIn=t=>{t=String(t||'').replace(/\s/g,'');return/자모실/.test(t)?'m':/(지하|B)(2|이)(층|F|$)|B2/i.test(t)?'b2':/(지하|B)(3|삼)(층|F|$)|B3/i.test(t)?'b3':'etc'};
+const areaOf=x=>AREA.some(a=>a[0]===x.area)?x.area:areaIn(x.place),areaName=k=>AREA.find(a=>a[0]===k)[1];
+const placeOf=x=>{const k=areaOf(x);return k==='etc'||areaIn(x.place)===k?x.place:areaName(k)+' · '+x.place};
 function itemView(){
-  const all=things(),q=$('ifind').value.trim().split(/[\s,/]+/).filter(Boolean),places=[...new Set(all.map(x=>x.place))].sort((a,b)=>a.localeCompare(b,'ko'));
-  if(!places.includes(spot))spot='';
-  const L=all.filter(x=>(!spot||x.place===spot)&&q.every(w=>[...words(x.what),x.ev,x.place].some(t=>findAt(t,w)>=0)));
-  {const t=doc('config','app').lost||'어딨어요?',g=$('ittl').querySelector('img');if(g)g.alt=t;else $('ittl').textContent=t}
-  put($('iplaces'),places.length>1?places.map(p=>`<button data-pl="${esc(p)}" aria-pressed="${p===spot}">${esc(p)}<small>${all.filter(x=>x.place===p).length}</small></button>`).join(''):'');
+  const all=things(),q=$('ifind').value.trim().split(/[\s,/]+/).filter(Boolean);
+  const L=all.filter(x=>(!spot||areaOf(x)===spot)&&q.every(w=>[...words(x.what),x.ev,placeOf(x),AREA.find(a=>a[0]===areaOf(x))[2]].some(t=>findAt(t,w)>=0)));
+  put($('iplaces'),[['','','전체'],...AREA].map(([k,,n])=>`<button data-pl="${k}" aria-pressed="${k===spot}">${n}<small>${k?all.filter(x=>areaOf(x)===k).length:all.length}</small></button>`).join(''));
   // 끝까지 못 찾았을 때 거는 전화. 이름은 config/app의 mom, 번호는 셀리더 번호와 같이 쓴다
   {const n=doc('config','app').mom,ph=n&&(leader(n).phone||'').replace(/[^\d+]/g,''),t='<img src="title-call.webp" alt="없다면? 엄마에게 전화" width="800" height="182" onerror="this.parentNode.classList.add(\'btn\',\'go\');this.replaceWith(this.alt)">';put($('imom'),!n?'':(ph?`<a class="call" href="tel:${esc(ph)}">${t}</a>`:`<button class="call" data-lead="${esc(n)}">${t}</button>`)+'<button class="q" id="imq" aria-label="그래도 못 찾았을 때">?</button>')}
-  put($('ilist'),L.map(x=>{const w=words(x.what);return`<button class="thing" data-it="${esc(x.id)}"><span class="tp">${pic(x.imgs?.[0])||'<i>사진 없음</i>'}</span><span class="tx"><b>${esc(w[0])}</b><strong>${esc(x.place)}</strong><small>${esc([x.qty,w.slice(1).join(', ')].filter(Boolean).join(' · '))}</small><small>${esc([x.ev,when(x.at)].filter(Boolean).join(' · '))}</small></span></button>`}).join('')||`<p class="hint">${all.length?'찾는 물건이 없어요. 다른 낱말로 찾아보세요.':'아직 적어 둔 물건이 없어요. 행사가 끝나고 물건을 넣어 둘 때 사진을 찍어 적어 두세요.'}</p>`)}
+  put($('ilist'),L.map(x=>{const w=words(x.what);return`<button class="thing" data-it="${esc(x.id)}"><span class="tp">${pic(x.imgs?.[0])||'<i>사진 없음</i>'}</span><span class="tx"><b>${esc(w[0])}</b><strong>${esc(placeOf(x))}</strong><small>${esc([x.qty,w.slice(1).join(', ')].filter(Boolean).join(' · '))}</small><small>${esc([x.ev,when(x.at)].filter(Boolean).join(' · '))}</small></span></button>`}).join('')||`<p class="hint">${all.length?'찾는 물건이 없어요. 다른 낱말로 찾아보세요.':'아직 적어 둔 물건이 없어요. 행사가 끝나고 물건을 넣어 둘 때 사진을 찍어 적어 두세요.'}</p>`)}
 function drawPics(){const e=$('ipics');if(e)e.innerHTML=pics.map((p,i)=>`<span>${p.url?`<img src="${p.url}" alt="">`:pic(p.id)}<button type="button" data-rmp="${i}" aria-label="${i+1}번째 사진 빼기">×</button></span>`).join('')}
 async function addPics(L){
   for(const f of L){if(pics.length>=4){$('err').textContent='사진은 4장까지 넣을 수 있어요.';break}
@@ -1223,15 +1227,17 @@ $('form').addEventListener('input',e=>{if(e.target.dataset.sg&&e.target===docume
 $('form').addEventListener('click',e=>{if(e.target.dataset.sg&&!$('sg'))sgShow(e.target)});
 $('dlg').addEventListener('close',sgHide);
 window.visualViewport?.addEventListener('resize',()=>$('sg')&&sgPut(1));
-const rowHtml=(x={},solo)=>`<div class="one">${solo?'':'<div class="rh"><b></b><button type="button" data-rmrow aria-label="이 물건 빼기">×</button></div>'}
+const arShow=o=>{for(const b of o.querySelectorAll('[data-ar]'))b.setAttribute('aria-pressed',b.dataset.ar===o.dataset.area)};
+for(const t of['input','change'])$('form').addEventListener(t,e=>{if(e.target.name!=='place')return;const k=areaIn(e.target.value),o=e.target.closest('.one');if(k!=='etc'){o.dataset.area=k;arShow(o)}}); // 장소에 '지하2층'이라고 적으면 저절로 골라진다
+const rowHtml=(x={},solo)=>{const k=x.area||(x.place?areaOf(x):'');return`<div class="one" data-area="${k}">${solo?'':'<div class="rh"><b></b><button type="button" data-rmrow aria-label="이 물건 빼기">×</button></div>'}
   <label class="f">어떤 물건인가요?<textarea name="what" rows="2" placeholder="예) 볼풀, 공, 플라스틱볼, 놀이기구">${esc(x.what)}</textarea></label>
-  <label class="f">어디에 두었나요?<input name="place" value="${esc(x.place)}" data-sg="pls" aria-haspopup="listbox" autocomplete="off" placeholder="예) 창고 왼쪽 선반 두 번째 칸"></label>
-  <label class="f">수량<input name="qty" value="${esc(x.qty)}" autocomplete="off" placeholder="예) 2상자"></label></div>`;
+  <div class="f" role="group" aria-label="어디에 두었나요?">어디에 두었나요?<div class="ars">${AREA.map(([v,n])=>`<button type="button" data-ar="${v}" aria-pressed="${v===k}">${n}</button>`).join('')}</div><input name="place" aria-label="자세한 자리" value="${esc(x.place)}" data-sg="pls" aria-haspopup="listbox" autocomplete="off" placeholder="예) 창고 왼쪽 선반 두 번째 칸"></div>
+  <label class="f">수량<input name="qty" value="${esc(x.qty)}" autocomplete="off" placeholder="예) 2상자"></label></div>`};
 const rowEls=()=>[...$('form').querySelectorAll('.one')];
 function numRows(){const R=rowEls();R.forEach((e,i)=>{const b=e.querySelector('.rh b');if(b)b.textContent=`물건 ${i+1}`});$('rows').classList.toggle('many',R.length>1)}
 function askSame(on){$('edit').hidden=on;$('same').hidden=!on;$('dlg').scrollTop=0;if(!on)$('same').innerHTML=''}
 async function saveItem(id,v,err){
-  const rows=rowEls().map(e=>Object.fromEntries(['what','place','qty'].map(k=>[k,e.querySelector(`[name=${k}]`).value.trim()]))),many=rows.length>1;
+  const rows=rowEls().map(e=>{const x=Object.fromEntries(['what','place','qty'].map(k=>[k,e.querySelector(`[name=${k}]`).value.trim()])),k=e.dataset.area;if(!x.place&&k&&k!=='etc')x.place=areaName(k);x.area=k||areaIn(x.place);return x}),many=rows.length>1;
   const asking=!$('same').hidden;
   for(const[i,x]of rows.entries()){const n=many?`물건 ${i+1}: `:'';if(!words(x.what).length)return err(n+'어떤 물건인지 적어 주세요.');if(!x.place)return err(n+'어디에 두었는지 적어 주세요.')}
   const b=$('form').querySelector('.go:not([hidden])'),me=cur,mine=pics;if(b.disabled)return;
@@ -1244,7 +1250,7 @@ async function saveItem(id,v,err){
     try{T=await Promise.race([twins(rows),new Promise(ok=>setTimeout(ok,20000)).then(()=>{mine.forEach(p=>p.sg='');return twins(rows)})])}catch{}
     if(cur!==me)return;b.disabled=false;err('');
     if(T.length){
-      $('same').innerHTML=`<h2>이 물건과 동일한가요?</h2><p class="hint">같다고 하면 이전 기록은 지우고 새로 적은 내용만 남겨요.</p>${T.map(({x,row,photo})=>`<div class="twin" data-old="${esc(x.id)}"><p>${row>=0?`새로 적은 <b>${esc(words(rows[row].what)[0])}</b>${photo?', 사진도 비슷해요':''}`:'사진이 비슷해요'}</p><div class="thing"><span class="tp">${pic(x.imgs?.[0])||'<i>사진 없음</i>'}</span><span class="tx"><b>${esc(words(x.what)[0])}</b><strong>${esc(x.place)}</strong><small>${esc([x.qty,words(x.what).slice(1).join(', ')].filter(Boolean).join(' · '))}</small><small>${esc([x.ev,when(x.at)].filter(Boolean).join(' · '))}</small></span></div><div class="act"><button type="button" class="btn" data-tw="0" aria-pressed="false">아니요, 달라요</button><button type="button" class="btn" data-tw="1" aria-pressed="false">네, 같아요</button></div></div>`).join('')}<button type="button" class="btn wide" id="sback">돌아가서 고치기</button>`;
+      $('same').innerHTML=`<h2>이 물건과 동일한가요?</h2><p class="hint">같다고 하면 이전 기록은 지우고 새로 적은 내용만 남겨요.</p>${T.map(({x,row,photo})=>`<div class="twin" data-old="${esc(x.id)}"><p>${row>=0?`새로 적은 <b>${esc(words(rows[row].what)[0])}</b>${photo?', 사진도 비슷해요':''}`:'사진이 비슷해요'}</p><div class="thing"><span class="tp">${pic(x.imgs?.[0])||'<i>사진 없음</i>'}</span><span class="tx"><b>${esc(words(x.what)[0])}</b><strong>${esc(placeOf(x))}</strong><small>${esc([x.qty,words(x.what).slice(1).join(', ')].filter(Boolean).join(' · '))}</small><small>${esc([x.ev,when(x.at)].filter(Boolean).join(' · '))}</small></span></div><div class="act"><button type="button" class="btn" data-tw="0" aria-pressed="false">아니요, 달라요</button><button type="button" class="btn" data-tw="1" aria-pressed="false">네, 같아요</button></div></div>`).join('')}<button type="button" class="btn wide" id="sback">돌아가서 고치기</button>`;
       return askSame(true)}}
   b.disabled=true;
   try{for(const[i,p]of mine.entries())if(!p.id){err(`사진 ${mine.length}장 중 ${i+1}번째를 저장하고 있어요.`);p.id=await send(p.blob)}}
@@ -1258,7 +1264,7 @@ async function saveItem(id,v,err){
   same.length?toast(`저장하고 이전 기록 ${same.length}개를 지웠어요`,'되살리기',()=>same.forEach(o=>save('items/'+o,{gone:false}))):toast(many?`물건 ${rows.length}개를 적어 두었어요`:'물건 둔 곳을 적어 두었어요')}
 const PV={
   thing(id){const x=doc('items',id);if(!x.what||x.gone)return'';const row=(t,v)=>v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';
-    return`<h2>${esc(words(x.what)[0])}</h2><p class="where">${esc(x.place)}</p>${(x.imgs||[]).map(a=>`<div class="pv"><img src="${esc(src(a))}" alt=""></div>`).join('')}<dl>${row('수량',x.qty)}${row('물건',words(x.what).join(', '))}${row('행사',x.ev)}${row('적은 날',when(x.at))}</dl><div class="act"><button type="button" class="btn" data-ied="${esc(id)}">고치기</button><button type="button" class="btn go" id="close">닫기</button></div>`},
+    return`<h2>${esc(words(x.what)[0])}</h2><p class="where">${esc(placeOf(x))}</p>${(x.imgs||[]).map(a=>`<div class="pv"><img src="${esc(src(a))}" alt=""></div>`).join('')}<dl>${row('수량',x.qty)}${row('물건',words(x.what).join(', '))}${row('행사',x.ev)}${row('적은 날',when(x.at))}</dl><div class="act"><button type="button" class="btn" data-ied="${esc(id)}">고치기</button><button type="button" class="btn go" id="close">닫기</button></div>`},
   item(id){const x=id?doc('items',id):{},all=things(),list=(n,k)=>`<datalist id="${n}">${[...new Set(all.map(t=>t[k]).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join('')}</datalist>`;
     pics=(x.imgs||[]).map((a,i)=>({id:a,sg:x.sg?.[i]||''}));setTimeout(drawPics);
     return`<div id="edit"><h2>물건 둔 곳 ${id?'고치기':'적기'}</h2>${assets?`<div id="ipics"></div><div class="two"><label class="btn up">사진 찍기<input type="file" id="icam" accept="image/*" capture="environment"></label><label class="btn up"><span>앨범에서<br>고르기</span><input type="file" id="igal" accept="image/*" multiple></label></div>`:''}
@@ -1299,6 +1305,7 @@ document.addEventListener('click',e=>{
   if(d.it)open('thing',d.it);
   if(d.ied)open('item',d.ied);
   if(d.pl!=null){spot=spot===d.pl?'':d.pl;render()}
+  if(d.ar){const o=b.closest('.one');o.dataset.area=d.ar;arShow(o)}
   if(d.rmp){const p=pics.splice(+d.rmp,1)[0];if(p.url)URL.revokeObjectURL(p.url);drawPics()}
   if(d.bd){bm=+d.bd;render()}
   if(d.bby){bby=d.bby;render()}
@@ -1343,7 +1350,7 @@ document.addEventListener('click',e=>{
 });
 $('iadd').onclick=()=>ready&&open('item');$('ifind').oninput=()=>render();
 $('form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur?.kind!=='item')return;
-  if(b.id==='addrow'){const R=rowEls();$('rows').insertAdjacentHTML('beforeend',rowHtml({place:R.at(-1)?.querySelector('[name=place]').value}));numRows();rowEls().at(-1).querySelector('textarea').focus()}
+  if(b.id==='addrow'){const R=rowEls();$('rows').insertAdjacentHTML('beforeend',rowHtml({place:R.at(-1)?.querySelector('[name=place]').value,area:R.at(-1)?.dataset.area}));numRows();rowEls().at(-1).querySelector('textarea').focus()}
   if('rmrow'in b.dataset){b.closest('.one').remove();numRows()}
   if(b.id==='sback'){askSame(false);$('err').textContent=''}
   if(b.dataset.tw){const c=b.closest('.twin');c.dataset.yes=b.dataset.tw;c.querySelectorAll('[data-tw]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('err').textContent=''}});
@@ -1371,7 +1378,7 @@ function album(s){
     if($('mkpdf'))$('mkpdf').onclick=()=>give($('mkpdf'),$('pdfmsg'),`${m.name} 추억 사진첩.pdf`,()=>book(m,(by[alb]||[]).slice().reverse()));
     put($('albs'),day&&l.length?`<p class="hint">나온 친구: ${esc([...new Set(l.flatMap(p=>[...inPhoto(p)]))].map(k=>mem(k)?.name).filter(Boolean).join(', ')||'아직 없어요')}</p>${shots(l)}`:l.length?(blr?'<p class="hint">초점이 맞지 않아 얼굴을 알아보기 어려운 사진이에요. 사진을 눌러 이름을 직접 정할 수 있어요.</p>':'')+months(l):blr?'<p class="hint">초점이 맞지 않는 사진이 없어요.</p>':'<p class="hint">이 기간에는 사진이 없어요.</p>');return}
   const ts=staff(date),wk={};for(const p of L)(wk[p.date]??=[]).push(p);const ds=Object.keys(wk);
-  put($('albhead'),`${ds.length?`<div class="sec love"><h2>주별 사진첩</h2><span>${ds.length}번</span></div><div class="grid">${ds.slice(0,weeks).map(d=>`<button class="pc none" data-al="d:${d}"><span class="ph">${pic(wk[d][0].asset)}</span><b>${kd(d)}</b><small>${wk[d].length}장</small></button>`).join('')}</div>${ds.length>weeks?'<button class="btn wide" data-wk="1" style="margin-top:12px">지난 사진 더 보기</button>':''}`:''}<div class="sec faith"><h2>아이별 사진첩</h2></div>`);
+  put($('albhead'),`${ds.length?`<div class="sec love"><h2>주별 사진첩</h2><span>${ds.length}번</span></div><div class="grid wkg">${ds.slice(0,weeks).map(d=>`<button class="pc none" data-al="d:${d}"><span class="ph">${pic(wk[d][0].asset)}</span><b>${kd(d)}</b><small>${wk[d].length}장</small></button>`).join('')}</div>${ds.length>weeks?'<button class="btn wide" data-wk="1" style="margin-top:12px">지난 사진 더 보기</button>':''}`:''}<div class="sec faith"><h2>아이별 사진첩</h2></div>`);
   const wait=[];for(const p of P)for(const[f,x]of facesOf(p))if(!who(x)&&!later.has(p.id+'|'+f))wait.push([p,f,x]);
   const qn=queue(),left=qn.a.length+qn.b.length;$('askgo').hidden=!left;$('askgo').textContent=[qn.a.length&&`미지정 ${qn.a.length}명`,qn.b.length&&`미분류 ${qn.b.length}명`].filter(Boolean).join('\n');
   const rn=assets?regList().length:0;$('reggo').hidden=!rn;$('reggo').textContent=`사진등록 ${rn}명`;
@@ -1808,7 +1815,7 @@ document.addEventListener('visibilitychange',awake);document.addEventListener('c
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&autoDate&&date!==home()&&!cur){saveNote();date=home()}if(!document.hidden)render()});
 
 // 제목 그림이 없는 곳(선생님용 링크)에서는 글자로 보여 준다
-for(const g of document.querySelectorAll('.pt img,h1 img')){const f=()=>{const h=g.parentNode;if(h){h.classList.remove('pt');h.textContent=g.alt}};g.complete&&!g.naturalWidth?f():g.onerror=f}
+for(const g of document.querySelectorAll('h1 img')){const f=()=>{const h=g.parentNode;if(h)h.textContent=g.alt};g.complete&&!g.naturalWidth?f():g.onerror=f}
 render();
 {let k=location.hash==='#door';try{localStorage.removeItem('baby-door');const m=sessionStorage.getItem('baby-door');k?0:m&&(k=m)}catch{} // 새로고침해도 이어지되, 앱을 새로 열면 출석부가 나온다
  if(k)doorSet(true,k==='own')}
