@@ -286,6 +286,10 @@ body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
 #dmsg .card{display:grid;justify-items:center;gap:1.6vmin;max-width:100%;min-width:min(56vmin,100%);padding:4vmin 6vmin;border-radius:5vmin;border:1vmin solid #fff;box-shadow:0 2vmin 6vmin #0005;animation:pop .25s cubic-bezier(.3,1.5,.6,1)}@keyframes pop{from{transform:scale(.7)}}
 #dmsg img{width:22vmin;height:22vmin;object-fit:contain}#dmsg img:not(.lamb){width:32vmin;height:32vmin}#dmsg img:not(.lamb,.cut){object-fit:cover;border-radius:50%;border:.8vmin solid #fff}#dmsg b{font:400 clamp(36px,9.5vmin,120px)/1.1 OMP,KRB,sans-serif;word-break:keep-all}
 #dmsg p{margin:0;font:400 clamp(24px,5.6vmin,70px)/1.25 OMP,KRB,sans-serif;word-break:keep-all}#dmsg button{background:#fff;border-radius:2vmin;padding:1.4vmin 3.4vmin;margin-top:1vmin;font-size:clamp(17px,2.8vmin,30px)}
+/* 출석하면 위에는 하트 눈 시계, 아래에는 이름이 함께 나온다 */
+#door.list.win #dclk{inset:1.5vmin 2vmin auto;height:calc(54dvh - 2vmin);z-index:3;opacity:1;pointer-events:none;transition:none;animation:pop .25s cubic-bezier(.3,1.5,.6,1)}#door.list.win.bye #dclk{opacity:0;transition:opacity .5s}
+#door.win #dmsg{place-items:start center;padding-top:calc(54dvh + .5vmin)}#door.win #dmsg .card{padding:2.4vmin 6vmin;gap:1vmin}
+@media (min-aspect-ratio:1/1){#door.win #dmsg .card{grid-template-columns:auto auto;column-gap:4vmin;align-content:center}#door.win #dmsg img{grid-column:1;grid-row:1/span 4;align-self:center}#door.win #dmsg img:not(.lamb){width:30vmin;height:30vmin}#door.win #dmsg :is(b,p,button){grid-column:2}#door.win #dmsg .card:not(:has(img)){display:grid;grid-template-columns:auto}#door.win #dmsg .card:not(:has(img))>*{grid-column:1}}
 @media(orientation:landscape){#dnow .dt{font-size:min(15vmin,9.500vw)}#door{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);column-gap:3vmin}#dcls{grid-area:1/2/4/3;grid-template:repeat(3,minmax(0,1fr)) minmax(0,.6fr)/minmax(0,1fr);padding-top:44px}#dcls button{padding:0;font-size:clamp(34px,13vmin,130px)}#dcls .staff{font-size:clamp(24px,7vmin,70px)}}
 #dnames button:not(.on),#dback,.dt2 button,#dcls .staff{border:2px solid #c6c9cd}
 #dout{position:absolute;right:1.5vmin;top:max(1.5vmin,env(safe-area-inset-top,0px));font-size:15px;color:#4c5d63;padding:6px 10px}#door.list #dout{display:none}
@@ -1634,7 +1638,8 @@ const hm=m=>`${Math.floor(m/60)}시${m%60?` ${m%60}분`:''}`;
 let doorOwn=false;
 function doorSet(on,own){if(on===doorOn)return;doorOn=on;doorOwn=!!own;$('door').hidden=!on;document.body.classList.toggle('door',on);try{on?sessionStorage.setItem('baby-door',own?'own':'1'):sessionStorage.removeItem('baby-door')}catch{}
   if(!on){Clk.set(false);dhome();dpre=false;if(location.hash==='#door')location.hash=''}else{if($('dlg').open)$('dlg').close();tick()}awake();render()}
-function dhome(){dcl='';dlove(false);dWin=false;clearTimeout(idleT);clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('dmsg').className='';$('door').classList.remove('list')}
+function dhome(){dcl='';dlove(false);dwin(false);clearTimeout(idleT);clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('dmsg').className='';$('door').classList.remove('list')}
+let dprac={marks:{},staff:{}}; // 연습으로 누른 것. 화면에만 보이고 저장하지 않는다
 const idle=()=>{clearTimeout(idleT);idleT=setTimeout(()=>{dhome();doorDraw()},25000)};
 let dsecs=-1;
 // 명단이 떠 있을 때는 얼굴을 멈춘다. 뒤에서 계속 움직이면 손으로 옆으로 넘기는 것이 끊긴다. 바늘은 늘 움직인다
@@ -1652,10 +1657,10 @@ function doorDraw(jump){
   put($('dcls'),DORD.map(c=>`<button class="${c}" data-dc="${c}">${cname(c)}</button>`).join('')+'<button class="staff" data-dc="staff">선생님</button>');
   $('door').classList.toggle('list',!!dcl);dface($('door').classList.contains('soon'));if(!dcl)return;
   const{on,real}=dday(),d=doc('days',on),B=$('dnames');dhead();
-  DPG.forEach((c,i)=>{const L=dkids(c),mk=real&&d[c==='staff'?'staff':'marks']||{},e=B.children[i];
-    put(e,L.map(m=>`<button data-dn="${esc(m.id)}" class="${mk[m.id]?'on '+c:''}" aria-pressed="${!!mk[m.id]}">${esc(m.name)}${dwhen(mk[m.id])}</button>`).join(''));dfit(e,L)});
+  DPG.forEach((c,i)=>{const L=dkids(c),mk=(real?d:dprac)[c==='staff'?'staff':'marks']||{},e=B.children[i];
+    put(e,L.map(m=>`<button data-dn="${esc(m.id)}" class="${mk[m.id]?'on '+c:''}" aria-pressed="${!!mk[m.id]}">${esc(m.name)}${dwhen(mk[m.id],!real)}</button>`).join(''));dfit(e,L)});
   if(!was||jump)djmp=true,B.scrollTo({left:DPG.indexOf(dcl)*B.clientWidth,behavior:'instant'})}
-const dwhen=k=>k?`<i>${k.t?esc(k.t)+' · ':''}${k.l?'지각':sname(k.s)}</i>`:'';
+const dwhen=(k,pr)=>k?`<i>${pr?'연습 · ':''}${k.t?esc(k.t)+' · ':''}${k.l?'지각':sname(k.s)}</i>`:'';
 function dhead(){const h=$('dname'),i=DPG.indexOf(dcl);h.textContent=dcl==='staff'?'선생님':cname(dcl);h.className=dcl;for(const b of document.querySelectorAll('[data-dg]'))b.disabled=!DPG[i+ +b.dataset.dg]}
 // 스크롤 없이 한 화면에 들어가는 칸 수 가운데 글자가 가장 커지는 것을 고른다
 function dfit(b,L){const v=Math.min(innerWidth,innerHeight)/100,W=b.clientWidth-4*v,H=b.clientHeight-.8*v,g=1.2*v,n=L.length,len=Math.max(3,...L.map(m=>m.name.length));if(!n||W<=0)return;let best=[0,1,1];
@@ -1675,25 +1680,32 @@ function hearts(r){if(calm.matches)return;const v=Math.min(innerWidth,innerHeigh
     const K=(t,k,o,d)=>{const X=x0+w*(1-(1-t)**2.2)+Math.sin(t*7+i)*q*t,Y=y-up*(t**1.15)-Math.sin(Math.min(1,t*3)*Math.PI)*2*v;return{offset:t,transform:`translate(${X-s/2}px,${Y-s/2}px) rotate(${d}deg) scale(${k})`,opacity:o}},g=R(-22,22);
     e.animate([K(0,0,0,0),K(.1,1.25,1,g),K(.2,.95,1,-g*.5),K(.35,1.05,1,g*.7),K(.5,1,1,-g*.6),K(.65,1.04,.95,g*.6),K(.82,1,.75,-g*.5),K(1,1.3,0,g*.4)],{duration:R(2100,3400),delay:R(0,650),easing:'linear',fill:'backwards'}).onfinish=()=>e.remove()}}
 let dWin=false,dlT;
-function dlove(on){clearTimeout(dlT);if(on===$('door').classList.contains('love'))return;$('door').classList.toggle('love',on);if(on)dface($('door').classList.contains('soon'));Clk.love(on);if(on)dlT=setTimeout(dlove,2700,false)}
-const dhide=()=>{clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('dmsg').className='';idle()};
-function dmsg(c,img,a,b,undo){dlove(false);dWin=!!undo;dUndo=undo||null;dmAt=Date.now();clearTimeout(dmT);const e=$('dmsg');e.className='';e.innerHTML=`<div class="card ${c}">${img||''}<b>${esc(a)}</b>${b.map(x=>`<p>${esc(x)}</p>`).join('')}${undo?'<button id="dundo">취소</button>':''}</div>`;e.hidden=false;
-  dmT=setTimeout(dfade,2000);idle()}
-const dfade=()=>{clearTimeout(dmT);dUndo=null;$('dmsg').className='out';dmT=setTimeout(dhide,500);if(dWin&&dcl)dlove(true);dWin=false};
+function dlove(on){clearTimeout(dlT);if(on===$('door').classList.contains('love'))return;$('door').classList.toggle('love',on);if(on)dface($('door').classList.contains('soon'));Clk.love(on)}
+const dwin=on=>{$('door').classList.toggle('win',on);$('door').classList.remove('bye')};
+const dhide=()=>{clearTimeout(dmT);dUndo=null;$('dmsg').hidden=true;$('dmsg').className='';dlove(false);dwin(false);idle()};
+function dmsg(c,img,a,b,undo){dlove(false);dwin(!!undo);if(undo)dlove(true);dUndo=undo||null;dmAt=Date.now();clearTimeout(dmT);const e=$('dmsg');e.className='';e.innerHTML=`<div class="card ${c}">${img||''}<b>${esc(a)}</b>${b.map(x=>`<p>${esc(x)}</p>`).join('')}${undo?'<button id="dundo">취소</button>':''}</div>`;e.hidden=false;
+  dmT=setTimeout(()=>dfade(),undo?2700:2000);idle()}
+// 출석하면 첫 화면으로 돌아간다(취소하면 명단에 남는다). 위에 있던 시계가 제자리로 미끄러져 간다
+const dfade=stay=>{clearTimeout(dmT);dUndo=null;$('dmsg').className='out';const D0=$('door'),go=D0.classList.contains('win')&&stay!==true;
+  if(go){const K=$('dclk'),box=()=>{const r=K.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,Math.min(r.width/800,r.height/868)]},a=box();dcl='';clearTimeout(idleT);dlove(false);dwin(false);doorDraw();const b=box();
+    if(!calm.matches&&b[2])K.animate([{transform:`translate(${a[0]-b[0]}px,${a[1]-b[1]}px) scale(${a[2]/b[2]})`},{transform:'none'}],{duration:500,easing:'cubic-bezier(.4,0,.2,1)'})}
+  else D0.classList.add('bye');dmT=setTimeout(dhide,500)};
 function dtap(id,pg,b){const at=b.getBoundingClientRect(); // 저장하면 단추가 다시 그려지므로 자리를 먼저 재 둔다
   dcl=DPG[[...$('dnames').children].indexOf(pg)];
   const{t,real,cut,m,n}=dday(),x=dkids(dcl).find(k=>k.id===id);if(!x)return;const tc=dcl==='staff',f=tc?'staff':'marks',who=x.name+(tc?' 선생님':' 친구'),im=shot(x)||lamb(x); // 교적 사진이 있으면 그 사진
 
   const late=real?tc?m>cut+TCUT:m>=cut:!!(dtry++%2);
-  if(real){if(doc('days',t)[f]?.[id])return dmsg(x.cls,im,who,['벌써 출석했어요!']);
+  if((real?doc('days',t):dprac)[f]?.[id])return dmsg(x.cls,im,who,['벌써 출석했어요!']);
+  const rec={s:m<cut?'pre':'post',t:p2(n.getHours())+':'+p2(n.getMinutes()),...(tc?late?{l:1}:{}:{p:1})};
+  if(real){
     if(locked(t))return dmsg('none','','오늘 출석은 마감했어요',['선생님께 말씀해 주세요']);
     if(!tc&&m<cut-10)return dmsg('none','',`${hm(cut-10)}부터`,['출석할 수 있어요']);
-    save('days/'+t,{date:t,[f]:{[id]:{s:m<cut?'pre':'post',t:p2(n.getHours())+':'+p2(n.getMinutes()),...(tc?late?{l:1}:{}:{p:1})}}})}
-  hearts(at);dmsg(x.cls,im,who,late?['지각','다음에는 조금 더 일찍 만나요!']:['정상출석!'],()=>{if(real&&!locked(t))save('days/'+t,{[f]:{[id]:null}})})}
+    save('days/'+t,{date:t,[f]:{[id]:rec}})}else{dprac[f][id]={...rec,s:late&&!tc?'post':'pre'};doorDraw()}
+  hearts(at);dmsg(x.cls,im,who,late?['지각','다음에는 조금 더 일찍 만나요!']:['정상출석!'],()=>{if(!real){delete dprac[f][id];doorDraw()}else if(!locked(t))save('days/'+t,{[f]:{[id]:null}})})}
 const dexit=()=>doorOwn?(doorSet(false),scrollTo(0,0)):open('lockout');
 $('door').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset||{};
-  if(!$('dmsg').hidden&&!$('dmsg').classList.contains('out')){if(b?.id==='dundo'){dUndo?.();dWin=false;return dfade()}if(Date.now()-dmAt>400)dfade();return}
-  if($('door').classList.contains('love')){const r=$('dclk').getBoundingClientRect();dlove(false);if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<Math.min(r.width,r.height)*.43)return}
+  if(!$('dmsg').hidden&&!$('dmsg').classList.contains('out')){if(b?.id==='dundo'){dUndo?.();return dfade(true)}if(Date.now()-dmAt>400)dfade();return}
+  if(!$('dmsg').hidden)dhide(); // 사라지는 중이면 바로 치우고 누른 것을 받는다
   if(!b||!ready)return b?.id==='dout'?dexit():undefined;
   if(d.dc){dcl=d.dc;idle();return doorDraw()}if(d.dn){if(!dsw?.mv)dtap(d.dn,b.parentNode,b);return}if(d.dg){const B=$('dnames');return B.scrollTo({left:(DPG.indexOf(dcl)+ +d.dg)*B.clientWidth,behavior:'smooth'})}
   if(b.id==='dback'){dhome();return doorDraw()}if(b.id==='dpre'){dpre=!dpre;b.textContent=dpre?'그만 보기':'5분 전 모습 보기';Clk.set(true,dpre);return $('door').classList.toggle('soon',dpre)}if(b.id==='dout')dexit()});
