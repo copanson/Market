@@ -128,7 +128,12 @@ body[data-v] #toast.note{bottom:calc(78px + env(safe-area-inset-bottom,0px))}bod
 .wt th .nf{font-family:OMR,KRB,sans-serif}
 /* 고른 주: 날짜부터 합계까지 굵은 테두리 */
 .wt .now{overflow:visible}.wt td.now,.wt:not(.fx) .now{position:relative}.wt .now::after{content:'';position:absolute;inset:-1px -2px;border:solid #111;border-width:0 3px;pointer-events:none}.wt.fx thead .now{z-index:2}.wt thead .now::after{border-top-width:3px}.wt tr:last-child td.now::after{border-bottom-width:3px}
-.bdi{display:flex;gap:10px;align-items:center;margin-bottom:10px}.bdi label.f{display:flex;align-items:center;gap:6px;flex:1;min-width:0;margin:0}.bdi input{flex:1;width:100%;min-width:0;text-align:center;padding-inline:4px!important}.bdi label{white-space:nowrap}.bdi span{flex:none}.bdi:has(#bcls) label.f{flex:0 1 46%}#bcls{margin-left:auto;padding:6px 14px;border-radius:6px;background:var(--c);color:var(--dark);font-weight:400}#bcls:empty{visibility:hidden}
+.bdl{display:flex;align-items:center;gap:10px;min-height:36px}.bdi{margin:2px 0 10px}.bdi .btn{font-size:19px;padding-inline:4px}.bdi .on{background:var(--sky2);border-color:var(--sky2)}#bcls{margin-left:auto;padding:3px 12px;border-radius:6px;background:var(--c);color:var(--dark);font-weight:400}#bcls:empty{display:none}
+#whl{position:fixed;margin:0;inset:auto;width:min(330px,calc(100vw - 24px));padding:12px 14px 14px;border-radius:18px;box-shadow:0 10px 40px #0004;overflow:hidden}#whl::backdrop{background:#0003}#wlab{text-align:center;font-size:17px;min-height:24px;color:var(--soft)}
+#wcs{display:flex;position:relative;height:200px;-webkit-mask:linear-gradient(#0000,#000 32%,#000 68%,#0000);mask:linear-gradient(#0000,#000 32%,#000 68%,#0000)}#wcs::before{content:'';position:absolute;inset:80px 0;border-radius:10px;background:var(--line);opacity:.75}
+.wc{flex:1;position:relative;overflow:hidden auto;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;overscroll-behavior:contain;outline-offset:-3px;touch-action:pan-y;user-select:none;cursor:pointer}.wc::-webkit-scrollbar{display:none}.wc>div{height:40px;scroll-snap-align:center;display:grid;place-items:center;font-size:21px;white-space:nowrap}.wc>[hidden]{display:none}.wc span{display:block}.wc:first-child:not(:last-child){flex:1.25}
+.wi{position:absolute;top:80px;height:40px;border:2px solid var(--sun,#ed1c24);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:21px;text-align:center;padding:0;z-index:1}
+#whl .act{margin-top:10px}#whl .act .btn{min-height:46px}#wclr[hidden]{display:none}
 .pick .byr{display:block;font-size:14px;line-height:1.2;margin-top:2px;font-family:OMR,KRB,sans-serif;font-weight:400}
 .wt .gst td{background:color-mix(in srgb,var(--guest) 28%,var(--card))}.wt .gst td:first-child{font-size:12px;letter-spacing:-.06em;color:var(--ink);white-space:nowrap}.wt.five .gst td:first-child{font-size:11px}.wt .gst td:first-child .nf{font:inherit}.wt .gst td:nth-child(2){font-size:19px;white-space:nowrap}
 .wt .tot>*{background:var(--sky2);font-family:OMR,KRB,sans-serif;font-weight:400;color:var(--ink);font-size:16px}
@@ -362,6 +367,7 @@ body.door #net{position:fixed;inset:auto 0 0;z-index:60;font-size:14px}
 <div id="selbar" role="group" aria-label="고른 사진" hidden><div class="top"><b id="selcnt" aria-live="polite"></b><button class="btn" id="selall">모두 선택</button><button class="btn" id="selx">취소</button></div><p class="hint" id="selmsg" role="status"></p><div class="act"><button class="btn go" id="selget">선택받기</button><button class="btn" id="seldel">선택삭제</button></div></div>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
 <dialog id="from" aria-label="사진 넣는 방법"><p id="nocam" role="alert" hidden>Claude 앱에서는 카메라를 바로 열 수 없어요. 휴대폰 카메라로 먼저 찍고 <b>사진추가</b>에서 골라 주세요. 크롬에서 이 출석부를 열면 카메라가 바로 열려요.</p><div class="two"><button class="btn go" data-from="cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 4 8z"/><circle cx="12" cy="13.500" r="3.500"/></svg>카메라</button><button class="btn new" data-from="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.700"/><path d="M3.500 17.500 9 13l3.500 3 3-2.500 5 4"/></svg>사진추가</button></div><button class="btn wide" data-from="alb" id="fromalb" hidden>베이비사진첩에서 선택</button><button class="btn wide" data-from="">닫기</button></dialog>
+<dialog id="whl" aria-label="돌려서 고르기"><p id="wlab" role="status"></p><div id="wcs"></div><div class="act"><button type="button" class="btn" id="wclr">지우기</button><button type="button" class="btn go" id="wok">확인</button></div></dialog>
 <dialog id="apick" aria-labelledby="aph"><h2 id="aph"></h2><div class="regs" id="apl"></div><p class="hint" id="apmsg" role="status"></p><div class="act low"><button class="btn" id="apno">닫기</button></div></dialog>
 <dialog id="lasso" aria-labelledby="lzh"><h2 id="lzh">얼굴 둘레를 그려 주세요</h2><div class="lz"><canvas id="lcv"></canvas><div class="lzb"><button data-lz="1.6" aria-label="크게">+</button><button data-lz=".625" aria-label="작게">−</button></div><button id="lraw" hidden></button></div><p id="lmsg" role="alert"></p><div class="act"><button class="btn" id="lno">닫기</button><button class="btn" id="lauto">자동으로</button><button class="btn go" id="lok" disabled>넣기</button></div></dialog>
 <dialog id="qr" aria-label="새가족 등록 QR"><div id="qrbody"></div></dialog>
@@ -642,19 +648,55 @@ const pick=(n,l,o,v)=>`<div class="jua">${l}</div><div class="pick">${o.map(([k,
 const byr=c=>{const y=+date.slice(0,4),t=n=>String(n).slice(2),l={love:t(y-3),hope:t(y-2),faith:t(y-1)+'-'+t(y)}[c];return l?`<small class="byr">${l}년생</small>`:''};
 const pCls=v=>pick('cls','반',C.map(c=>[c[0],c[1]+byr(c[0]),c[0]]).filter(c=>c[0]!=='none'||v==='none'),v),pPar=v=>pick('p','함께 온 부모',[[1,'1명'],[2,'2명']],v>1?2:1),pS=v=>pick('s','출석 시간',[['pre','예배 전'],['post','예배 후']],v);
 // 새가족·방문자의 태어난 날. 년만, 년·월만 적어도 되고 개월로 적으면 오늘부터 거슬러 센다. 반은 태어난 해로 정하고 4세가 넘으면 사랑반
-const bdIn=(b='')=>{const[y,m,d]=b.split('-'),i=(n,t,v,l)=>`<label class="f"><input id="f-${n}" name="${n}" type="text" inputmode="numeric" maxlength="${l}" value="${v||''}" autocomplete="off" aria-label="태어난 ${t}">${t}</label>`;
-  return`<div class="jua">태어난 날</div><div class="bdi">${i('by','년',y&&y.slice(2),4)}${i('bm','월',m&&+m,2)}${i('bd','일',d&&+d,2)}</div><div class="bdi"><span>또는</span>${i('bmo','개월','',3)}<b id="bcls" role="status"></b></div>`};
+const bdTxt=b=>{const[y,m,d]=b.split('-');return`${y.slice(2)}년${m?` ${+m}월`:'생'}${d?` ${+d}일`:''}`};
+const bdIn=(b='')=>`<div class="jua bdl">태어난 날<b id="bcls" role="status"></b></div><input type="hidden" id="f-bdt" name="bdt" value="${b}"><input type="hidden" id="f-bmo" name="bmo"><div class="two bdi"><button type="button" class="btn" data-wb="bdt"></button><button type="button" class="btn" data-wb="bmo"></button></div>`;
 const guestCls=b=>{const c=classAt({birth:b,cy:1},date);return c==='grad'?'love':c};
-function bdGet(v){const n=k=>(v[k]||'').trim(),bad=t=>({err:t}),num=x=>/^\d+$/.test(x),y0=+today().slice(0,4);let b;
-  if(n('bmo')){if(!num(n('bmo'))||+n('bmo')>180)return bad('개월 수를 숫자로 적어 주세요.');const d=D(today());d.setDate(1);d.setMonth(d.getMonth()-n('bmo'));b=iso(d).slice(0,7)}
-  else{if(!n('by')&&!n('bm')&&!n('bd'))return null;if(!num(n('by')))return bad('몇 년생인지 적어 주세요.');const y=+n('by')<100?2000+ +n('by'):+n('by'),m=n('bm'),d=n('bd');
-    if(y<y0-15||y>y0)return bad('태어난 해를 확인해 주세요.');b=''+y;if(d&&!m)return bad('태어난 월을 적어 주세요.');
-    if(m){if(!num(m)||+m<1||+m>12)return bad('태어난 월을 확인해 주세요.');b+='-'+p2(+m)}
-    if(d){if(!num(d)||+d<1||+d>new Date(y,+m,0).getDate())return bad('태어난 일을 확인해 주세요.');b+='-'+p2(+d)}
-    if(b>today().slice(0,b.length))return bad('태어난 날이 오늘보다 뒤예요.')}
-  return{b,c:guestCls(b)}}
-function bdShow(old){const o=$('bcls');if(!o)return;const x=bdGet(Object.fromEntries(['by','bm','bd','bmo'].map(k=>[k,$('f-'+k).value]))),c=x?x.c:old;o.className=c||'';o.innerHTML=c&&c!=='none'?`<span class="nf">${cname(c)}</span>`:''}
-$('form').addEventListener('input',e=>{const n=e.target.name;if(!['by','bm','bd','bmo'].includes(n))return;for(const k of n==='bmo'?['by','bm','bd']:['bmo'])if(e.target.value)$('f-'+k).value='';bdShow()});
+function bdGet(v){let b=v.bdt;if(v.bmo){const d=D(today());d.setDate(1);d.setMonth(d.getMonth()-v.bmo);b=iso(d).slice(0,7)}return b?{b,c:guestCls(b)}:null}
+function bdShow(old){const o=$('bcls');if(!o)return;const v={bdt:$('f-bdt').value,bmo:$('f-bmo').value},x=bdGet(v),c=x?x.c:old,B=$('form').querySelectorAll('[data-wb]');o.className=c||'';o.innerHTML=c&&c!=='none'?`<span class="nf">${cname(c)}</span>`:'';
+  B[0].textContent=v.bdt?bdTxt(v.bdt):'생년월일';B[1].textContent=v.bmo?v.bmo+'개월':'개월 수';B[0].classList.toggle('on',!!v.bdt);B[1].classList.toggle('on',!!v.bmo)}
+$('form').addEventListener('click',async e=>{const b=e.target.closest('[data-wb]');if(!b)return;const k=b.dataset.wb,v=$('f-'+k).value,y=+today().slice(0,4); // 고를 수 있는 해: 사랑반 아이가 태어난 해보다 세 해 앞까지
+
+  const x=k==='bmo'?(await wheel(b,{cols:[{l:'개월',v:+(v||12),items:Array.from({length:72+ +today().slice(5,7)},(_,i)=>[i,i+'개월'])}],clear:!!v,show:([n])=>cname(guestCls(bdGet({bmo:n+''}).b))}))?.[0]
+    :await pickDate(b,v,{part:1,max:today(),from:y-6,clear:!!v,def:y-1+'',show:t=>cname(guestCls(t))});
+  if(x==null)return;$('f-'+k).value=x;if(x!=='')$(k==='bmo'?'f-bdt':'f-bmo').value='';bdShow();$('err').textContent=''});
+/* 돌려서 고르는 창. 날짜와 시간을 고르는 칸은 모두 이 창을 쓴다. cols: [{l,v,items:[[값,글]]}], hide(칸,값,고른 값들): 고를 수 없는 줄(맨 끝 쪽만) */
+const WH=40;let wz=null;
+function wheel(at,{cols,hide=()=>false,show=()=>'',clear}){return new Promise(ok=>{const D0=$('whl'),B=$('wcs');if(wz)return ok(null);
+  B.innerHTML=cols.map(c=>`<div class="wc" tabindex="0" role="listbox" aria-label="${c.l}">${c.items.map(([,t])=>`<div role="option"><span>${t}</span></div>`).join('')}</div>`).join('');
+  const E=[...B.children],see=E.map(e=>[...e.children]),val=()=>E.map((e,i)=>{const n=see[i].filter(x=>!x.hidden).length;return cols[i].items[Math.max(0,Math.min(n-1,Math.round(e.scrollTop/WH)))][0]});
+  let last='',busy=0;const draw=()=>{busy=0;if(!wz)return;let v=val();
+    if(''+v!==last){for(let i=0;i<cols.length;i++){see[i].forEach((x,j)=>x.hidden=!!hide(i,cols[i].items[j][0],v));v=val()}last=''+v;$('wlab').textContent=show(v)}
+    E.forEach((e,i)=>{const p=e.scrollTop/WH,L=see[i];for(let j=Math.max(0,Math.floor(p)-4);j<Math.min(L.length,p+5);j++){const d=j-p,q=Math.min(3,Math.abs(d)),on=q<.5;L[j].firstChild.style.cssText=calm.matches?`opacity:${1-q*.28}`:`transform:perspective(320px) rotateX(${-d*21}deg) scale(${1.06-q*.06});opacity:${1-q*.28}`;L[j].setAttribute('aria-selected',on)}})};
+  wz={v0:'',end(x){wz=null;D0.close();ok(x)},val};
+  for(const e of E)e.onscroll=()=>busy||=requestAnimationFrame(draw);
+  B.onclick=e=>{const o=e.target.closest('[role=option]');if(!o)return;const c=o.parentElement;if(o.getAttribute('aria-selected')==='true')return type(E.indexOf(c));c.scrollTo({top:[...c.children].indexOf(o)*WH,behavior:calm.matches?'auto':'smooth'})};
+  // 가운데 숫자를 누르면 직접 적는다. 두 자리(년은 네 자리도)를 다 적으면 다음 칸으로 넘어간다
+  const jump=(i,t)=>{let n=+t;if(cols[i].l==='시'&&n>=12&&n<=24){E[0].scrollTop=(n<24?1:0)*WH;n=n%12||12}if(cols[i].l==='년'&&n<100)n+=2000;const j=cols[i].items.findIndex(([v])=>v!==''&&+v===n);if(j<0||see[i][j].hidden)return false;E[i].scrollTop=j*WH;draw();return true};
+  const type=i=>{if(E[i].textContent.startsWith('오전'))return void(E[i].scrollTop=E[i].scrollTop?0:WH);const x=document.createElement('input'),e=E[i],yr=cols[i].l==='년';x.className='wi';x.inputMode='numeric';x.maxLength=yr?4:cols[i].l==='개월'?3:2;x.setAttribute('aria-label',cols[i].l+' 직접 적기');x.placeholder=parseInt(cols[i].items[Math.round(e.scrollTop/WH)][1])||'';x.style.left=e.offsetLeft+'px';x.style.width=e.offsetWidth+'px';
+    let done=false;const end=next=>{if(done)return;done=true;const t=x.value,ok=!t||jump(i,t);x.remove();if(!ok)$('wlab').textContent='고를 수 없는 숫자예요';else if(next&&E[i+1])type(i+1)};
+    x.oninput=()=>{x.value=x.value.replace(/\D/g,'');const n=x.value.length;if(yr?n===4||n===2&&!['19','20'].includes(x.value):cols[i].l!=='개월'&&n===2)end(true)};x.onblur=()=>end();x.onkeydown=k=>{k.stopPropagation();if(k.key==='Enter'){k.preventDefault();end(true)}};
+    B.append(x);x.focus()};
+  $('wclr').hidden=!clear;D0.showModal();E.forEach((e,i)=>e.scrollTop=Math.max(0,cols[i].items.findIndex(x=>x[0]===cols[i].v))*WH);draw();wz.v0=''+val();
+  const a=at.getBoundingClientRect(),w=D0.offsetWidth,h=D0.offsetHeight,top=a.bottom+8+h<=innerHeight-8?a.bottom+8:a.top-8-h>=8?a.top-8-h:Math.max(8,(innerHeight-h)/2);
+  D0.style.left=Math.max(12,Math.min(innerWidth-w-12,a.left+a.width/2-w/2))+'px';D0.style.top=top+'px'})}
+window.visualViewport?.addEventListener('resize',()=>{const D0=$('whl'),v=visualViewport;if(wz&&D0.querySelector('.wi')&&D0.getBoundingClientRect().bottom>v.offsetTop+v.height-8)D0.style.top=Math.max(8,v.offsetTop+v.height-D0.offsetHeight-8)+'px'}); // 자판에 가려지지 않게
+$('whl').addEventListener('click',e=>{if(!wz)return;const b=e.target.closest('button');if(b)return wz.end(b.id==='wclr'?wz.val().map(()=>''):wz.val());
+  const r=$('whl').getBoundingClientRect();if(e.target===$('whl')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)){const v=wz.val();wz.end(''+v===wz.v0?null:v)}}); // 바깥을 누르면 돌린 만큼 정하고 닫는다
+$('whl').addEventListener('cancel',e=>{e.preventDefault();wz?.end(null)});
+async function pickDate(at,v,{part,max='9999',from,to,clear,def,show}={}){ // part: 월·일을 몰라도 된다
+  const[y,m='',d='']=(v||def||today()).split('-'),y0=Math.min(+y,from??+today().slice(0,4)-5),y1=Math.max(+y,to??+today().slice(0,4)),no=part?[['','모름']]:[],seq=(n,u)=>[...no,...Array.from({length:n},(_,i)=>[p2(i+1),i+1+u])],str=x=>x.filter(Boolean).join('-');
+  const x=await wheel(at,{clear,show:x=>show?.(str(x))||'',cols:[{l:'년',v:+y,items:Array.from({length:y1-y0+1},(_,i)=>[y0+i,y0+i+'년'])},{l:'월',v:m,items:seq(12,'월')},{l:'일',v:d,items:seq(31,'일')}],
+    hide:(i,t,[Y,M])=>i===1&&t?`${Y}-${t}`>max.slice(0,7):i===2&&t?!M||+t>new Date(Y,+M,0).getDate()||`${Y}-${M}-${t}`>max:false});
+  return x&&str(x)}
+async function pickTime(at,v){const[h,m]=(v||CUT.map(p2).join(':')).split(':').map(Number),x=await wheel(at,{cols:[{l:'오전 오후',v:h<12?0:1,items:[[0,'오전'],[1,'오후']]},{l:'시',v:h%12||12,items:Array.from({length:12},(_,i)=>[i+1,i+1+'시'])},{l:'분',v:m,items:Array.from({length:60},(_,i)=>[i,p2(i)+'분'])}]});
+  return x&&`${p2(x[1]%12+x[0]*12)}:${p2(x[2])}`}
+{const own=e=>{const i=e.target;return i.matches?.('input[type=date],input[type=time]')&&!i.disabled?i:null}; // 기기의 달력 대신 돌려서 고르는 창을 연다
+  const go1=async i=>{i.readOnly=true;const b=i.id==='f-birth',day=i.id==='dpick'||i.id==='f-day',at=i.id==='dpick'?i.parentElement:i,y=+today().slice(0,4);
+    const x=i.type==='time'?await pickTime(at,i.value):await pickDate(at,i.value,{max:b?today():undefined,from:b?y-6:undefined,to:b?y:y+1,clear:!day&&!!i.value,def:b?y-1+'-01-01':undefined,show:t=>D(t).getDay()?'일월화수목금토'[D(t).getDay()]+'요일':b?'일요일':'주일'});
+    i.blur();if(x==null||x===i.value)return;i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
+  document.addEventListener('pointerdown',e=>{const i=own(e);if(i)i.readOnly=true},true);
+  document.addEventListener('click',e=>{const i=own(e);if(i){e.preventDefault();go1(i)}},true);
+  document.addEventListener('keydown',e=>{const i=own(e);if(i&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go1(i)}},true)}
 const act=(a,b)=>`<p id="err" role="alert"></p><div class="act">${b?`<button type="button" class="btn" id="bad">${b}</button>`:'<button type="button" class="btn" id="close">닫기</button>'}<button class="btn go">${a}</button></div>`;
 const info=(m,nob)=>`${pick('sex','성별',[['남','남'],['여','여']],m.sex)}${inp('parent','부모 이름',m.parent,'placeholder="예) 홍길동(모)"')}${inp('phone','전화번호',m.phone,'type="tel"')}${nob?inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"'):`<div class="two">${inp('birth','생일',m.birth,'type="date"')}${inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"')}</div>`}${inp('addr','주소',m.addr)}${inp('memo','특이사항',m.memo,'placeholder="예) 알레르기, 낯가림"')}`;
 function open(kind,id,vals){
@@ -704,7 +746,7 @@ $('form').addEventListener('submit',e=>{
   if(kind==='item')return saveItem(id,v,err);
   if('name' in v&&!v.name)return err(kind==='svc'?'예배 이름을 적어 주세요.':'이름을 적어 주세요.');
   if(kind==='member'&&!v.cls)return err('반을 골라 주세요.');
-  const B='by' in v?bdGet(v):null;if(B?.err)return err(B.err);if(kind==='new'&&!B)return err('몇 년생인지, 아니면 몇 개월인지 적어 주세요.');
+  const B='bdt' in v?bdGet(v):null;if(kind==='new'&&!B)return err('태어난 날이나 개월 수를 골라 주세요.');
   if(kind==='svc'){const d=id||v.day;if(!d)return err('날짜를 골라 주세요.');if(!D(d).getDay())return err('주일은 이미 있어요. 주중 날짜를 골라 주세요.');if(!id&&svc(d))return err(`${kd(d)}에는 이미 ${svc(d)}가 있어요.`);
     $('dlg').close();save('days/'+d,{date:d,svc:v.name,start:v.start||null,...(id?{}:{lock:null,open:d<today()?today():null})});go(d);return toast(`${kd(d)} ${v.name} ${id?'저장':'추가'}했어요`)}
   const p=+(v.p??1),keep={sex:v.sex||'',parent:v.parent||'',phone:v.phone||'',birth:v.birth||'',cell:v.cell||'',addr:v.addr||'',memo:v.memo||''};
@@ -765,7 +807,6 @@ $('note').addEventListener('input',()=>{noteD=date;clearTimeout(noteT);noteT=set
 document.addEventListener('click',e=>$('imom').classList.toggle('open',!!e.target.closest?.('#imq')&&!$('imom').classList.contains('open')));
 function go(d){if(!d)return;saveNote();saveIss();$('note').blur();date=d;autoDate=false;render()}
 $('prev').onclick=()=>go(step(-1));$('next').onclick=()=>go(step(1));$('dpick').onchange=e=>go(e.target.value);
-$('dpick').onclick=e=>{try{e.target.showPicker()}catch{}};
 $('cform').onsubmit=e=>{e.preventDefault();const t=$('ctext').value.trim();if(!t)return;$('ctext').value='';save('cells/'+uid(),{text:t,from:date,ord:Date.now()})};
 $('tocheck').onclick=()=>document.querySelector('nav [data-v=check]').click();
 const copyOut=async(t,el)=>{try{await navigator.clipboard.writeText(t);toast('복사했어요. 카톡에 붙여 넣으세요!')}catch{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}toast(ok?'복사했어요. 카톡에 붙여 넣으세요!':'글을 선택해 뒀어요. 길게 눌러 복사해 주세요.')}};
