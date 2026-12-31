@@ -637,7 +637,7 @@ let cur=null;
 const inp=(n,l,v,a='')=>`<label class="f">${l}<input id="f-${n}" name="${n}" value="${esc(v)}" autocomplete="off" ${a}></label>`;
 const pick=(n,l,o,v)=>`<div class="jua">${l}</div><div class="pick">${o.map(([k,t,c])=>`<label class="${c||''}"><input type="radio" id="f-${n}-${k}" name="${n}" value="${k}" ${String(v)===String(k)?'checked':''}>${t}</label>`).join('')}</div>`;
 // 반 이름 밑의 태어난 해. 고른 날짜의 해를 따라 저절로 바뀐다
-const byr=c=>{const y=+date.slice(0,4),t=n=>String(n).slice(2),l={love:t(y-3),hope:t(y-2),faith:t(y-1)+'-'+(y%10?y%10:t(y))}[c];return l?`<small class="byr">${l}년생</small>`:''};
+const byr=c=>{const y=+date.slice(0,4),t=n=>String(n).slice(2),l={love:t(y-3),hope:t(y-2),faith:t(y-1)+'-'+t(y)}[c];return l?`<small class="byr">${l}년생</small>`:''};
 const pCls=v=>pick('cls','반',C.map(c=>[c[0],c[1]+byr(c[0]),c[0]]).filter(c=>c[0]!=='none'||v==='none'),v),pPar=v=>pick('p','함께 온 부모',[[1,'1명'],[2,'2명']],v>1?2:1),pS=v=>pick('s','출석 시간',[['pre','예배 전'],['post','예배 후']],v);
 const act=(a,b)=>`<p id="err" role="alert"></p><div class="act">${b?`<button type="button" class="btn" id="bad">${b}</button>`:'<button type="button" class="btn" id="close">닫기</button>'}<button class="btn go">${a}</button></div>`;
 const info=m=>`${pick('sex','성별',[['남','남'],['여','여']],m.sex)}${inp('parent','부모 이름',m.parent,'placeholder="예) 홍길동(모)"')}${inp('phone','전화번호',m.phone,'type="tel"')}<div class="two">${inp('birth','생일',m.birth,'type="date"')}${inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"')}</div>${inp('addr','주소',m.addr)}${inp('memo','특이사항',m.memo,'placeholder="예) 알레르기, 낯가림"')}`;
