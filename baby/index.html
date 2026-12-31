@@ -128,6 +128,7 @@ body[data-v] #toast.note{bottom:calc(78px + env(safe-area-inset-bottom,0px))}bod
 .wt th .nf{font-family:OMR,KRB,sans-serif}
 /* 고른 주: 날짜부터 합계까지 굵은 테두리 */
 .wt .now{overflow:visible}.wt td.now,.wt:not(.fx) .now{position:relative}.wt .now::after{content:'';position:absolute;inset:-1px -2px;border:solid #111;border-width:0 3px;pointer-events:none}.wt.fx thead .now{z-index:2}.wt thead .now::after{border-top-width:3px}.wt tr:last-child td.now::after{border-bottom-width:3px}
+.bdi{display:flex;gap:10px;align-items:center;margin-bottom:10px}.bdi label.f{display:flex;align-items:center;gap:6px;flex:1;min-width:0;margin:0}.bdi input{flex:1;width:100%;min-width:0;text-align:center;padding-inline:4px!important}.bdi label{white-space:nowrap}.bdi span{flex:none}.bdi:has(#bcls) label.f{flex:0 1 46%}#bcls{margin-left:auto;padding:6px 14px;border-radius:6px;background:var(--c);color:var(--dark);font-weight:400}#bcls:empty{visibility:hidden}
 .pick .byr{display:block;font-size:14px;line-height:1.2;margin-top:2px;font-family:OMR,KRB,sans-serif;font-weight:400}
 .wt .gst td{background:color-mix(in srgb,var(--guest) 28%,var(--card))}.wt .gst td:first-child{font-size:12px;letter-spacing:-.06em;color:var(--ink);white-space:nowrap}.wt.five .gst td:first-child{font-size:11px}.wt .gst td:first-child .nf{font:inherit}.wt .gst td:nth-child(2){font-size:19px;white-space:nowrap}
 .wt .tot>*{background:var(--sky2);font-family:OMR,KRB,sans-serif;font-weight:400;color:var(--ink);font-size:16px}
@@ -445,8 +446,9 @@ async function pwGo(kind,d,v,err){
 /* ---------- 계산 ---------- */
 const cname=k=>k==='grad'?'5세 이상':(C.find(c=>c[0]===k)||C[3])[1];
 // 반은 태어난 해로 정한다: 1-2세 믿음, 3세 소망, 4세 사랑, 5세부터는 명단에서 빠진다. 손으로 정한 반(cy는 정한 해)은 그 해에만 앞선다
-const classAt=(m,d)=>{const y=+d.slice(0,4),b=+(m.birth||'').slice(0,4),own=C.some(c=>c[0]===m.cls)?m.cls:'none';if(!b||y===(m.cy||2026))return own;const n=y-b+1;return n<3?'faith':n===3?'hope':n===4?'love':'grad'};
-const byAge=(a,b)=>(a.birth||'9').slice(0,4).localeCompare((b.birth||'9').slice(0,4))||a.name.localeCompare(b.name,'ko'),byRoll=(a,b)=>C.findIndex(c=>c[0]===a.cls)-C.findIndex(c=>c[0]===b.cls)||byAge(a,b); // 엑셀과 출석표 순서: 태어난 해, 가나다
+const bd=m=>m.birth||m.ba||''; // ba: 해·달까지만 아는 대략의 생일(YYYY나 YYYY-MM). 반과 나이에만 쓰고 생일 명단에는 넣지 않는다
+const classAt=(m,d)=>{const y=+d.slice(0,4),b=+bd(m).slice(0,4),own=C.some(c=>c[0]===m.cls)?m.cls:'none';if(!b||y===(m.cy||2026))return own;const n=y-b+1;return n<3?'faith':n===3?'hope':n===4?'love':'grad'};
+const byAge=(a,b)=>(bd(a)||'9').slice(0,4).localeCompare((bd(b)||'9').slice(0,4))||a.name.localeCompare(b.name,'ko'),byRoll=(a,b)=>C.findIndex(c=>c[0]===a.cls)-C.findIndex(c=>c[0]===b.cls)||byAge(a,b); // 엑셀과 출석표 순서: 태어난 해, 가나다
 const members=d=>ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name&&(!m.from||m.from<=d)&&(!m.until||d<m.until)).map(m=>({...m,cls:classAt(m,d)})).filter(m=>m.cls!=='grad').sort((a,b)=>(a.ord??999)-(b.ord??999)||a.name.localeCompare(b.name,'ko'));
 const cellList=d=>ids('cells').map(id=>({id,...doc('cells',id)})).filter(c=>c.text&&(!c.from||c.from<=d)&&(!c.until||d<c.until)).sort((a,b)=>(a.ord??1e15)-(b.ord??1e15));
 // 선생님: staff/아이디 {name,role,sex,age,ay,phone,cell}. 나이는 적은 해(ay)와 같이 두어 해가 바뀌면 저절로 는다.
@@ -639,8 +641,22 @@ const pick=(n,l,o,v)=>`<div class="jua">${l}</div><div class="pick">${o.map(([k,
 // 반 이름 밑의 태어난 해. 고른 날짜의 해를 따라 저절로 바뀐다
 const byr=c=>{const y=+date.slice(0,4),t=n=>String(n).slice(2),l={love:t(y-3),hope:t(y-2),faith:t(y-1)+'-'+t(y)}[c];return l?`<small class="byr">${l}년생</small>`:''};
 const pCls=v=>pick('cls','반',C.map(c=>[c[0],c[1]+byr(c[0]),c[0]]).filter(c=>c[0]!=='none'||v==='none'),v),pPar=v=>pick('p','함께 온 부모',[[1,'1명'],[2,'2명']],v>1?2:1),pS=v=>pick('s','출석 시간',[['pre','예배 전'],['post','예배 후']],v);
+// 새가족·방문자의 태어난 날. 년만, 년·월만 적어도 되고 개월로 적으면 오늘부터 거슬러 센다. 반은 태어난 해로 정하고 4세가 넘으면 사랑반
+const bdIn=(b='')=>{const[y,m,d]=b.split('-'),i=(n,t,v,l)=>`<label class="f"><input id="f-${n}" name="${n}" type="text" inputmode="numeric" maxlength="${l}" value="${v||''}" autocomplete="off" aria-label="태어난 ${t}">${t}</label>`;
+  return`<div class="jua">태어난 날</div><div class="bdi">${i('by','년',y&&y.slice(2),4)}${i('bm','월',m&&+m,2)}${i('bd','일',d&&+d,2)}</div><div class="bdi"><span>또는</span>${i('bmo','개월','',3)}<b id="bcls" role="status"></b></div>`};
+const guestCls=b=>{const c=classAt({birth:b,cy:1},date);return c==='grad'?'love':c};
+function bdGet(v){const n=k=>(v[k]||'').trim(),bad=t=>({err:t}),num=x=>/^\d+$/.test(x),y0=+today().slice(0,4);let b;
+  if(n('bmo')){if(!num(n('bmo'))||+n('bmo')>180)return bad('개월 수를 숫자로 적어 주세요.');const d=D(today());d.setDate(1);d.setMonth(d.getMonth()-n('bmo'));b=iso(d).slice(0,7)}
+  else{if(!n('by')&&!n('bm')&&!n('bd'))return null;if(!num(n('by')))return bad('몇 년생인지 적어 주세요.');const y=+n('by')<100?2000+ +n('by'):+n('by'),m=n('bm'),d=n('bd');
+    if(y<y0-15||y>y0)return bad('태어난 해를 확인해 주세요.');b=''+y;if(d&&!m)return bad('태어난 월을 적어 주세요.');
+    if(m){if(!num(m)||+m<1||+m>12)return bad('태어난 월을 확인해 주세요.');b+='-'+p2(+m)}
+    if(d){if(!num(d)||+d<1||+d>new Date(y,+m,0).getDate())return bad('태어난 일을 확인해 주세요.');b+='-'+p2(+d)}
+    if(b>today().slice(0,b.length))return bad('태어난 날이 오늘보다 뒤예요.')}
+  return{b,c:guestCls(b)}}
+function bdShow(old){const o=$('bcls');if(!o)return;const x=bdGet(Object.fromEntries(['by','bm','bd','bmo'].map(k=>[k,$('f-'+k).value]))),c=x?x.c:old;o.className=c||'';o.innerHTML=c&&c!=='none'?`<span class="nf">${cname(c)}</span>`:''}
+$('form').addEventListener('input',e=>{const n=e.target.name;if(!['by','bm','bd','bmo'].includes(n))return;for(const k of n==='bmo'?['by','bm','bd']:['bmo'])if(e.target.value)$('f-'+k).value='';bdShow()});
 const act=(a,b)=>`<p id="err" role="alert"></p><div class="act">${b?`<button type="button" class="btn" id="bad">${b}</button>`:'<button type="button" class="btn" id="close">닫기</button>'}<button class="btn go">${a}</button></div>`;
-const info=m=>`${pick('sex','성별',[['남','남'],['여','여']],m.sex)}${inp('parent','부모 이름',m.parent,'placeholder="예) 홍길동(모)"')}${inp('phone','전화번호',m.phone,'type="tel"')}<div class="two">${inp('birth','생일',m.birth,'type="date"')}${inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"')}</div>${inp('addr','주소',m.addr)}${inp('memo','특이사항',m.memo,'placeholder="예) 알레르기, 낯가림"')}`;
+const info=(m,nob)=>`${pick('sex','성별',[['남','남'],['여','여']],m.sex)}${inp('parent','부모 이름',m.parent,'placeholder="예) 홍길동(모)"')}${inp('phone','전화번호',m.phone,'type="tel"')}${nob?inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"'):`<div class="two">${inp('birth','생일',m.birth,'type="date"')}${inp('cell','부모 셀',m.cell,'placeholder="없으면 비워 두기"')}</div>`}${inp('addr','주소',m.addr)}${inp('memo','특이사항',m.memo,'placeholder="예) 알레르기, 낯가림"')}`;
 function open(kind,id,vals){
   if(DAYK.includes(kind)&&shut())return;if(kind==='svc'&&id&&shut(id))return;
   cur={kind,id};const f=$('form'),s=stats(date);let h='';
@@ -648,10 +664,10 @@ function open(kind,id,vals){
   if(kind==='tmark'){const m=staff(date).find(x=>x.id===id);if(!m?.k)return;h=`<h2>${esc(m.name)} 선생님</h2>${pS(m.k.s)}${act('저장','출석 취소')}`}
   if(kind==='staff'){const m=id?doc('staff',id):{};h=`<h2>${id?nf(m.name)+' 선생님':'선생님 추가'}</h2>${id?`<div class="staff" id="sface">${sface({id,...m})}</div>`:''}${inp('name','이름',m.name)}${inp('role','직분',m.role,'placeholder="예) 간사 (적으면 맨 위에 나와요)" maxlength="6"')}${pick('sex','성별',[['남','남'],['여','여']],m.sex)}<div class="two">${inp('age','나이',sage(m),'type="number" inputmode="numeric" min="1" max="120"')}${inp('cell','셀리더',m.cell,'data-sg="cells" aria-haspopup="listbox" placeholder="없으면 비워 두기"')}</div><datalist id="cells">${[...new Set([...live(),...staff(date)].map(cellOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko')).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${inp('phone','전화번호',m.phone,'type="tel"')}${id?`<button type="button" class="btn wide" data-al="${esc(id)}" style="margin-top:10px">사진첩 보기</button>`:''}${act('저장',id?'명단에서 빼기':'')}`}
   if(PV[kind]){h=PV[kind](id);if(!h)return $('dlg').close()}
-  if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${ids('members').includes('g'+id)?'':pCls(g.cls||'')}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
+  if(kind==='guest'){const g=s.present.find(x=>x.id===id);if(!g)return;h=`<h2>${g.type==='new'?'새가족':'방문'} ${nf(g.name)}</h2>${inp('name','이름',g.name)}${g.type==='visit'?inp('note','누구와 왔나요?',g.note):''}${ids('members').includes('g'+id)?'':bdIn(g.b)}${pS(g.s)}${pPar(g.p??1)}${act('저장','삭제')}`}
   if(kind==='svc'){const x=id?doc('days',id):{},L=svcs().filter(d=>d!==id&&d>=plus(date,-60));h=`<h2>주중 예배 ${id?'고치기':'추가'}</h2>${inp('name','예배 이름',x.svc,'placeholder="예) 성탄절 예배" maxlength="20"')}${id?`<p class="jua">${kd(id)}</p>`:inp('day','날짜',D(date).getDay()?date:'','type="date"')}${inp('start','시작 시간',x.start||CUT.map(p2).join(':'),'type="time"')}${act(id?'저장':'추가',id?'예배 삭제':'')}${id?'<button type="button" class="btn wide" data-svnew="1">다른 주중 예배 추가</button>':''}${L.length?`<h3>추가한 주중 예배</h3>${L.map(d=>`<button type="button" class="btn wide" data-svgo="${d}">${md(d)} ${esc(svc(d))}</button>`).join('')}`:''}`}
-  if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${pCls('')}${pPar(1)}${act('출석하기')}`;
-  if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${pCls('')}${pPar(1)}${info({})}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
+  if(kind==='visit')h=`<h2>방문자 추가</h2>${inp('name','이름','')}${inp('note','누구와 왔나요?','','placeholder="예) 조이 오빠"')}${bdIn()}${pPar(1)}${act('출석하기')}`;
+  if(kind==='new')h=`<h2>새가족 추가</h2><button type="button" class="btn wide" id="qropen">새가족 등록 QR 보여 주기</button>${inp('name','아이 이름','')}${bdIn()}${pPar(1)}${info({},1)}<label class="chk"><input type="checkbox" id="f-enroll" name="enroll" checked>다음 주부터 명단(재적)에 넣기</label>${act('출석하기')}`;
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${id?'':'<button type="button" class="btn wide" data-tadd="1">선생님 추가하기</button>'}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
   const pw=(n,l,a='current')=>inp(n,l,'',`type="password" autocomplete="${a}-password" maxlength="40"`);
   if(kind==='lock'){const has=doc('config','app').adm;h=has?`<h2>잠금해제</h2><p class="hint">관리자 비밀번호를 넣으면 ${kd(id)} 출석을 고칠 수 있어요.</p>${pw('pw','관리자 비밀번호')}${act('잠금해제')}<button type="button" class="btn wide" data-pwc="1" style="margin-top:10px">비밀번호 바꾸기</button>`:`<h2>비밀번호 정하기</h2><p class="hint">저장한 출석을 고칠 때 쓰는 관리자 비밀번호예요. 처음 한 번만 정하면 돼요.</p>${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('정하기')}`}
@@ -659,6 +675,7 @@ function open(kind,id,vals){
   if(kind==='lockpw')h=`<h2>비밀번호 바꾸기</h2>${pw('pw','지금 비밀번호')}${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('바꾸기')}`;
   sgHide();f.innerHTML=popc(h);$('dlg').classList.toggle('photo',kind==='photo');f.classList.toggle('pvw',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
+  if(kind==='guest'||kind==='visit'||kind==='new')bdShow(kind==='guest'?s.present.find(x=>x.id===id)?.cls:'');
   if(!$('dlg').open)$('dlg').showModal();
   if($('close'))$('close').onclick=()=>$('dlg').close();
   let sure=false;if($('bad'))$('bad').onclick=e=>{if(kind!=='mark'&&kind!=='tmark'&&!sure){sure=true;e.target.textContent='한 번 더 누르면 '+(kind==='member'||kind==='staff'?'빼기':'삭제');return}bad(kind,id);$('dlg').close()};
@@ -686,19 +703,20 @@ $('form').addEventListener('submit',e=>{
   if(DAYK.includes(kind)&&locked(date)||kind==='svc'&&id&&locked(id)){$('dlg').close();return lockMsg()}
   if(kind==='item')return saveItem(id,v,err);
   if('name' in v&&!v.name)return err(kind==='svc'?'예배 이름을 적어 주세요.':'이름을 적어 주세요.');
-  if((kind==='new'||kind==='member')&&!v.cls)return err('반을 골라 주세요.');
+  if(kind==='member'&&!v.cls)return err('반을 골라 주세요.');
+  const B='by' in v?bdGet(v):null;if(B?.err)return err(B.err);if(kind==='new'&&!B)return err('몇 년생인지, 아니면 몇 개월인지 적어 주세요.');
   if(kind==='svc'){const d=id||v.day;if(!d)return err('날짜를 골라 주세요.');if(!D(d).getDay())return err('주일은 이미 있어요. 주중 날짜를 골라 주세요.');if(!id&&svc(d))return err(`${kd(d)}에는 이미 ${svc(d)}가 있어요.`);
     $('dlg').close();save('days/'+d,{date:d,svc:v.name,start:v.start||null,...(id?{}:{lock:null,open:d<today()?today():null})});go(d);return toast(`${kd(d)} ${v.name} ${id?'저장':'추가'}했어요`)}
   const p=+(v.p??1),keep={sex:v.sex||'',parent:v.parent||'',phone:v.phone||'',birth:v.birth||'',cell:v.cell||'',addr:v.addr||'',memo:v.memo||''};
   if(kind==='mark')save('days/'+date,{marks:{[id]:{s:v.s,p}}});
   if(kind==='tmark')save('days/'+date,{staff:{[id]:{s:v.s,...(doc('days',date).staff?.[id]?.l?{l:null}:{})}}});
   if(kind==='staff')save('staff/'+(id||uid()),{name:v.name,role:v.role||'',sex:v.sex||'',age:+v.age||null,ay:+v.age?+date.slice(0,4):null,phone:v.phone||'',cell:v.cell||'',...(id?{until:null}:{from:date})});
-  if(kind==='guest'){save('days/'+date,{guests:{[id]:{name:v.name,s:v.s,p,...('note' in v?{note:v.note}:{}),...(v.cls?{cls:v.cls}:{})}}});if(ids('members').includes('g'+id))save('members/g'+id,{name:v.name})}
+  if(kind==='guest'){save('days/'+date,{guests:{[id]:{name:v.name,s:v.s,p,...('note' in v?{note:v.note}:{}),...(B?{b:B.b,cls:B.c}:{})}}});if(ids('members').includes('g'+id))save('members/g'+id,{name:v.name})}
   if(kind==='visit'||kind==='new'){only='';
     const g=uid(),st=stamp();
-    save('days/'+date,{date,guests:{[g]:{type:kind,name:v.name,p,at:Date.now(),...st,...(kind==='visit'?{note:v.note,cls:v.cls||null}:{cls:v.cls,parent:v.parent})}}});
+    save('days/'+date,{date,guests:{[g]:{type:kind,name:v.name,p,at:Date.now(),...st,...(kind==='visit'?{note:v.note,b:B?.b||null,cls:B?.c||null}:{b:B.b,cls:B.c,parent:v.parent})}}});
     if(kind==='new'){
-      if(v.enroll)save('members/g'+g,{name:v.name,cls:v.cls,cy:+date.slice(0,4),...keep,from:plus(date,1)});
+      if(v.enroll)save('members/g'+g,{name:v.name,cls:B.c,cy:+date.slice(0,4),...keep,...(B.b.length===10?{birth:B.b}:{ba:B.b}),from:plus(date,1)});
       if(!v.cell)save('cells/g'+g,{text:v.name+' 부모님'+(v.parent?`(${bare(v.parent)})`:''),from:date,ord:Date.now()});
     }
     toast(`${v.name} 출석! ${sname(st.s)}`);
@@ -1066,7 +1084,7 @@ f.addEventListener('scroll',e=>{if(e.target.classList?.contains('zoom')){zm.x=e.
 /* 창에 띄우는 화면 */
 let ctx=null; // 얼굴 고르기: {p,f} 어느 사진의 어느 얼굴
 const crop=(p,f,sz=96)=>{const[x,y,w,h]=f.b,W=sz/Math.min(1,Math.max(w,h/p.r)*1.5),H=W/p.r,cx=(x+w/2)*W-sz/2,cy=(y+h/2)*H-sz/2;return /^[\w-]+$/.test(p.asset)?`background-image:url(${src(p.asset)});background-size:${W.toFixed(1)}px ${H.toFixed(1)}px;background-position:${(-cx).toFixed(1)}px ${(-cy).toFixed(1)}px`:''};
-const age=m=>m.birth?+date.slice(0,4)- +m.birth.slice(0,4)+1+'세':'';
+const age=m=>bd(m)?+date.slice(0,4)- +bd(m).slice(0,4)+1+'세':'';
 /* 새가족 등록 QR: config/qr {img} */
 function drawQr(msg=''){const a=doc('config','qr').img,ok=/^[\w-]+$/.test(a||'');
   $('qrbody').innerHTML=`<h2>새가족 등록</h2>${ok?`<img class="qr" src="${src(a)}" alt="새가족 등록 QR 코드"><p class="qrt">휴대폰 카메라로 비춰 주세요</p>`:'<p class="hint">아직 등록한 QR이 없어요. QR 이미지가 준비되면 아래 버튼으로 올려 주세요. 한 번 올리면 계속 쓸 수 있어요.</p>'}<p id="qrmsg" role="alert">${esc(msg)}</p><div class="act">${assets?`<label class="btn up">${ok?'QR 바꾸기':'QR 올리기'}<input type="file" id="qrfile" accept="image/*"></label>`:''}<button type="button" class="btn go" id="qrclose">닫기</button></div>`}
@@ -1177,7 +1195,7 @@ const PV={
     const fig=(k,img,t)=>`<figure><div class="ph">${k==='kid'?shot(m)||lamb(m):pic(img)||face}</div>${assets?`<label class="btn up">${img?t+' 바꾸기':t+' 넣기'}<input type="file" id="pp-${k}" data-pp="${k}" accept="image/*"></label>`:`<div>${t}</div>`}</figure>`;
     const row=(t,v)=>`<dt>${t}</dt><dd>${v||'-'}</dd>`;
     return`<div class="${clsOf(m)}"><h2>${nf(m.name)} <small style="font-size:18px;color:var(--soft)">${esc([age(m),m.sex,cname(clsOf(m))].filter(Boolean).join(' · '))}</small></h2><div class="face2">${fig('kid',m.img,'아이 사진')}${fig('par',m.pimg,'부모 사진')}</div>${m.img&&assets?`<button type="button" class="btn wide" data-hand="${esc(id)}">얼굴 범위 직접 그리기</button><button type="button" class="btn wide" data-cut="${esc(id)}">${m.cut?(m.sq?'얼굴만 오린 사진으로 보기':'배경 있는 사진으로 보기'):'얼굴만 오리기'}</button>`:''}<p class="hint" id="ppmsg" role="status">${n?`얼굴 사진 ${n}장으로 기억하고 있어요.`:'얼굴이 잘 보이는 사진을 넣으면 사진첩에서 자동으로 찾아요.'}</p>
-    <dl>${row('부모',esc(m.parent))}${row('전화번호',m.phone?`<a style="color:inherit" href="tel:${esc(m.phone.replace(/[^\d+]/g,''))}">${esc(m.phone)}</a>`:'')}${row('부모 셀',esc(m.cell))}${row('주소',esc(m.addr))}${row('생일',esc((m.birth||'').replaceAll('-','.')))}${row('형제자매',sib.map(x=>nf(x.name)).join(', '))}${row('특이사항',esc(m.memo))}</dl>${kidStat(id)}${calls({...m,id})}
+    <dl>${row('부모',esc(m.parent))}${row('전화번호',m.phone?`<a style="color:inherit" href="tel:${esc(m.phone.replace(/[^\d+]/g,''))}">${esc(m.phone)}</a>`:'')}${row('부모 셀',esc(m.cell))}${row('주소',esc(m.addr))}${row('생일',esc(m.birth?m.birth.replaceAll('-','.'):m.ba?m.ba.replace(/^(\d+)-0?(\d+)$/,'$1년 $2월')+(m.ba.length<5?'년생':'쯤'):''))}${row('형제자매',sib.map(x=>nf(x.name)).join(', '))}${row('특이사항',esc(m.memo))}</dl>${kidStat(id)}${calls({...m,id})}
     <div class="act"><button type="button" class="btn" data-ed="${esc(id)}">정보 고치기</button><button type="button" class="btn" data-al="${esc(id)}">사진첩 보기</button></div><div class="act">${n?`<button type="button" class="btn" data-forget="${esc(id)}">얼굴 기억 지우기</button>`:''}<button type="button" class="btn go" id="close">닫기</button></div></div>`},
   photo(id){const p=doc('photos',id);if(!p.asset||p.gone)return'';if(zm.id!==id)zm={id,z:1,x:0,y:0};setTimeout(zoomBack);const kids=[...inPhoto(p)].filter(k=>mem(k).name);
     return`<h2>${md(p.date)} 사진</h2><div class="zoom" data-id="${esc(id)}"><div class="pv${facesOf(p).length>6?' many':''}"><img src="${esc(src(p.asset))}" style="aspect-ratio:${+p.r||1}" alt="${esc(kids.map(k=>mem(k).name).join(', '))}">${facesOf(p).map(([f,x])=>{const w=who(x),n=w?.m?mem(w.m).name+whose(mem(w.m),w.w)+(seen(x,w.m).length>=NEED?' ✓':''):w?.bl?'인식불가':w?.no?x.nm||'':'누구?';return`<button type="button" data-pf="${esc(id)}|${f}" style="left:${x.b[0]*100}%;top:${x.b[1]*100}%;width:${x.b[2]*100}%;height:${x.b[3]*100}%" aria-label="${esc(n||'이름 정하기')}">${n?`<span>${esc(n)}</span>`:''}</button>`}).join('')}</div></div><div class="zbar"><button type="button" class="btn" data-z="-1" aria-label="사진 작게">−</button><span>두 손가락으로 확대</span><button type="button" class="btn" data-z="1" aria-label="사진 크게">+</button></div>
@@ -1397,7 +1415,7 @@ function weekTable(s){
   // 새가족·방문은 나이에 맞는 반의 마지막 아이 밑에 두고 반 출석인원에도 넣는다. 4세가 넘으면 사랑반. 여러 번 온 사람은 한 줄로 모은다
   // 명단에 오른 새가족은 번호 줄 대신 이 줄에, 방문하다가 명단에 오른 아이는 번호 줄에 방문한 날도 함께 표시한다
   const V={},Y=+date.slice(0,4),known=(id,g,d)=>{const m=doc('members','g'+id);if(m.name)return{id:'g'+id,...m};const l=ids('members').map(id=>({id,...doc('members',id)})).filter(m=>m.name===g.name.trim());return l.length===1&&l[0].from>d?l[0]:null};
-  day.forEach((x,i)=>{for(const[id,g]of Object.entries(x.guests||{})){if(!g?.name)continue;const m=known(id,g,W[i]),v=V[m?.id||'|'+g.name.trim()]??={n:g.name,t:g.type,k:{}};let c=m?classAt(m,date):g.cls==='hope'&&+W[i].slice(0,4)<Y?'love':g.cls;if(c==='grad')c='love';
+  day.forEach((x,i)=>{for(const[id,g]of Object.entries(x.guests||{})){if(!g?.name)continue;const m=known(id,g,W[i]),v=V[m?.id||'|'+g.name.trim()]??={n:g.name,t:g.type,k:{}};let c=m?classAt(m,date):g.b?guestCls(g.b):g.cls==='hope'&&+W[i].slice(0,4)<Y?'love':g.cls;if(c==='grad')c='love';
     v.k[i]=g;if(g.type==='new')v.t='new';if(m&&s.all.some(a=>a.id===m.id))v.m=m.id;if(c!=='none'&&C.some(t=>t[0]===c))v.c=c}});
   const VL=Object.values(V).sort((a,b)=>(a.t==='visit')-(b.t==='visit')),cv=c=>c==='none'?undefined:c,inC=c=>VL.filter(v=>v.c===cv(c)),gn=(c,i)=>inC(c).filter(v=>v.k[i]).length,low=v=>v.t==='new'||!v.m,mk=(m,i)=>day[i].marks?.[m.id]||V[m.id]?.k[i],num=c=>c.l.filter(m=>!V[m.id]||!low(V[m.id])),
     gk=(v,i)=>v.k[i]||day[i].marks?.[v.m],cnt=(c,i)=>num(c).filter(m=>mk(m,i)).length+inC(c.id).filter(v=>low(v)&&gk(v,i)).length,
