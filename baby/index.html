@@ -734,7 +734,7 @@ function open(kind,id,vals){
   if(kind==='member'){const m=id?doc('members',id):{};const off=m.until&&m.until<=date;h=`<h2>${id?nf(m.name):'친구 추가'}</h2>${inp('name','이름',m.name)}${pCls(id?clsOf(m):'')}${info(m)}${id?'':'<button type="button" class="btn wide" data-tadd="1">선생님 추가하기</button>'}${act(off?'명단에 다시 넣기':'저장',id&&!off?'명단에서 빼기':'')}`}
   const pw=(n,l,a='current')=>inp(n,l,'',`type="password" autocomplete="${a}-password" maxlength="40"`);
   if(kind==='lock'){const has=doc('config','app').adm;h=has?`<h2>잠금해제</h2><p class="hint">관리자 비밀번호를 넣으면 ${kd(id)} 출석을 고칠 수 있어요.</p>${pw('pw','관리자 비밀번호')}${act('잠금해제')}<button type="button" class="btn wide" data-pwc="1" style="margin-top:10px">비밀번호 바꾸기</button>`:`<h2>비밀번호 정하기</h2><p class="hint">저장한 출석을 고칠 때 쓰는 관리자 비밀번호예요. 처음 한 번만 정하면 돼요.</p>${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('정하기')}`}
-  if(kind==='lockout')h=`<h2>입구 화면 나가기</h2>${doc('config','app').adm?pw('pw','관리자 비밀번호'):''}${act('나가기')}`;
+  if(kind==='lockout')h=`<h2>입구 화면 나가기</h2>${doc('config','app').adm?pw('pw','관리자 비밀번호'):''}${act('확인')}`;
   if(kind==='lockpw')h=`<h2>비밀번호 바꾸기</h2>${pw('pw','지금 비밀번호')}${pw('pw2','새 비밀번호 (네 글자 이상)','new')}${pw('pw3','한 번 더','new')}${act('바꾸기')}`;
   sgHide();f.innerHTML=popc(h);$('dlg').classList.toggle('photo',kind==='photo');f.classList.toggle('pvw',kind==='photo');$('dlg').scrollTop=0;
   if(vals)for(const e of f.elements)if(e.name&&e.name in vals)e.type==='radio'?e.checked=e.value===vals[e.name]:e.type==='checkbox'?e.checked=!!vals[e.name]:e.value=vals[e.name];
